@@ -8,7 +8,7 @@
           <span class="eyebrow-dot"></span>
           {{ myrepo ? 'MY REPOSITORIES' : 'EXPLORE PROJECTS' }}
         </div>
-        <h1>{{ myrepo ? '我的仓库' : '发现仓库' }}</h1>
+        <h1>{{ myrepo ? '我的仓库' : '项目广场' }}</h1>
         <p>
           {{
             myrepo

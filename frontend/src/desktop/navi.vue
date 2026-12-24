@@ -11,7 +11,7 @@
           @click="handleRepo"
         >
           <AppIcon name="compass" :size="16" />
-          发现仓库
+          项目广场
         </button>
         <button
           class="nav-tab"

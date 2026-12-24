@@ -54,7 +54,7 @@
           @click="handleRepo"
         >
           <span class="drawer-link-icon"><AppIcon name="compass" :size="18" /></span>
-          <span class="drawer-link-text">发现仓库</span>
+          <span class="drawer-link-text">项目广场</span>
           <AppIcon name="chevron-right" :size="16" class="drawer-chevron" />
         </button>
         <button

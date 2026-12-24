@@ -89,6 +89,8 @@
         </template>
       </SharedSpotlight>
 
+      <GuideBanner @open="openHelp" />
+
       <div class="content-grid">
         <section class="list-col">
           <Card
@@ -181,6 +183,7 @@
     </main>
 
     <Footer />
+    <HelpGuide ref="helpGuide" />
   </div>
 </template>
 
@@ -198,6 +201,8 @@ import ReturnFavorites from '@/desktop/return_favorites.vue'
 import Board from '@/desktop/board.vue'
 import ShareButton from '@/components/ShareButton.vue'
 import SharedSpotlight from '@/components/SharedSpotlight.vue'
+import GuideBanner from '@/components/GuideBanner.vue'
+import HelpGuide from '@/components/HelpGuide.vue'
 import { getGroupedCard, getCard, fetchUserInfo } from '@/api/api'
 import { getUserType, isLogin } from '@/api/login'
 import { sharedLandingMixin } from '@/lib/shared_landing.js'
@@ -232,14 +237,19 @@ export default {
     bus.on('updateUser', this.updateUser)
     bus.on('cardStarChanged', this.handleCardStarChanged)
     bus.on('cardForkChanged', this.handleCardForkChanged)
+    bus.on('openHelp', this.openHelp)
   },
   beforeUnmount() {
     bus.off('updateCard', this.updateCard)
     bus.off('updateUser', this.updateUser)
     bus.off('cardStarChanged', this.handleCardStarChanged)
     bus.off('cardForkChanged', this.handleCardForkChanged)
+    bus.off('openHelp', this.openHelp)
   },
   methods: {
+    openHelp() {
+      this.$refs.helpGuide?.open()
+    },
     handleCardStarChanged(info = {}) {
       this.patchSharedCard(info)
       const card = this.cardData.find((item) => item.id === info.cardId)
@@ -332,6 +342,8 @@ export default {
     Board,
     ShareButton,
     SharedSpotlight,
+    GuideBanner,
+    HelpGuide,
   },
 }
 </script>

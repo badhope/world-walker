@@ -41,6 +41,10 @@
               <AppIcon name="user" :size="16" />
               我的仓库
             </el-dropdown-item>
+            <el-dropdown-item command="help">
+              <AppIcon name="help" :size="16" />
+              帮助与引导
+            </el-dropdown-item>
             <el-dropdown-item command="logout" divided class="sb-dropdown-danger">
               <AppIcon name="logout" :size="16" />
               退出登录
@@ -88,6 +92,8 @@ export default {
     handleCommand(command) {
       if (command === 'myrepo') {
         bus.emit('updateCard', { myrepo: true })
+      } else if (command === 'help') {
+        bus.emit('openHelp')
       } else if (command === 'logout') {
         this.logout()
       }

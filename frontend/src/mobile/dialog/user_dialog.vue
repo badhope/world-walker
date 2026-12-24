@@ -67,6 +67,11 @@
           <span class="drawer-link-text">我的仓库</span>
           <AppIcon name="chevron-right" :size="16" class="drawer-chevron" />
         </button>
+        <button class="drawer-link" type="button" @click="openHelp">
+          <span class="drawer-link-icon"><AppIcon name="help" :size="18" /></span>
+          <span class="drawer-link-text">使用帮助与引导</span>
+          <AppIcon name="chevron-right" :size="16" class="drawer-chevron" />
+        </button>
         <button class="drawer-link" type="button" @click="openShare">
           <span class="drawer-link-icon"><AppIcon name="share" :size="18" /></span>
           <span class="drawer-link-text">分享星桥给朋友</span>
@@ -162,6 +167,10 @@ export default {
     handleMyRepo() {
       bus.emit('updateCard', { myrepo: true })
       this.dialogVisible = false
+    },
+    openHelp() {
+      this.dialogVisible = false
+      bus.emit('openHelp')
     },
     openShare() {
       this.dialogVisible = false

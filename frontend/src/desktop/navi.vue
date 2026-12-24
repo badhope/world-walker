@@ -49,6 +49,14 @@
             Gitee
           </button>
         </div>
+        <button
+          class="sb-btn sb-btn-ghost sb-btn-sm help-trigger"
+          type="button"
+          @click="openHelp"
+        >
+          <AppIcon name="help" :size="16" />
+          帮助
+        </button>
         <ShareButton label="分享" />
         <User />
       </div>
@@ -105,6 +113,9 @@ export default {
       } else {
         nologinMessage()
       }
+    },
+    openHelp() {
+      bus.emit('openHelp')
     },
     handleChangeType(target) {
       if (this.toggleCooldown || target === this.type) return
@@ -200,6 +211,10 @@ export default {
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+}
+
+.help-trigger {
+  white-space: nowrap;
 }
 
 @media (max-width: 1020px) {

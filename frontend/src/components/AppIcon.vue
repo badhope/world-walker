@@ -76,6 +76,11 @@
       <circle cx="12" cy="12" r="9" />
       <path d="M12 8v4.5M12 16h.01" />
     </template>
+    <template v-else-if="name === 'help'">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.6 9.3a2.5 2.5 0 1 1 3.7 2.2c-.85.5-1.3.92-1.3 1.9" />
+      <path d="M12 16.8h.01" />
+    </template>
     <template v-else-if="name === 'sparkles'">
       <path d="M10 3.5 11.4 8.6 16.5 10l-5.1 1.4L10 16.5l-1.4-5.1L3.5 10l5.1-1.4L10 3.5Z" />
       <path d="M18.5 4.5v4M20.5 6.5h-4M18 15v3M19.5 16.5h-3" />

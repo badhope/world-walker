@@ -29,6 +29,16 @@
           </button>
         </div>
 
+        <button
+          class="m-help-btn"
+          type="button"
+          aria-label="使用帮助"
+          title="使用帮助"
+          @click="openHelp"
+        >
+          <AppIcon name="help" :size="17" />
+        </button>
+
         <Menu v-if="isLogin" :active="active" />
         <button
           v-else
@@ -90,6 +100,9 @@ export default {
     handleLogin() {
       goLogin(this.type)
     },
+    openHelp() {
+      bus.emit('openHelp')
+    },
   },
   components: {
     BrandLogo,
@@ -144,5 +157,23 @@ export default {
 
 .m-login-btn {
   padding: 0 13px;
+}
+
+.m-help-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--sb-line);
+  border-radius: 50%;
+  background: var(--sb-surface);
+  color: var(--sb-muted);
+  box-shadow: var(--sb-shadow-sm);
+}
+
+.m-help-btn:active {
+  color: var(--sb-ink);
+  background: #f2f4f7;
 }
 </style>

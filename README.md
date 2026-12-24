@@ -136,6 +136,15 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - **只提醒不自动操作**：回 Star 提醒只负责展示，**不会后台自动 Star**；只有用户本人点击「一键回 Star」才会调用 `/api/card/quickstar`，用其 OAuth 授权去 Star 对方。
 - **无货币化验收**：全仓搜索前端、后端与新建数据库脚本，已无星币、云币、悬赏、`starPrice/starNum/expireTime` 业务耦合；旧的 `/api/card`、`/@me`、`/return-favorites`、`/quickstar` 路径保持兼容。
 
+### 10. 仓库元数据自动获取与 Fork（当前线上版本）
+
+- **自动读取仓库信息**：发布或编辑仓库时强制刷新一次；浏览项目广场、我的仓库、分享落地页时，后端按需读取 GitHub / Gitee 的公开仓库接口，补全仓库描述、主语言、平台 Star / Fork、最近推送时间和归档状态。成功结果缓存 12 小时，失败后 10 分钟重试；保留旧快照，不阻塞列表加载。
+- **卡片信息更完整**：每张卡片展示作者推荐语（`context`）、仓库官方简介（与推荐语不重复时显示「仓库简介」）、主语言、平台 Star / Fork、本站帮点 / 本站 Fork 和最近更新时间。
+- **操作按钮一目了然**：别人的项目提供「帮点 Star」「Fork 仓库」「查看仓库」「分享」四个按钮；自己的项目同样展示这四个按钮，其中「帮点 Star」「Fork 仓库」置灰并可通过「分享给朋友」发给朋友来帮点；「我的仓库」提供编辑、删除、查看仓库、分享。移动端操作区采用两列网格，避免四个按钮挤在一行，360px 窄屏无横向溢出。
+- **Fork 能力**：新增 `POST /api/card/fork`，后端用登录用户的 OAuth token 调用 GitHub / Gitee 的 Fork API，成功后写入 `user_fork`（唯一约束 `type + user_id + card_id`），返回最新 `forkCount` / `forked`。不能 Fork 自己的项目，重复 Fork 返回 409；当前 Fork 只做站内记录与计数，不接入 1:1 回 Star 提醒。分享落地卡片同步支持 Fork，并在简介中优先展示仓库官方描述。
+- **兼容升级**：后端启动时执行幂等 `ensureSchema()`，自动为 `cards` 增加 `repo_meta` / `repo_meta_at`，并创建 `user_fork` 表与索引；`backend/createTables.sql` 已同步，不需要手工停机迁移。
+- **验证边界**：线上已验证 GitHub 元数据抓取、按作者分组、自有项目置灰态、访客态 Star / Fork 按钮与手机端 360 / 390px 布局；Fork 真实上游写入与登录态按钮交互通过接口实现与本地 mock 验证，未使用第二账号对真实第三方仓库做端到端 Fork。
+
 ## 技术栈
 
 - 前端：Vue 3 + Vite 8 + Element Plus + Vue Router（hash 模式）+ axios；按 UA 自动进入桌面版 / 移动版。

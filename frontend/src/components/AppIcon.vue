@@ -36,6 +36,12 @@
         d="m12 2.6 2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.45 6.19 20.5 7.3 14.03 2.6 9.45l6.5-.95L12 2.6Z"
       />
     </template>
+    <template v-else-if="name === 'fork'">
+      <circle cx="6" cy="5" r="2.2" />
+      <circle cx="18" cy="5" r="2.2" />
+      <circle cx="12" cy="19" r="2.2" />
+      <path d="M6 7.4V11a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7.4M12 14v2.8" />
+    </template>
     <template v-else-if="name === 'edit'">
       <path d="M12 20h9" />
       <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" />

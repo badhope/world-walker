@@ -9,6 +9,7 @@ import {
   notFound,
   unauthorized,
 } from '../errors'
+import { hydrateCardsMeta, refreshCardMeta } from '../services/repo_meta'
 import { repository } from '../stores'
 import { isAuthType, type AuthType, type Card } from '../types'
 
@@ -21,8 +22,6 @@ const REPO_HOSTS: Record<AuthType, string> = {
   GitHub: 'https://github.com',
   Gitee: 'https://gitee.com',
 }
-
-const CARD_PAGE_SIZE = 10
 
 function getBody(ctx: Context): Record<string, unknown> {
   return (ctx.request.body ?? {}) as Record<string, unknown>
@@ -113,20 +112,24 @@ function parseContext(raw: unknown): string {
   return text
 }
 
-function toPublicCard(card: Card, starred: boolean) {
-  const { userId: _userId, ...rest } = card
-  return { ...rest, starred }
+function toPublicCard(card: Card, starred: boolean, forked = false) {
+  const { userId: _userId, repoMetaAt: _repoMetaAt, ...rest } = card
+  return { ...rest, starred, forked }
 }
 
-function logStarError(platform: string, err: unknown): void {
+function logPlatformError(
+  action: string,
+  platform: string,
+  err: unknown,
+): void {
   if (axios.isAxiosError(err)) {
     console.error(
-      `[star/${platform}] request failed`,
+      `[${action}/${platform}] request failed`,
       err.response?.status,
       err.response?.data,
     )
   } else {
-    console.error(`[star/${platform}] request failed`, err)
+    console.error(`[${action}/${platform}] request failed`, err)
   }
 }
 
@@ -143,7 +146,7 @@ async function starOnGitHub(token: string, fullName: string): Promise<boolean> {
     })
     return true
   } catch (err) {
-    logStarError('GitHub', err)
+    logPlatformError('star', 'GitHub', err)
     return false
   }
 }
@@ -161,8 +164,73 @@ async function starOnGitee(token: string, fullName: string): Promise<boolean> {
     })
     return true
   } catch (err) {
-    logStarError('Gitee', err)
+    logPlatformError('star', 'Gitee', err)
     return false
+  }
+}
+
+async function forkOnGitHub(token: string, fullName: string): Promise<boolean> {
+  try {
+    await axios.post(
+      `https://api.github.com/repos/${fullName}/forks`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'StarBridge',
+        },
+        timeout: 15_000,
+      },
+    )
+    return true
+  } catch (err) {
+    logPlatformError('fork', 'GitHub', err)
+    return false
+  }
+}
+
+async function forkOnGitee(token: string, fullName: string): Promise<boolean> {
+  try {
+    await axios.post(`https://gitee.com/api/v5/repos/${fullName}/forks`, null, {
+      params: { access_token: token },
+      headers: {
+        Accept: 'application/json',
+        'Content-Length': '0',
+      },
+      timeout: 15_000,
+    })
+    return true
+  } catch (err) {
+    logPlatformError('fork', 'Gitee', err)
+    return false
+  }
+}
+
+interface ViewerState {
+  userId?: bigint
+  starredIds: Set<string>
+  forkedIds: Set<string>
+  token?: string
+}
+
+async function getViewerState(
+  ctx: Context,
+  type: AuthType,
+): Promise<ViewerState> {
+  const auth = getAuth(ctx)
+  if (!auth || auth.type !== type) {
+    return { starredIds: new Set(), forkedIds: new Set() }
+  }
+  const [starred, forkedCardIds] = await Promise.all([
+    repository.getUserStarred(type, auth.user.id),
+    repository.getUserForkedCardIds(type, auth.user.id),
+  ])
+  return {
+    userId: auth.user.id,
+    starredIds: new Set(starred.map((item) => item.cardId.toString())),
+    forkedIds: new Set(forkedCardIds),
+    token: getAccessToken(ctx) || undefined,
   }
 }
 
@@ -171,36 +239,33 @@ export class CardController {
     const type = parseAuthType(ctx.query.type)
     const data = await repository.getCardsByTimeSort(type, parseOffset(ctx.query.start))
 
-    const auth = getAuth(ctx)
-    let starredIds = new Set<string>()
-    if (auth && auth.type === type) {
-      const starred = await repository.getUserStarred(type, auth.user.id)
-      starredIds = new Set(starred.map((item) => item.cardId.toString()))
-    }
+    const viewer = await getViewerState(ctx, type)
+    await hydrateCardsMeta(data.data, viewer.token)
 
     ctx.body = {
       count: data.count,
       data: data.data.map((card) =>
-        toPublicCard(card, starredIds.has(card.id.toString())),
+        toPublicCard(
+          card,
+          viewer.starredIds.has(card.id.toString()),
+          viewer.forkedIds.has(card.id.toString()),
+        ),
       ),
     }
   }
 
   /**
-   * 发现页：按发布者分组返回仓库，便于看清同一作者的项目和帮点关系。
+   * 项目广场：按发布者分组返回仓库，便于看清同一作者的项目和帮点关系。
    * 不返回 userId；同一作者的全部仓库在同一组里，按作者组分页。
    */
   async getCardsGrouped(ctx: Context) {
     const type = parseAuthType(ctx.query.type)
     const page = parsePage(ctx.query.page)
     const data = await repository.getGroupedCards(type, page)
-    const auth = getAuth(ctx)
 
-    let starredIds = new Set<string>()
-    if (auth && auth.type === type) {
-      const starred = await repository.getUserStarred(type, auth.user.id)
-      starredIds = new Set(starred.map((item) => item.cardId.toString()))
-    }
+    const viewer = await getViewerState(ctx, type)
+    const allCards = data.groups.flatMap((group) => group.cards)
+    await hydrateCardsMeta(allCards, viewer.token)
 
     ctx.body = {
       count: data.count,
@@ -211,10 +276,14 @@ export class CardController {
       data: data.groups.map((group) => ({
         owner: group.owner,
         isOwner: Boolean(
-          auth && auth.type === type && auth.user.id === group.userId,
+          viewer.userId !== undefined && viewer.userId === group.userId,
         ),
         cards: group.cards.map((card) =>
-          toPublicCard(card, starredIds.has(card.id.toString())),
+          toPublicCard(
+            card,
+            viewer.starredIds.has(card.id.toString()),
+            viewer.forkedIds.has(card.id.toString()),
+          ),
         ),
       })),
     }
@@ -228,16 +297,18 @@ export class CardController {
       throw notFound('CARD_NOT_FOUND', '分享的仓库不存在或已被删除')
     }
 
-    const auth = getAuth(ctx)
-    let starred = false
-    if (auth && auth.type === type) {
-      starred = Boolean(await repository.findUserStar(type, auth.user.id, cardId))
-    }
+    const viewer = await getViewerState(ctx, type)
+    await hydrateCardsMeta([card], viewer.token)
+
     const isOwner = Boolean(
-      auth && auth.type === type && auth.user.id === card.userId,
+      viewer.userId !== undefined && viewer.userId === card.userId,
     )
     ctx.body = {
-      ...toPublicCard(card, starred),
+      ...toPublicCard(
+        card,
+        viewer.starredIds.has(card.id.toString()),
+        viewer.forkedIds.has(card.id.toString()),
+      ),
       isOwner,
     }
   }
@@ -252,9 +323,10 @@ export class CardController {
       auth.user.id,
       parseOffset(ctx.query.start),
     )
+    await hydrateCardsMeta(data.data, getAccessToken(ctx) || undefined)
     ctx.body = {
       count: data.count,
-      data: data.data.map((card) => toPublicCard(card, false)),
+      data: data.data.map((card) => toPublicCard(card, false, false)),
     }
   }
 
@@ -291,7 +363,8 @@ export class CardController {
         repo.url,
         context,
       )
-      ctx.body = toPublicCard(updatedCard, false)
+      await refreshCardMeta(updatedCard, getAccessToken(ctx) || undefined)
+      ctx.body = toPublicCard(updatedCard, false, false)
       return
     }
 
@@ -301,8 +374,9 @@ export class CardController {
       repo.url,
       context,
     )
+    await refreshCardMeta(createdCard, getAccessToken(ctx) || undefined)
     ctx.status = 201
-    ctx.body = toPublicCard(createdCard, false)
+    ctx.body = toPublicCard(createdCard, false, false)
   }
 
   async deleteCard(ctx: Context) {
@@ -320,7 +394,7 @@ export class CardController {
     const auth = requireAuth(ctx)
     const body = getBody(ctx)
     if (body.type !== undefined && body.type !== auth.type) {
-      throw forbidden('TYPE_MISMATCH', '当前登录的账号类型与请求不一致')
+      throw forbidden('TYPE_MISMATCH', '请求的账号类型与当前登录不一致')
     }
     const cardId = parsePositiveBigInt(body.cardId, 'cardId', 9_007_199_254_740_991n)
 
@@ -352,7 +426,48 @@ export class CardController {
     }
 
     const updated = await repository.starCard(auth.type, auth.user.id, cardId)
-    ctx.body = toPublicCard(updated, true)
+    const forked = await repository.findUserFork(auth.type, auth.user.id, cardId)
+    ctx.body = toPublicCard(updated, true, forked)
+  }
+
+  async forkCard(ctx: Context) {
+    const auth = requireAuth(ctx)
+    const body = getBody(ctx)
+    if (body.type !== undefined && body.type !== auth.type) {
+      throw forbidden('TYPE_MISMATCH', '请求的账号类型与当前登录不一致')
+    }
+    const cardId = parsePositiveBigInt(body.cardId, 'cardId', 9_007_199_254_740_991n)
+
+    const card = await repository.getCardById(auth.type, cardId)
+    if (!card) throw notFound('CARD_NOT_FOUND', '卡片不存在')
+    if (card.userId === auth.user.id) {
+      throw badRequest('CANNOT_FORK_OWN_CARD', '不能 Fork 自己发布的仓库')
+    }
+    if (await repository.findUserFork(auth.type, auth.user.id, cardId)) {
+      throw conflict('ALREADY_FORKED', '你已经 Fork 过这个仓库了')
+    }
+
+    const token = getAccessToken(ctx)
+    if (!token) {
+      throw unauthorized('TOKEN_MISSING', '登录凭证已失效，请重新登录')
+    }
+
+    const repo = parseRepoUrl(auth.type, card.title)
+    const ok =
+      auth.type === 'GitHub'
+        ? await forkOnGitHub(token, repo.fullName)
+        : await forkOnGitee(token, repo.fullName)
+    if (!ok) {
+      throw new AppError(
+        502,
+        'FORK_FAILED',
+        `在 ${auth.type} 上 Fork 失败，请确认仓库公开、授权仍然有效，或稍后重试`,
+      )
+    }
+
+    const updated = await repository.forkCard(auth.type, auth.user.id, cardId)
+    const starred = await repository.findUserStar(auth.type, auth.user.id, cardId)
+    ctx.body = toPublicCard(updated, starred, true)
   }
 }
 

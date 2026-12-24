@@ -63,7 +63,15 @@
                 <span class="shared-type-dot"></span>
                 {{ card.type || 'GitHub' }}
               </span>
-              <span>已获 <strong>{{ card.starCount || 0 }}</strong> 次帮点</span>
+              <span v-if="card.repo?.language">{{ card.repo.language }}</span>
+              <span v-if="card.repo">
+                平台 <strong>{{ Number(card.repo.stars) || 0 }}</strong> Star ·
+                <strong>{{ Number(card.repo.forks) || 0 }}</strong> Fork
+              </span>
+              <span>
+                本站帮点 <strong>{{ Number(card.starCount) || 0 }}</strong> ·
+                Fork <strong>{{ Number(card.forkCount) || 0 }}</strong>
+              </span>
               <span v-if="card.starred" class="shared-state is-done">
                 <AppIcon name="check" :size="12" />
                 你已帮点
@@ -71,14 +79,15 @@
             </div>
           </div>
         </div>
-        <p class="shared-desc">
-          {{ card.context || '作者还没有补充仓库简介，点开去 GitHub 看看吧。' }}
+        <p class="shared-desc">{{ description }}</p>
+        <p v-if="officialDescription" class="shared-official-desc">
+          仓库简介：{{ officialDescription }}
         </p>
         <p class="shared-invite">
           {{
             isOwner
-              ? '把链接发给朋友，他们打开并登录 GitHub 就能帮你点 Star。'
-              : '点一下 Star 帮对方点亮项目；互相帮过的仓库，会出现在彼此的回赞提醒里。'
+              ? '把链接发给朋友，他们打开并登录就能帮你点 Star 或 Fork。'
+              : '点一下「帮点 Star」帮对方点亮项目，也可以「Fork 仓库」复制到自己账号；互相帮过的仓库，会出现在彼此的回赞提醒里。'
           }}
         </p>
       </div>
@@ -127,6 +136,31 @@ export default {
       const name = this.repoName || 'S'
       const leaf = name.includes('/') ? name.split('/').pop() : name
       return leaf.slice(0, 1).toUpperCase()
+    },
+    description() {
+      const context = String(this.card?.context || '').trim()
+      const repoDesc = String(this.card?.repo?.description || '').trim()
+      return (
+        context ||
+        repoDesc ||
+        '作者还没有补充仓库简介，点开去 GitHub 看看吧。'
+      )
+    },
+    officialDescription() {
+      const context = String(this.card?.context || '').trim()
+      const repoDesc = String(this.card?.repo?.description || '').trim()
+      if (!context || !repoDesc) return ''
+      const a = this.normalizeText(context)
+      const b = this.normalizeText(repoDesc)
+      if (!a || !b || a === b || a.includes(b) || b.includes(a)) return ''
+      return repoDesc
+    },
+  },
+  methods: {
+    normalizeText(value) {
+      return String(value || '')
+        .toLowerCase()
+        .replace(/[\s，。,.!?！？：:；;、"'“”‘’（）()\-—_]/g, '')
     },
   },
 }
@@ -281,6 +315,18 @@ export default {
   color: rgba(234, 240, 255, 0.82);
   font-size: 13.5px;
   line-height: 1.68;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.shared-official-desc {
+  display: -webkit-box;
+  max-width: 640px;
+  margin: 6px 0 0;
+  overflow: hidden;
+  color: rgba(214, 225, 255, 0.58);
+  font-size: 12px;
+  line-height: 1.6;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }

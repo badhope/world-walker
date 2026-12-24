@@ -43,7 +43,7 @@
         {{
           myrepo
             ? '点击右下角的「发布仓库」，让社区里的伙伴来帮点 Star。'
-            : '发现页还没有仓库，不如先发布第一个。'
+            : '项目广场还没有仓库，不如先发布第一个。'
         }}
       </p>
     </div>
@@ -117,21 +117,42 @@
                   }}</span>
                   <AppIcon name="arrow-up-right" :size="13" />
                 </a>
-                <time class="m-card-time">{{ getPastTimeString(item.updatedAt) }}</time>
+                <time class="m-card-time" :datetime="repoUpdatedAt(item)">
+                  {{ repoTimeLabel(item) }}
+                </time>
               </div>
             </div>
 
-            <p class="m-card-desc" :class="{ 'is-empty': !item.context }">
-              {{ item.context || '作者还没有补充项目简介。' }}
+            <p class="m-card-desc" :class="{ 'is-empty': !hasDescription(item) }">
+              {{ mainDescription(item) }}
+            </p>
+            <p v-if="officialDescription(item)" class="m-card-official-desc">
+              <span class="official-tag">仓库简介</span>{{ officialDescription(item) }}
             </p>
 
             <div class="m-card-meta">
+              <span v-if="item.repo?.language" class="meta-chip lang">
+                <span class="lang-dot"></span>
+                {{ item.repo.language }}
+              </span>
+              <span v-if="item.repo" class="meta-chip stat">
+                <span class="platform-dot" :class="type.toLowerCase()"></span>
+                {{ item.type || type }}
+                <strong>{{ Number(item.repo.stars) || 0 }}</strong> Star
+                <span class="meta-sep">·</span>
+                <strong>{{ Number(item.repo.forks) || 0 }}</strong> Fork
+              </span>
               <span class="meta-chip reward">
                 <AppIcon name="star-filled" :size="13" />
-                {{ myrepo ? '已收到帮点' : '已获帮点' }}
+                {{ myrepo ? '已收到帮点' : '本站帮点' }}
                 <strong>{{ Number(item.starCount) || 0 }}</strong>
               </span>
-              <span v-if="!myrepo && item.starred" class="meta-chip count">
+              <span class="meta-chip fork-stat">
+                <AppIcon name="fork" :size="12" />
+                {{ myrepo ? '已收到 Fork' : '本站 Fork' }}
+                <strong>{{ Number(item.forkCount) || 0 }}</strong>
+              </span>
+              <span v-if="!myrepo && !group.isOwner && item.starred" class="meta-chip count">
                 <AppIcon name="check" :size="13" />
                 你已帮点
               </span>
@@ -220,6 +241,42 @@ export default {
   },
   methods: {
     getPastTimeString,
+    normalizeText(value) {
+      return String(value || '')
+        .toLowerCase()
+        .replace(/[\s，。,.!?！？：:；;、"'“”‘’（）()\-—_]/g, '')
+    },
+    hasDescription(item) {
+      return Boolean(
+        String(item.context || '').trim() ||
+          String(item.repo?.description || '').trim()
+      )
+    },
+    mainDescription(item) {
+      return (
+        String(item.context || '').trim() ||
+        String(item.repo?.description || '').trim() ||
+        '作者还没有补充项目简介。'
+      )
+    },
+    officialDescription(item) {
+      const desc = String(item.repo?.description || '').trim()
+      const context = String(item.context || '').trim()
+      if (!desc || !context) return ''
+      const a = this.normalizeText(desc)
+      const b = this.normalizeText(context)
+      if (!a || !b || a === b || a.includes(b) || b.includes(a)) return ''
+      return desc
+    },
+    repoUpdatedAt(item) {
+      return item.repo?.pushedAt || item.updatedAt
+    },
+    repoTimeLabel(item) {
+      if (item.repo?.pushedAt) {
+        return `更新于 ${getPastTimeString(item.repo.pushedAt)}`
+      }
+      return getPastTimeString(item.updatedAt)
+    },
     updatePage(info) {
       if (info.page) {
         this.page = info.page
@@ -260,10 +317,10 @@ export default {
       const total = (group.cards || []).length
       const helped = this.starredCount(group)
       if (group.isOwner) {
-        return '这些是你发布的仓库，别人帮点后会按人出现在你的回赞提醒里。'
+        return '这些是你发布的仓库；自己的项目不能自己帮点，按钮已置灰，点「分享给朋友」发给朋友来帮你点 Star 和 Fork。'
       }
       if (!this.loggedIn) {
-        return '同一作者的项目放在一起，登录后可以逐个帮点。'
+        return '同一作者的项目放在一起，登录后可以帮点 Star，也可以 Fork 到自己账号。'
       }
       if (helped >= total) {
         return total === 1
@@ -530,12 +587,12 @@ export default {
 
 .m-card-desc {
   display: -webkit-box;
-  margin: 12px 0 12px;
+  margin: 11px 0 0;
   overflow: hidden;
-  color: var(--sb-muted);
-  font-size: 13.5px;
-  line-height: 1.65;
-  -webkit-line-clamp: 3;
+  color: var(--sb-text);
+  font-size: 13.8px;
+  line-height: 1.68;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
 }
 
@@ -543,11 +600,39 @@ export default {
   color: var(--sb-faint);
 }
 
+.m-card-official-desc {
+  display: -webkit-box;
+  margin: 6px 0 0;
+  overflow: hidden;
+  color: var(--sb-muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.official-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #eef1f8;
+  color: var(--sb-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
 .m-card-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
+  margin-top: 11px;
 }
 
 .m-card-meta .meta-chip {
@@ -556,14 +641,35 @@ export default {
   font-size: 11.5px;
 }
 
+.lang-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sb-primary);
+}
+
+.meta-sep {
+  color: var(--sb-faint);
+  margin: 0 1px;
+}
+
+.meta-chip.stat {
+  background: var(--sb-surface);
+}
+
+.meta-chip.fork-stat .app-icon {
+  color: var(--sb-muted);
+}
+
 .m-card-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 14px;
 }
 
 .m-card-actions :deep(.sb-btn) {
-  flex: 1;
+  width: 100%;
   min-width: 0;
   height: 42px;
   border-radius: 12px;

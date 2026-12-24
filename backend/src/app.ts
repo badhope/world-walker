@@ -107,11 +107,22 @@ app.use(async (ctx) => {
 })
 
 const server = http.createServer(app.callback())
-server.listen(serviceConfig.apiPort, () => {
-  console.log(
-    `StarBridge backend listening on http://0.0.0.0:${serviceConfig.apiPort} (${serviceConfig.nodeEnv})`,
-  )
-})
+
+async function bootstrap() {
+  try {
+    await repository.ensureSchema()
+  } catch (err) {
+    console.error('[schema] ensure schema failed', err)
+    process.exit(1)
+  }
+  server.listen(serviceConfig.apiPort, () => {
+    console.log(
+      `StarBridge backend listening on http://0.0.0.0:${serviceConfig.apiPort} (${serviceConfig.nodeEnv})`,
+    )
+  })
+}
+
+void bootstrap()
 
 const shutdown = (signal: string) => {
   console.log(`[server] received ${signal}, shutting down...`)

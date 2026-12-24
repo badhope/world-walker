@@ -13,5 +13,6 @@ export const getCardMiddleware = () => {
   router.post('/', controller.createOrUpdateCard)
   router.delete('/', controller.deleteCard)
   router.post('/quickstar', controller.starCard)
+  router.post('/fork', controller.forkCard)
   return router.routes()
 }

@@ -20,6 +20,17 @@ export interface CardOwner {
   avatar: string
 }
 
+export interface RepoMeta {
+  description: string
+  language: string
+  stars: number
+  forks: number
+  topics: string[]
+  homepage: string
+  pushedAt: string | null
+  archived: boolean
+}
+
 export interface Card {
   id: bigint
   type: AuthType
@@ -27,6 +38,10 @@ export interface Card {
   title: string
   context: string
   starCount: number
+  forkCount: number
+  repo: RepoMeta | null
+  /** 仅内部用来判断元数据是否需要刷新，不对外输出 */
+  repoMetaAt?: Date | null
   owner?: CardOwner
   createdAt: Date
   updatedAt: Date

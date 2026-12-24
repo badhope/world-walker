@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS cards (
   user_id BIGINT NOT NULL,
   title TEXT NOT NULL,
   context TEXT NOT NULL DEFAULT '',
+  repo_meta JSONB,
+  repo_meta_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -37,3 +39,17 @@ CREATE TABLE IF NOT EXISTS user_star (
 
 CREATE INDEX IF NOT EXISTS idx_user_star_user ON user_star (type, user_id);
 CREATE INDEX IF NOT EXISTS idx_user_star_card ON user_star (card_id);
+
+CREATE TABLE IF NOT EXISTS user_fork (
+  id BIGSERIAL PRIMARY KEY,
+  type TEXT NOT NULL CHECK (type IN ('GitHub', 'Gitee')),
+  user_id BIGINT NOT NULL,
+  card_id BIGINT NOT NULL,
+  card_title TEXT NOT NULL,
+  author_id BIGINT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (type, user_id, card_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_fork_user ON user_fork (type, user_id);
+CREATE INDEX IF NOT EXISTS idx_user_fork_card ON user_fork (card_id);

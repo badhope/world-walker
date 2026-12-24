@@ -41,6 +41,9 @@
             :autosize="{ minRows: 3, maxRows: 6 }"
             type="textarea"
           />
+          <span class="field-hint">
+            这里写你的推荐语，展示在卡片最前面；仓库官网简介会自动刷新。
+          </span>
         </label>
 
         <div class="mutual-note">
@@ -49,7 +52,7 @@
           </span>
           <div>
             <h3>修改后立即生效</h3>
-            <p>只更新仓库简介。已有的帮点记录和回赞提醒都会保留。</p>
+            <p>更新推荐语并自动刷新仓库官网简介；已有的帮点记录和回赞提醒都会保留。</p>
           </div>
         </div>
 

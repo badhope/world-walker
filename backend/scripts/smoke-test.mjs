@@ -109,7 +109,7 @@ async function api(method, path, options = {}) {
 async function main() {
   console.log(`StarBridge smoke test -> ${BASE_URL}`)
 
-  await pool.query('TRUNCATE user_star, cards, users RESTART IDENTITY')
+  await pool.query('TRUNCATE user_fork, user_star, cards, users RESTART IDENTITY')
 
   // ---------- 数据库结构 ----------
   const userColumns = await tableColumns('users')
@@ -119,6 +119,12 @@ async function main() {
     assert.equal(cardColumns.includes(field), false)
   }
   ok('数据库已移除星币、悬赏价格/次数与过期时间字段')
+  assert.equal(cardColumns.includes('repo_meta'), true)
+  const forkColumns = await tableColumns('user_fork')
+  for (const field of ['type', 'user_id', 'card_id', 'author_id']) {
+    assert.equal(forkColumns.includes(field), true)
+  }
+  ok('数据库具备仓库元数据列与 user_fork 互助表')
 
   await pool.query(
     `INSERT INTO users (id, type, name, avatar, created_at, updated_at) VALUES
@@ -359,6 +365,14 @@ async function main() {
   assert.equal(res.json.code, 'CANNOT_STAR_OWN_CARD')
   ok('不能给自己发布的仓库点 Star')
 
+  res = await api('POST', '/api/card/fork', {
+    cookie: alice,
+    body: { type: 'GitHub', cardId },
+  })
+  assert.equal(res.status, 400)
+  assert.equal(res.json.code, 'CANNOT_FORK_OWN_CARD')
+  ok('不能 Fork 自己发布的仓库')
+
   // 假 token 请求 GitHub 失败，且失败前不能改动数据库
   res = await api('POST', '/api/card/quickstar', {
     cookie: bob,
@@ -421,6 +435,53 @@ async function main() {
   res = await api('GET', '/api/card/@me?type=GitHub&start=0', { cookie: alice })
   assert.equal(res.json.data[0].starCount, 3)
   ok('作者在「我的仓库」看到已收到 3 次帮点')
+
+  // ---------- 仓库简介元数据与 Fork 状态 ----------
+  await repository.saveRepoMeta(BigInt(cardId), 'GitHub', {
+    description: '自动获取的仓库简介',
+    language: 'TypeScript',
+    stars: 21,
+    forks: 1,
+    topics: ['vue', 'koa'],
+    homepage: 'https://example.com/demo',
+    pushedAt: '2026-12-24T00:00:00.000Z',
+    archived: false,
+  })
+  await pool.query(
+    `INSERT INTO user_fork (type, user_id, card_id, card_title, author_id, created_at)
+     VALUES ('GitHub', 1002, $1, 'octocat/Hello-World', 1001, NOW())`,
+    [String(cardId)],
+  )
+  res = await api('GET', '/api/card/grouped?type=GitHub&page=1', { cookie: bob })
+  assert.equal(res.status, 200)
+  const metaCard = res.json.data
+    .find((group) => group.owner.name === 'alice')
+    .cards.find((item) => item.id === cardId)
+  assert.equal(metaCard.repo.description, '自动获取的仓库简介')
+  assert.equal(metaCard.repo.language, 'TypeScript')
+  assert.equal(metaCard.repo.stars, 21)
+  assert.equal(metaCard.repo.forks, 1)
+  assert.equal(metaCard.forkCount, 1)
+  assert.equal(metaCard.forked, true)
+  assert.equal('repoMetaAt' in metaCard, false)
+  assert.equal('userId' in metaCard, false)
+  ok('列表返回自动获取的仓库简介、语言、Star/Fork 数据与个人 Fork 状态')
+
+  res = await api('GET', '/api/card/grouped?type=GitHub&page=1', { cookie: carol })
+  const carolMetaCard = res.json.data
+    .find((group) => group.owner.name === 'alice')
+    .cards.find((item) => item.id === cardId)
+  assert.equal(carolMetaCard.forkCount, 1)
+  assert.equal(carolMetaCard.forked, false)
+  ok('其他用户看到相同的 Fork 计数，但 forked=false')
+
+  res = await api('POST', '/api/card/fork', {
+    cookie: bob,
+    body: { type: 'GitHub', cardId },
+  })
+  assert.equal(res.status, 409)
+  assert.equal(res.json.code, 'ALREADY_FORKED')
+  ok('已经 Fork 过的仓库不能重复记录')
 
   res = await api('GET', '/api/card/@me?type=GitHub&start=0', { cookie: dave })
   assert.equal(res.status, 403)
@@ -513,7 +574,7 @@ async function main() {
   ok('新用户首次同步与再次登录都正常，且不涉及启动货币')
 
   // ---------- 回 Star 提醒与次数对等 ----------
-  await pool.query('TRUNCATE user_star, cards, users RESTART IDENTITY')
+  await pool.query('TRUNCATE user_fork, user_star, cards, users RESTART IDENTITY')
   await pool.query(
     `INSERT INTO users (id, type, name, avatar, created_at, updated_at) VALUES
       (1001, 'GitHub', 'alice', 'https://example.com/alice.png', NOW(), NOW()),

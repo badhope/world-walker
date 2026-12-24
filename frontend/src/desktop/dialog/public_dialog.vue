@@ -49,6 +49,9 @@
             :autosize="{ minRows: 3, maxRows: 6 }"
             type="textarea"
           />
+          <span class="field-hint">
+            不填也可以，平台会自动读取仓库官网简介；这里写你的推荐语，展示在卡片最前面。
+          </span>
         </label>
 
         <div class="mutual-note">

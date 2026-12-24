@@ -32,6 +32,30 @@ export async function starCard(type, id) {
 }
 
 /**
+ * 帮对方 Fork 仓库
+ */
+export async function forkCard(type, id) {
+  const data = new URLSearchParams()
+  data.append('type', type)
+  data.append('cardId', id)
+
+  try {
+    const res = await axios({
+      method: 'post',
+      url: api_server + '/api/card/fork',
+      data,
+    })
+    return { ok: true, card: res.data }
+  } catch (error) {
+    console.log(error)
+    return {
+      ok: false,
+      message: apiErrorMessage(error, 'Fork 失败，请稍后再试。'),
+    }
+  }
+}
+
+/**
  * 回赞提醒：谁帮过我、我还可以回谁
  */
 export async function getReturnFavorites(type) {

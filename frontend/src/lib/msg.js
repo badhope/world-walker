@@ -37,6 +37,13 @@ export function starMessage() {
 }
 
 /**
+ * Fork 对方仓库成功
+ */
+export function forkMessage() {
+  show('Fork 成功，仓库副本已创建在你的账号下，作者也会看到这次支持。')
+}
+
+/**
  * 一键回 Star 成功
  */
 export function returnStarMessage() {

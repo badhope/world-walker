@@ -78,6 +78,12 @@
               <AppIcon name="github" :size="16" />
               登录 {{ sharedCard.type || 'GitHub' }} 帮点 Star
             </button>
+            <Fork
+              v-if="!sharedOwner && sharedLoggedIn"
+              :card="sharedCard"
+              :cooldown="forkCooldown"
+              @fork="handleFork"
+            />
             <ShareButton :card="sharedCard" label="分享" />
           </template>
         </template>
@@ -96,15 +102,72 @@
             @retry="updateCard({})"
           >
             <template #scope="scope">
-              <Star
-                v-if="!myrepo && !(scope.group && scope.group.isOwner)"
-                :card="scope.data"
-                :cooldown="starCooldown"
-                @star="handleStar"
-              />
-              <Edit v-if="myrepo" :card="scope.data" />
-              <Delete v-if="myrepo" :card="scope.data" />
-              <ShareButton :card="scope.data" label="分享" />
+              <template v-if="myrepo">
+                <Edit :card="scope.data" />
+                <Delete :card="scope.data" />
+                <a
+                  class="sb-btn sb-btn-ghost sb-btn-sm repo-open-btn"
+                  :href="scope.data.title"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <AppIcon name="arrow-up-right" :size="15" />
+                  查看仓库
+                </a>
+                <ShareButton :card="scope.data" label="分享" />
+              </template>
+              <template v-else-if="scope.group && scope.group.isOwner">
+                <button
+                  class="sb-btn sb-btn-ghost sb-btn-sm own-disabled-btn"
+                  type="button"
+                  disabled
+                  title="自己的项目不能自己帮点 Star，分享给朋友来帮点"
+                >
+                  <AppIcon name="star-filled" :size="15" />
+                  帮点 Star
+                </button>
+                <button
+                  class="sb-btn sb-btn-ghost sb-btn-sm own-disabled-btn"
+                  type="button"
+                  disabled
+                  title="自己的项目不能自己 Fork，分享给朋友来 Fork"
+                >
+                  <AppIcon name="fork" :size="15" />
+                  Fork 仓库
+                </button>
+                <a
+                  class="sb-btn sb-btn-ghost sb-btn-sm repo-open-btn"
+                  :href="scope.data.title"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <AppIcon name="arrow-up-right" :size="15" />
+                  查看仓库
+                </a>
+                <ShareButton :card="scope.data" label="分享给朋友" />
+              </template>
+              <template v-else>
+                <Star
+                  :card="scope.data"
+                  :cooldown="starCooldown"
+                  @star="handleStar"
+                />
+                <Fork
+                  :card="scope.data"
+                  :cooldown="forkCooldown"
+                  @fork="handleFork"
+                />
+                <a
+                  class="sb-btn sb-btn-ghost sb-btn-sm repo-open-btn"
+                  :href="scope.data.title"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <AppIcon name="arrow-up-right" :size="15" />
+                  查看仓库
+                </a>
+                <ShareButton :card="scope.data" label="分享" />
+              </template>
             </template>
           </Card>
         </section>
@@ -126,6 +189,7 @@ import bus from '@/lib/bus.js'
 import Navi from '@/desktop/navi.vue'
 import Card from '@/desktop/card.vue'
 import Star from '@/desktop/button/star.vue'
+import Fork from '@/desktop/button/fork.vue'
 import Delete from '@/desktop/button/delete.vue'
 import Edit from '@/desktop/button/edit.vue'
 import Footer from '@/desktop/footer.vue'
@@ -152,6 +216,7 @@ export default {
       cardLoading: true,
       cardError: '',
       starCooldown: false,
+      forkCooldown: false,
     }
   },
   mounted() {
@@ -233,6 +298,12 @@ export default {
         this.starCooldown = false
       }, 2000)
     },
+    handleFork() {
+      this.forkCooldown = true
+      setTimeout(() => {
+        this.forkCooldown = false
+      }, 2000)
+    },
     handleTotalPage() {
       return this.pageCount
     },
@@ -241,6 +312,7 @@ export default {
     Navi,
     Card,
     Star,
+    Fork,
     Edit,
     Delete,
     Footer,
@@ -436,5 +508,15 @@ export default {
   .side-col {
     grid-template-columns: 1fr;
   }
+}
+
+.repo-open-btn {
+  height: 38px;
+  text-decoration: none;
+}
+
+.own-disabled-btn {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 </style>

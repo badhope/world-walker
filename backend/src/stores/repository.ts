@@ -6,11 +6,13 @@ import type {
   Card,
   CardOwner,
   GroupedCardsPage,
+  RepoMeta,
   ReturnFavoriteItem,
   ReturnFavoritesPage,
   User,
   UserStar,
 } from '../types'
+import { normalizeRepoMeta } from '../utils/repo_meta'
 
 interface UserRow {
   id: string
@@ -28,6 +30,9 @@ interface CardRow {
   title: string
   context: string
   star_count?: number | string | null
+  fork_count?: number | string | null
+  repo_meta?: unknown
+  repo_meta_at?: Date | null
   owner_name?: string | null
   owner_avatar?: string | null
   created_at: Date
@@ -104,6 +109,9 @@ function toCard(row: CardRow): Card {
     title: row.title,
     context: row.context,
     starCount: Number(row.star_count ?? 0),
+    forkCount: Number(row.fork_count ?? 0),
+    repo: normalizeRepoMeta(row.repo_meta),
+    repoMetaAt: row.repo_meta_at ? new Date(row.repo_meta_at) : null,
     ...(owner ? { owner } : {}),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -173,6 +181,29 @@ export class RepositoryPostgres {
     await this.pool.query('SELECT 1')
   }
 
+  /**
+   * 幂等的增量结构检查：老库启动时自动补上仓库元数据列与 Fork 记录表。
+   * 只做新增，不删除/不改写已有数据。
+   */
+  async ensureSchema(): Promise<void> {
+    await this.pool.query(`
+      ALTER TABLE cards ADD COLUMN IF NOT EXISTS repo_meta JSONB;
+      ALTER TABLE cards ADD COLUMN IF NOT EXISTS repo_meta_at TIMESTAMPTZ;
+      CREATE TABLE IF NOT EXISTS user_fork (
+        id BIGSERIAL PRIMARY KEY,
+        type TEXT NOT NULL CHECK (type IN ('GitHub', 'Gitee')),
+        user_id BIGINT NOT NULL,
+        card_id BIGINT NOT NULL,
+        card_title TEXT NOT NULL,
+        author_id BIGINT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (type, user_id, card_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_user_fork_user ON user_fork (type, user_id);
+      CREATE INDEX IF NOT EXISTS idx_user_fork_card ON user_fork (card_id);
+    `)
+  }
+
   async close(): Promise<void> {
     await this.pool.end()
   }
@@ -229,7 +260,9 @@ export class RepositoryPostgres {
          COALESCE(owners.name, '') AS owner_name,
          COALESCE(owners.avatar, '') AS owner_avatar,
          (SELECT COUNT(*)::int FROM user_star us
-          WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count
+          WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count,
+         (SELECT COUNT(*)::int FROM user_fork uf
+          WHERE uf.type = cards.type AND uf.card_id = cards.id) AS fork_count
        FROM cards
        LEFT JOIN users owners
          ON owners.type = cards.type AND owners.id = cards.user_id
@@ -260,7 +293,7 @@ export class RepositoryPostgres {
       `INSERT INTO cards
          (type, user_id, title, context, created_at, updated_at)
        VALUES ($1, $2, $3, $4, NOW(), NOW())
-       RETURNING *, 0::int AS star_count`,
+       RETURNING *, 0::int AS star_count, 0::int AS fork_count`,
       [type, userId.toString(), title, context],
     )
     return toCard(result.rows[0] as CardRow)
@@ -300,7 +333,9 @@ export class RepositoryPostgres {
          WHERE id = $1
          RETURNING *,
            (SELECT COUNT(*)::int FROM user_star us
-            WHERE us.type = $3 AND us.card_id = cards.id) AS star_count`,
+            WHERE us.type = $3 AND us.card_id = cards.id) AS star_count,
+           (SELECT COUNT(*)::int FROM user_fork uf
+            WHERE uf.type = $3 AND uf.card_id = cards.id) AS fork_count`,
         [cardId.toString(), context, type],
       )
       return toCard(updated.rows[0] as CardRow)
@@ -388,12 +423,101 @@ export class RepositoryPostgres {
          WHERE id = $1
          RETURNING *,
            (SELECT COUNT(*)::int FROM user_star us
-            WHERE us.type = $2 AND us.card_id = cards.id) AS star_count`,
+            WHERE us.type = $2 AND us.card_id = cards.id) AS star_count,
+           (SELECT COUNT(*)::int FROM user_fork uf
+            WHERE uf.type = $2 AND uf.card_id = cards.id) AS fork_count`,
         [cardId.toString(), type],
       )
 
       return toCard(updated.rows[0] as CardRow)
     })
+  }
+
+  async findUserFork(
+    type: AuthType,
+    userId: bigint,
+    cardId: bigint,
+  ): Promise<boolean> {
+    const result = await this.pool.query(
+      'SELECT 1 FROM user_fork WHERE type = $1 AND user_id = $2 AND card_id = $3',
+      [type, userId.toString(), cardId.toString()],
+    )
+    return (result.rowCount ?? 0) > 0
+  }
+
+  async getUserForkedCardIds(
+    type: AuthType,
+    userId: bigint,
+  ): Promise<string[]> {
+    const result = await this.pool.query(
+      'SELECT card_id FROM user_fork WHERE type = $1 AND user_id = $2',
+      [type, userId.toString()],
+    )
+    return (result.rows as { card_id: string }[]).map((row) =>
+      String(row.card_id),
+    )
+  }
+
+  /**
+   * 记录一次站内 Fork：平台上的 Fork 已由控制器调用授权接口完成。
+   * 同一用户对同一卡片只记录一次，不重复计数。
+   */
+  async forkCard(
+    type: AuthType,
+    userId: bigint,
+    cardId: bigint,
+  ): Promise<Card> {
+    await this.withTransaction(async (client) => {
+      const found = await client.query(
+        'SELECT * FROM cards WHERE id = $1 AND type = $2 FOR UPDATE',
+        [cardId.toString(), type],
+      )
+      if (!found.rows[0]) throw notFound('CARD_NOT_FOUND', '卡片不存在')
+      const card = found.rows[0] as CardRow
+      if (BigInt(card.user_id) === userId) {
+        throw badRequest('CANNOT_FORK_OWN_CARD', '不能 Fork 自己发布的仓库')
+      }
+      const existed = await client.query(
+        'SELECT 1 FROM user_fork WHERE type = $1 AND user_id = $2 AND card_id = $3',
+        [type, userId.toString(), cardId.toString()],
+      )
+      if ((existed.rowCount ?? 0) > 0) {
+        throw conflict('ALREADY_FORKED', '你已经 Fork 过这个仓库了')
+      }
+      await client.query(
+        `INSERT INTO user_fork (type, user_id, card_id, card_title, author_id, created_at)
+         VALUES ($1, $2, $3, $4, $5, NOW())`,
+        [type, userId.toString(), cardId.toString(), card.title, card.user_id],
+      )
+    })
+    const updated = await this.getCardById(type, cardId)
+    if (!updated) throw notFound('CARD_NOT_FOUND', '卡片不存在')
+    return updated
+  }
+
+  /**
+   * 保存仓库元数据快照；meta 为 null 表示本次获取失败，只刷新尝试时间并保留旧快照。
+   */
+  async saveRepoMeta(
+    cardId: bigint,
+    type: AuthType,
+    meta: RepoMeta | null,
+  ): Promise<void> {
+    if (meta) {
+      await this.pool.query(
+        `UPDATE cards
+         SET repo_meta = $3::jsonb, repo_meta_at = NOW()
+         WHERE id = $1 AND type = $2`,
+        [cardId.toString(), type, JSON.stringify(meta)],
+      )
+    } else {
+      await this.pool.query(
+        `UPDATE cards
+         SET repo_meta_at = NOW()
+         WHERE id = $1 AND type = $2`,
+        [cardId.toString(), type],
+      )
+    }
   }
 
   async getCardsByTimeSort(
@@ -407,7 +531,9 @@ export class RepositoryPostgres {
            COALESCE(owners.name, '') AS owner_name,
            COALESCE(owners.avatar, '') AS owner_avatar,
            (SELECT COUNT(*)::int FROM user_star us
-            WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count
+            WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count,
+           (SELECT COUNT(*)::int FROM user_fork uf
+            WHERE uf.type = cards.type AND uf.card_id = cards.id) AS fork_count
          FROM cards
          LEFT JOIN users owners
            ON owners.type = cards.type AND owners.id = cards.user_id
@@ -439,7 +565,9 @@ export class RepositoryPostgres {
            COALESCE(owners.name, '') AS owner_name,
            COALESCE(owners.avatar, '') AS owner_avatar,
            (SELECT COUNT(*)::int FROM user_star us
-            WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count
+            WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count,
+           (SELECT COUNT(*)::int FROM user_fork uf
+            WHERE uf.type = cards.type AND uf.card_id = cards.id) AS fork_count
          FROM cards
          LEFT JOIN users owners
            ON owners.type = cards.type AND owners.id = cards.user_id
@@ -497,7 +625,9 @@ export class RepositoryPostgres {
            COALESCE(u.name, '') AS owner_name,
            COALESCE(u.avatar, '') AS owner_avatar,
            (SELECT COUNT(*)::int FROM user_star us
-            WHERE us.type = c.type AND us.card_id = c.id) AS star_count
+            WHERE us.type = c.type AND us.card_id = c.id) AS star_count,
+           (SELECT COUNT(*)::int FROM user_fork uf
+            WHERE uf.type = c.type AND uf.card_id = c.id) AS fork_count
          FROM cards c
          LEFT JOIN users u ON u.type = c.type AND u.id = c.user_id
          WHERE c.type = $1 AND c.user_id = ANY($2::bigint[])

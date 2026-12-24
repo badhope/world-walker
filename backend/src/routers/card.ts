@@ -1,0 +1,15 @@
+import Router from '@koa/router'
+import CardController from '../controller/card'
+
+const controller = new CardController()
+
+export const getCardMiddleware = () => {
+  const router = new Router({ prefix: '/api/card' })
+  router.get('/', controller.getCardsByTimeSort)
+  router.get('/@me', controller.getSelfCards)
+  router.get('/return-favorites', controller.getReturnFavorites)
+  router.post('/', controller.createOrUpdateCard)
+  router.delete('/', controller.deleteCard)
+  router.post('/quickstar', controller.starCard)
+  return router.routes()
+}

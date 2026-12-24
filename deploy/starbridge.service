@@ -1,0 +1,24 @@
+[Unit]
+Description=StarBridge (星桥) backend
+Documentation=https://starbridge.badhope.top
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/starbridge/backend
+Environment=NODE_ENV=production
+EnvironmentFile=/opt/starbridge/backend/.env.production
+ExecStart=/home/ubuntu/.nvm/versions/node/v24.23.0/bin/node dist/app.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+KillSignal=SIGTERM
+MemoryMax=384M
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

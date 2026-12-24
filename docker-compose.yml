@@ -1,0 +1,72 @@
+name: starbridge
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: starbridge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在根目录 .env 中设置 POSTGRES_PASSWORD}
+      POSTGRES_DB: starbridge
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/createTables.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U starbridge -d starbridge"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_PORT: 3050
+      POSTGRES_DATABASE_URL: postgresql://starbridge:${POSTGRES_PASSWORD}@postgres:5432/starbridge
+      COOKIE_SECRET: ${COOKIE_SECRET:?请在根目录 .env 中设置 COOKIE_SECRET}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GITHUB_CALLBACK_PATH: ${GITHUB_CALLBACK_PATH:-}
+      GITHUB_REDIRECT_PATH: ${GITHUB_REDIRECT_PATH:-}
+      GITEE_CLIENT_ID: ${GITEE_CLIENT_ID:-}
+      GITEE_CLIENT_SECRET: ${GITEE_CLIENT_SECRET:-}
+      GITEE_CALLBACK_PATH: ${GITEE_CALLBACK_PATH:-}
+      GITEE_REDIRECT_PATH: ${GITEE_REDIRECT_PATH:-}
+    expose:
+      - "3050"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3050/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_SITE_NAME: ${VITE_SITE_NAME:-StarBridge}
+        VITE_REPO_URL: ${VITE_REPO_URL:-}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

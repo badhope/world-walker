@@ -1,0 +1,64 @@
+export type AuthType = 'GitHub' | 'Gitee'
+
+export const AUTH_TYPES: AuthType[] = ['GitHub', 'Gitee']
+
+export function isAuthType(value: unknown): value is AuthType {
+  return value === 'GitHub' || value === 'Gitee'
+}
+
+export interface User {
+  id: bigint
+  type: AuthType
+  name: string
+  avatar: string
+  createdAt: Date
+  updatedAt: Date
+}
+
+export interface Card {
+  id: bigint
+  type: AuthType
+  userId: bigint
+  title: string
+  context: string
+  starCount: number
+  createdAt: Date
+  updatedAt: Date
+}
+
+export interface UserStar {
+  id: bigint
+  type: AuthType
+  userId: bigint
+  cardId: bigint
+  cardTitle: string
+  authorId: bigint
+  createdAt: Date
+}
+
+export interface ReturnFavoriteCard {
+  id: bigint
+  title: string
+  context: string
+  updatedAt: Date
+}
+
+export interface ReturnFavoriteItem {
+  claimer: {
+    id: bigint
+    type: AuthType
+    name: string
+    avatar: string
+  }
+  claimCount: number
+  returnedCount: number
+  lastClaimedAt: Date
+  returned: boolean
+  card: ReturnFavoriteCard | null
+}
+
+export interface ReturnFavoritesPage {
+  count: number
+  pending: number
+  data: ReturnFavoriteItem[]
+}

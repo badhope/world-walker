@@ -1,0 +1,169 @@
+import axios from 'axios'
+import api_server from '@/config.js'
+import { setCookie } from '@/lib/cookie.js'
+import { setUserType, isLogin } from '@/api/login.js'
+
+function apiErrorMessage(error, fallback) {
+  return error?.response?.data?.message || fallback
+}
+
+/**
+ * 帮对方 Star / 回 Star
+ */
+export async function starCard(type, id) {
+  const data = new URLSearchParams()
+  data.append('type', type)
+  data.append('cardId', id)
+
+  try {
+    const res = await axios({
+      method: 'post',
+      url: api_server + '/api/card/quickstar',
+      data: data,
+    })
+    return { ok: true, card: res.data }
+  } catch (error) {
+    console.log(error)
+    return {
+      ok: false,
+      message: apiErrorMessage(error, 'Star 失败，请稍后再试。'),
+    }
+  }
+}
+
+/**
+ * 回赞提醒：谁帮过我、我还可以回谁
+ */
+export async function getReturnFavorites(type) {
+  const empty = { count: 0, pending: 0, data: [] }
+  try {
+    const res = await axios({
+      method: 'get',
+      url: api_server + '/api/card/return-favorites?type=' + type,
+    })
+    return res.data
+  } catch (error) {
+    console.log('getReturnFavorites failed', error)
+    return empty
+  }
+}
+
+/**
+ * 删除自己发布的卡片
+ */
+export async function deleteCard(type, id) {
+  try {
+    await axios({
+      method: 'delete',
+      url: api_server + '/api/card?type=' + type + '&cardId=' + id,
+    })
+    return true
+  } catch (error) {
+    console.log(error)
+    return false
+  }
+}
+
+/**
+ * 发布仓库：完全免费，只需要仓库地址与简介
+ */
+export async function publicCard(type, title, context) {
+  const data = new URLSearchParams()
+  data.append('type', type)
+  data.append('title', title)
+  data.append('context', context)
+
+  try {
+    await axios({
+      method: 'post',
+      url: api_server + '/api/card',
+      data: data,
+    })
+    return { ok: true }
+  } catch (error) {
+    return {
+      ok: false,
+      message: apiErrorMessage(error, '发布失败，请稍后再试。'),
+    }
+  }
+}
+
+/**
+ * 修改仓库简介
+ */
+export async function editCard(type, cardId, title, context) {
+  const data = new URLSearchParams()
+  data.append('cardId', cardId)
+  data.append('type', type)
+  data.append('title', title)
+  data.append('context', context)
+
+  try {
+    await axios({
+      method: 'post',
+      url: api_server + '/api/card',
+      data: data,
+    })
+    return { ok: true }
+  } catch (error) {
+    return {
+      ok: false,
+      message: apiErrorMessage(error, '保存失败，请稍后再试。'),
+    }
+  }
+}
+
+/**
+ * 获取卡片列表
+ */
+export async function getCard(type, start, myrepo) {
+  const config = {
+    method: 'get',
+    url: api_server + '/api/card?type=' + type + '&start=' + start,
+  }
+  if (myrepo) {
+    config.url = api_server + '/api/card/@me?type=' + type + '&start=' + start
+  }
+
+  let cardData = { count: 0, data: [] }
+  try {
+    const res = await axios(config)
+    cardData = res.data
+  } catch (error) {
+    console.log(error)
+  }
+  return cardData
+}
+
+/**
+ * 切换当前浏览的账号类型，并清掉旧版本遗留的余额 cookie
+ */
+export async function fetchUserInfo(type) {
+  setUserType(type)
+  setCookie(type.toLowerCase() + 'Price', '')
+  if (isLogin(type)) {
+    try {
+      await axios({
+        method: 'get',
+        url: api_server + '/api/user/@me?type=' + type,
+      })
+    } catch (error) {
+      console.log('fetchUserInfo failed', error)
+    }
+  }
+}
+
+/**
+ * 退出登录
+ */
+export async function userLogout(type) {
+  if (isLogin(type)) {
+    await axios({
+      method: 'get',
+      url: api_server + '/oauth/' + type.toLowerCase() + '/logout',
+    })
+    setCookie('githubPrice', '')
+    setCookie('giteePrice', '')
+    location.reload()
+  }
+}

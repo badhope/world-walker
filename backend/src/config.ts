@@ -1,0 +1,58 @@
+import dotenv from 'dotenv'
+
+const nodeEnv = process.env.NODE_ENV ?? 'development'
+
+// 优先加载带环境的文件（.env.production / .env.development），再用 .env 兜底。
+// dotenv 不会覆盖已存在的环境变量，因此真正的环境变量（Docker、PM2 等注入）优先级最高。
+dotenv.config({ path: `.env.${nodeEnv}`, quiet: true })
+dotenv.config({ quiet: true })
+
+const isProduction = nodeEnv === 'production'
+
+function getCookieSecret(): string {
+  const secret = process.env.COOKIE_SECRET?.trim()
+  if (secret) return secret
+  if (isProduction) {
+    throw new Error('COOKIE_SECRET is required in production')
+  }
+  console.warn('[config] COOKIE_SECRET 未设置，开发环境使用临时默认值')
+  return 'starbridge-development-only-secret-do-not-use-in-production'
+}
+
+function parseOrigins(raw: string | undefined): string[] {
+  return (raw ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+}
+
+
+
+const localOrigin = nodeEnv === 'production' ? '/' : 'http://localhost:5173'
+
+const serviceConfig = {
+  nodeEnv,
+  isProduction,
+  apiPort: Number(process.env.API_PORT) || 3050,
+  databaseUrl:
+    process.env.POSTGRES_DATABASE_URL ||
+    'postgresql://starbridge:starbridge@localhost:5432/starbridge',
+  cookieSecret: getCookieSecret(),
+  corsOrigins: parseOrigins(process.env.CORS_ORIGIN),
+  auth: {
+    githubClientId: process.env.GITHUB_CLIENT_ID || '',
+    githubClientSecret: process.env.GITHUB_CLIENT_SECRET || '',
+    githubCallbackPath:
+      process.env.GITHUB_CALLBACK_PATH ||
+      'http://localhost:3050/oauth/github/callback',
+    githubRedirectPath: process.env.GITHUB_REDIRECT_PATH || localOrigin,
+    giteeClientId: process.env.GITEE_CLIENT_ID || '',
+    giteeClientSecret: process.env.GITEE_CLIENT_SECRET || '',
+    giteeCallbackPath:
+      process.env.GITEE_CALLBACK_PATH ||
+      'http://localhost:3050/oauth/gitee/callback',
+    giteeRedirectPath: process.env.GITEE_REDIRECT_PATH || localOrigin,
+  },
+}
+
+export default serviceConfig

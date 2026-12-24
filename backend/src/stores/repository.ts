@@ -1,0 +1,536 @@
+import { Pool, type PoolClient } from 'pg'
+import serviceConfig from '../config'
+import { badRequest, conflict, forbidden, notFound } from '../errors'
+import type {
+  AuthType,
+  Card,
+  ReturnFavoriteItem,
+  ReturnFavoritesPage,
+  User,
+  UserStar,
+} from '../types'
+
+interface UserRow {
+  id: string
+  type: AuthType
+  name: string
+  avatar: string
+  created_at: Date
+  updated_at: Date
+}
+
+interface CardRow {
+  id: string
+  type: AuthType
+  user_id: string
+  title: string
+  context: string
+  star_count?: number | string | null
+  created_at: Date
+  updated_at: Date
+}
+
+interface UserStarRow {
+  id: string
+  type: AuthType
+  user_id: string
+  card_id: string
+  card_title: string
+  author_id: string
+  created_at: Date
+}
+
+interface ReturnFavoriteRow {
+  claimer_id: string
+  claim_count: number
+  returned_count: number
+  last_claimed_at: Date
+  claimer_name: string
+  claimer_avatar: string
+  returned: boolean
+  card_id: string | null
+  card_title: string | null
+  card_context: string | null
+  card_updated_at: Date | null
+}
+
+export interface CardsPage {
+  count: number
+  data: Card[]
+}
+
+function toUser(row: UserRow): User {
+  return {
+    id: BigInt(row.id),
+    type: row.type,
+    name: row.name,
+    avatar: row.avatar,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+function toCard(row: CardRow): Card {
+  return {
+    id: BigInt(row.id),
+    type: row.type,
+    userId: BigInt(row.user_id),
+    title: row.title,
+    context: row.context,
+    starCount: Number(row.star_count ?? 0),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+function toUserStar(row: UserStarRow): UserStar {
+  return {
+    id: BigInt(row.id),
+    type: row.type,
+    userId: BigInt(row.user_id),
+    cardId: BigInt(row.card_id),
+    cardTitle: row.card_title,
+    authorId: BigInt(row.author_id),
+    createdAt: row.created_at,
+  }
+}
+
+function toReturnFavorite(
+  row: ReturnFavoriteRow,
+  type: AuthType,
+): ReturnFavoriteItem {
+  const card =
+    row.card_id && row.card_updated_at
+      ? {
+          id: BigInt(row.card_id),
+          title: row.card_title ?? '',
+          context: row.card_context ?? '',
+          updatedAt: row.card_updated_at,
+        }
+      : null
+  return {
+    claimer: {
+      id: BigInt(row.claimer_id),
+      type,
+      name: row.claimer_name,
+      avatar: row.claimer_avatar,
+    },
+    claimCount: Number(row.claim_count),
+    returnedCount: Number(row.returned_count),
+    lastClaimedAt: row.last_claimed_at,
+    returned: row.returned,
+    card,
+  }
+}
+
+const PAGE_SIZE = 10
+
+export class RepositoryPostgres {
+  private readonly pool: Pool
+
+  constructor() {
+    this.pool = new Pool({
+      connectionString: serviceConfig.databaseUrl,
+      max: 10,
+      idleTimeoutMillis: 30_000,
+    })
+    // 连接池里空闲连接的异步错误不应该让整个进程崩溃
+    this.pool.on('error', (err) => {
+      console.error('[pg] idle client error', err)
+    })
+  }
+
+  async ping(): Promise<void> {
+    await this.pool.query('SELECT 1')
+  }
+
+  async close(): Promise<void> {
+    await this.pool.end()
+  }
+
+  private async withTransaction<T>(
+    fn: (client: PoolClient) => Promise<T>,
+  ): Promise<T> {
+    const client = await this.pool.connect()
+    try {
+      await client.query('BEGIN')
+      const result = await fn(client)
+      await client.query('COMMIT')
+      return result
+    } catch (err) {
+      try {
+        await client.query('ROLLBACK')
+      } catch (rollbackErr) {
+        console.error('[pg] rollback failed', rollbackErr)
+      }
+      throw err
+    } finally {
+      client.release()
+    }
+  }
+
+  async upsertUser(
+    type: AuthType,
+    id: bigint,
+    name: string,
+    avatar: string,
+  ): Promise<User> {
+    const result = await this.pool.query(
+      `INSERT INTO users (id, type, name, avatar, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, NOW(), NOW())
+       ON CONFLICT (type, id)
+       DO UPDATE SET name = EXCLUDED.name, avatar = EXCLUDED.avatar, updated_at = NOW()
+       RETURNING *`,
+      [id.toString(), type, name, avatar],
+    )
+    return toUser(result.rows[0] as UserRow)
+  }
+
+  async getUserById(type: AuthType, userId: bigint): Promise<User | undefined> {
+    const result = await this.pool.query(
+      'SELECT * FROM users WHERE type = $1 AND id = $2',
+      [type, userId.toString()],
+    )
+    return result.rows[0] ? toUser(result.rows[0] as UserRow) : undefined
+  }
+
+  async getCardById(type: AuthType, cardId: bigint): Promise<Card | undefined> {
+    const result = await this.pool.query(
+      'SELECT * FROM cards WHERE type = $1 AND id = $2',
+      [type, cardId.toString()],
+    )
+    return result.rows[0] ? toCard(result.rows[0] as CardRow) : undefined
+  }
+
+  /**
+   * 发布互助仓库：免费发布，不再涉及任何货币或悬赏。
+   */
+  async createCard(
+    userId: bigint,
+    type: AuthType,
+    title: string,
+    context: string,
+  ): Promise<Card> {
+    const result = await this.pool.query(
+      `INSERT INTO cards
+         (type, user_id, title, context, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, NOW(), NOW())
+       RETURNING *, 0::int AS star_count`,
+      [type, userId.toString(), title, context],
+    )
+    return toCard(result.rows[0] as CardRow)
+  }
+
+  /**
+   * 修改卡片：只更新仓库地址与简介，校验归属。
+   */
+  async updateCard(
+    cardId: bigint,
+    type: AuthType,
+    userId: bigint,
+    title: string,
+    context: string,
+  ): Promise<Card> {
+    return this.withTransaction(async (client) => {
+      const found = await client.query(
+        'SELECT * FROM cards WHERE id = $1 AND type = $2 FOR UPDATE',
+        [cardId.toString(), type],
+      )
+      if (!found.rows[0]) throw notFound('CARD_NOT_FOUND', '卡片不存在')
+      const card = found.rows[0] as CardRow
+      if (BigInt(card.user_id) !== userId) {
+        throw forbidden('NOT_CARD_OWNER', '只能修改自己发布的卡片')
+      }
+
+      const updated = await client.query(
+        `UPDATE cards
+         SET title = $2,
+             context = $3,
+             updated_at = NOW()
+         WHERE id = $1
+         RETURNING *,
+           (SELECT COUNT(*)::int FROM user_star us
+            WHERE us.type = $4 AND us.card_id = cards.id) AS star_count`,
+        [cardId.toString(), title, context, type],
+      )
+      return toCard(updated.rows[0] as CardRow)
+    })
+  }
+
+  /**
+   * 删除卡片：校验归属后删除，不影响已有的互 Star 记录。
+   */
+  async deleteCard(
+    type: AuthType,
+    userId: bigint,
+    cardId: bigint,
+  ): Promise<void> {
+    await this.withTransaction(async (client) => {
+      const found = await client.query(
+        'SELECT * FROM cards WHERE id = $1 AND type = $2 FOR UPDATE',
+        [cardId.toString(), type],
+      )
+      if (!found.rows[0]) throw notFound('CARD_NOT_FOUND', '卡片不存在')
+      const card = found.rows[0] as CardRow
+      if (BigInt(card.user_id) !== userId) {
+        throw forbidden('NOT_CARD_OWNER', '只能删除自己发布的卡片')
+      }
+
+      await client.query('DELETE FROM cards WHERE id = $1', [cardId.toString()])
+    })
+  }
+
+  async findUserStar(
+    type: AuthType,
+    userId: bigint,
+    cardId: bigint,
+  ): Promise<boolean> {
+    const result = await this.pool.query(
+      'SELECT 1 FROM user_star WHERE type = $1 AND user_id = $2 AND card_id = $3',
+      [type, userId.toString(), cardId.toString()],
+    )
+    return (result.rowCount ?? 0) > 0
+  }
+
+  /**
+   * 帮点 Star：记录互助关系并返回最新卡片；同一用户对同一卡片只能帮点一次。
+   */
+  async starCard(
+    type: AuthType,
+    userId: bigint,
+    cardId: bigint,
+  ): Promise<Card> {
+    return this.withTransaction(async (client) => {
+      const found = await client.query(
+        'SELECT * FROM cards WHERE id = $1 AND type = $2 FOR UPDATE',
+        [cardId.toString(), type],
+      )
+      if (!found.rows[0]) throw notFound('CARD_NOT_FOUND', '卡片不存在')
+      const card = found.rows[0] as CardRow
+
+      if (BigInt(card.user_id) === userId) {
+        throw badRequest('CANNOT_STAR_OWN_CARD', '不能给自己发布的仓库点 Star')
+      }
+
+      const existed = await client.query(
+        'SELECT 1 FROM user_star WHERE type = $1 AND user_id = $2 AND card_id = $3',
+        [type, userId.toString(), cardId.toString()],
+      )
+      if ((existed.rowCount ?? 0) > 0) {
+        throw conflict('ALREADY_STARRED', '你已经帮这个仓库点过 Star 了')
+      }
+
+      await client.query(
+        `INSERT INTO user_star (type, user_id, card_id, card_title, author_id, created_at)
+         VALUES ($1, $2, $3, $4, $5, NOW())`,
+        [
+          type,
+          userId.toString(),
+          cardId.toString(),
+          card.title,
+          card.user_id,
+        ],
+      )
+
+      const updated = await client.query(
+        `UPDATE cards
+         SET updated_at = NOW()
+         WHERE id = $1
+         RETURNING *,
+           (SELECT COUNT(*)::int FROM user_star us
+            WHERE us.type = $2 AND us.card_id = cards.id) AS star_count`,
+        [cardId.toString(), type],
+      )
+
+      return toCard(updated.rows[0] as CardRow)
+    })
+  }
+
+  async getCardsByTimeSort(
+    type: AuthType,
+    offset: number,
+  ): Promise<CardsPage> {
+    const safeOffset = Math.max(0, Math.floor(offset) || 0)
+    const [listResult, countResult] = await Promise.all([
+      this.pool.query(
+        `SELECT cards.*,
+           (SELECT COUNT(*)::int FROM user_star us
+            WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count
+         FROM cards
+         WHERE type = $1
+         ORDER BY updated_at DESC, id DESC
+         LIMIT $2 OFFSET $3`,
+        [type, PAGE_SIZE, safeOffset],
+      ),
+      this.pool.query(
+        'SELECT COUNT(*)::int AS count FROM cards WHERE type = $1',
+        [type],
+      ),
+    ])
+    return {
+      count: countResult.rows[0].count as number,
+      data: (listResult.rows as CardRow[]).map(toCard),
+    }
+  }
+
+  async getCardsByUserId(
+    type: AuthType,
+    userId: bigint,
+    offset: number,
+  ): Promise<CardsPage> {
+    const safeOffset = Math.max(0, Math.floor(offset) || 0)
+    const [listResult, countResult] = await Promise.all([
+      this.pool.query(
+        `SELECT cards.*,
+           (SELECT COUNT(*)::int FROM user_star us
+            WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count
+         FROM cards
+         WHERE type = $1 AND user_id = $2
+         ORDER BY updated_at DESC, id DESC
+         LIMIT $3 OFFSET $4`,
+        [type, userId.toString(), PAGE_SIZE, safeOffset],
+      ),
+      this.pool.query(
+        'SELECT COUNT(*)::int AS count FROM cards WHERE type = $1 AND user_id = $2',
+        [type, userId.toString()],
+      ),
+    ])
+    return {
+      count: countResult.rows[0].count as number,
+      data: (listResult.rows as CardRow[]).map(toCard),
+    }
+  }
+
+  async getUserStarred(type: AuthType, userId: bigint): Promise<UserStar[]> {
+    const result = await this.pool.query(
+      `SELECT * FROM user_star
+       WHERE type = $1 AND user_id = $2
+       ORDER BY created_at DESC`,
+      [type, userId.toString()],
+    )
+    return (result.rows as UserStarRow[]).map(toUserStar)
+  }
+
+  /**
+   * 回赞提醒：列出帮过我的 Star 的人，并附上对方当前还可以回赞的仓库。
+   * - 对等规则：对方帮过我 claimCount 次，我至少要帮回去 returnedCount 次
+   * - returned：returnedCount >= claimCount 时为 true
+   * - card：对方当前发布、且我还没帮点过的仓库（没有则为 null）
+   * - pending：还差回 Star 且对方有可回赞仓库的人数
+   */
+  async getReturnFavorites(
+    type: AuthType,
+    userId: bigint,
+  ): Promise<ReturnFavoritesPage> {
+    const params = [type, userId.toString()]
+    const [listResult, countResult, pendingResult] = await Promise.all([
+      this.pool.query(
+        `WITH claims AS (
+           SELECT us.user_id AS claimer_id,
+                  COUNT(*)::int AS claim_count,
+                  MAX(us.created_at) AS last_claimed_at
+           FROM user_star us
+           WHERE us.type = $1 AND us.author_id = $2
+           GROUP BY us.user_id
+         ),
+         backs AS (
+           SELECT us.author_id AS claimer_id,
+                  COUNT(*)::int AS returned_count
+           FROM user_star us
+           WHERE us.type = $1 AND us.user_id = $2
+           GROUP BY us.author_id
+         ),
+         enriched AS (
+           SELECT c.claimer_id,
+                  c.claim_count,
+                  COALESCE(b.returned_count, 0)::int AS returned_count,
+                  c.last_claimed_at,
+                  u.name AS claimer_name,
+                  u.avatar AS claimer_avatar,
+                  (COALESCE(b.returned_count, 0) >= c.claim_count) AS returned,
+                  card.id AS card_id,
+                  card.title AS card_title,
+                  card.context AS card_context,
+                  card.updated_at AS card_updated_at
+           FROM claims c
+           JOIN users u ON u.type = $1 AND u.id = c.claimer_id
+           LEFT JOIN backs b ON b.claimer_id = c.claimer_id
+           LEFT JOIN LATERAL (
+             SELECT c2.id,
+                    c2.title,
+                    c2.context,
+                    c2.updated_at
+             FROM cards c2
+             WHERE c2.type = $1
+               AND c2.user_id = c.claimer_id
+               AND NOT EXISTS (
+                 SELECT 1
+                 FROM user_star mine
+                 WHERE mine.type = $1
+                   AND mine.user_id = $2
+                   AND mine.card_id = c2.id
+               )
+             ORDER BY c2.updated_at DESC, c2.id DESC
+             LIMIT 1
+           ) card ON TRUE
+         )
+         SELECT *
+         FROM enriched
+         ORDER BY
+           CASE WHEN NOT returned AND card_id IS NOT NULL THEN 0 ELSE 1 END,
+           returned ASC,
+           last_claimed_at DESC,
+           claimer_id ASC
+         LIMIT 50`,
+        params,
+      ),
+      this.pool.query(
+        `SELECT COUNT(DISTINCT us.user_id)::int AS count
+         FROM user_star us
+         WHERE us.type = $1 AND us.author_id = $2`,
+        params,
+      ),
+      this.pool.query(
+        `WITH claims AS (
+           SELECT us.user_id AS claimer_id,
+                  COUNT(*)::int AS claim_count
+           FROM user_star us
+           WHERE us.type = $1 AND us.author_id = $2
+           GROUP BY us.user_id
+         ),
+         backs AS (
+           SELECT us.author_id AS claimer_id,
+                  COUNT(*)::int AS returned_count
+           FROM user_star us
+           WHERE us.type = $1 AND us.user_id = $2
+           GROUP BY us.author_id
+         )
+         SELECT COUNT(*)::int AS count
+         FROM claims c
+         LEFT JOIN backs b ON b.claimer_id = c.claimer_id
+         WHERE COALESCE(b.returned_count, 0) < c.claim_count
+         AND EXISTS (
+           SELECT 1
+           FROM cards c2
+           WHERE c2.type = $1
+             AND c2.user_id = c.claimer_id
+             AND NOT EXISTS (
+               SELECT 1
+               FROM user_star mine
+               WHERE mine.type = $1
+                 AND mine.user_id = $2
+                 AND mine.card_id = c2.id
+             )
+         )`,
+        params,
+      ),
+    ])
+    return {
+      count: countResult.rows[0].count as number,
+      pending: pendingResult.rows[0].count as number,
+      data: (listResult.rows as ReturnFavoriteRow[]).map((row) =>
+        toReturnFavorite(row, type),
+      ),
+    }
+  }
+}

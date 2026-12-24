@@ -1,0 +1,15 @@
+[Unit]
+Description=StarBridge public HTTPS edge (port 8011)
+After=network.target starbridge-public-backend.service
+Wants=starbridge-public-backend.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ubuntu/starbridge-public
+ExecStart=/home/ubuntu/.nvm/versions/node/v24.23.0/bin/node /home/ubuntu/starbridge-public/edge.mjs
+Restart=on-failure
+RestartSec=5
+MemoryMax=160M
+
+[Install]
+WantedBy=default.target

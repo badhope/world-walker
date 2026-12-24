@@ -1,0 +1,27 @@
+# 依赖与构建产物
+node_modules/
+dist/
+*.tsbuildinfo
+
+# 日志
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 环境变量（.env.example 需要提交）
+.env
+.env.*
+!.env.example
+
+# 证书 / 密钥（SSL 由 Caddy 自动申请，禁止把私钥提交进仓库）
+ssl/
+*.pem
+*.key
+
+# 编辑器与系统文件
+.DS_Store
+.idea/
+.vscode/
+*.swp

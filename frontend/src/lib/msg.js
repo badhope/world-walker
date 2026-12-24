@@ -1,0 +1,65 @@
+import { ElMessage } from 'element-plus'
+
+function show(message, type = 'success') {
+  ElMessage({
+    showClose: true,
+    message,
+    type,
+  })
+}
+
+/**
+ * 通用报错
+ */
+export function errorMessage(message = '出了点问题，请稍后再试。') {
+  show(message, 'error')
+}
+
+/**
+ * 未登录提示
+ */
+export function nologinMessage() {
+  show('请先登录后再继续。', 'warning')
+}
+
+/**
+ * 发布链接有误
+ */
+export function urlErrorMessage() {
+  show('仓库链接格式不正确，请检查后再试。', 'error')
+}
+
+/**
+ * 帮对方 Star 成功
+ */
+export function starMessage() {
+  show('Star 成功。对方帮你点过，你的回赞也会出现在对方的提醒里。')
+}
+
+/**
+ * 一键回 Star 成功
+ */
+export function returnStarMessage() {
+  show('回 Star 成功，你已帮对方点亮仓库。')
+}
+
+/**
+ * 删除卡片成功
+ */
+export function deleteMessage() {
+  show('仓库已删除。')
+}
+
+/**
+ * 修改卡片成功
+ */
+export function editMessage() {
+  show('修改已保存。')
+}
+
+/**
+ * 发布卡片成功
+ */
+export function publicMessage() {
+  show('仓库已发布，等大家来帮你点 Star。')
+}

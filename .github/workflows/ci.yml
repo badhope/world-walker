@@ -70,6 +70,11 @@ jobs:
           npm ci
           npm run build
 
+      - name: Initialize database schema
+        run: |
+          docker run --rm --network host -e PGPASSWORD=starbridge postgres:16-alpine \
+            psql -h 127.0.0.1 -U starbridge -d starbridge -v ON_ERROR_STOP=1 -f - < backend/createTables.sql
+
       - name: Start backend for smoke test
         working-directory: backend
         run: |

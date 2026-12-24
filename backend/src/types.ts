@@ -96,3 +96,29 @@ export interface ReturnFavoritesPage {
   pending: number
   data: ReturnFavoriteItem[]
 }
+
+export interface UserSummary {
+  cardCount: number
+  receivedStars: number
+  receivedForks: number
+  givenStars: number
+  givenForks: number
+  platformStars: number
+  platformForks: number
+}
+
+export interface ActivityItem {
+  cardId: bigint
+  type: AuthType
+  title: string
+  context: string
+  owner: CardOwner
+  starCount: number
+  forkCount: number
+  createdAt: Date
+}
+
+export interface UserActivity {
+  stars: ActivityItem[]
+  forks: ActivityItem[]
+}

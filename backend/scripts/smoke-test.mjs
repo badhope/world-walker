@@ -8,7 +8,7 @@
  *   COOKIE_SECRET=test-secret-for-local-run \
  *   npm run test:smoke
  *
- * 测试覆盖：纯互 Star 语义、Cookie 签名鉴权、越权防护、卡片增删改、帮点人数、重复与并发约束、回 Star 次数对等、CORS。
+ * 测试覆盖：纯互 Star 语义、Cookie 签名鉴权、越权防护、卡片增删改、帮点人数、重复与并发约束、按作者分组搜索与排序、仓库元数据与 Fork、我的互助总览与记录、回 Star 次数对等、CORS。
  */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -505,6 +505,53 @@ async function main() {
   assert.equal(res.status, 409)
   assert.equal(res.json.code, 'ALREADY_FORKED')
   ok('已经 Fork 过的仓库不能重复记录')
+
+  // ---------- 我的互助总览与记录 ----------
+  res = await api('GET', '/api/card/@me?type=GitHub&start=0', { cookie: alice })
+  assert.equal(res.status, 200)
+  assert.deepEqual(res.json.summary, {
+    cardCount: 1,
+    receivedStars: 3,
+    receivedForks: 1,
+    givenStars: 0,
+    givenForks: 0,
+    platformStars: 21,
+    platformForks: 1,
+  })
+  ok('我的仓库返回互助总览：发布数、收到帮点/Fork、平台星/Fork 与已帮记录')
+
+  res = await api('GET', '/api/card/@me?type=GitHub&start=0', { cookie: bob })
+  assert.equal(res.status, 200)
+  assert.equal(res.json.summary.cardCount, 0)
+  assert.equal(res.json.summary.givenStars, 1)
+  assert.equal(res.json.summary.givenForks, 1)
+  ok('没有发布仓库的用户也能看到自己帮过的数量')
+
+  res = await api('GET', '/api/card/activity?type=GitHub')
+  assert.equal(res.status, 401)
+  ok('未登录无法读取我的互助记录')
+
+  res = await api('GET', '/api/card/activity?type=GitHub', { cookie: dave })
+  assert.equal(res.status, 403)
+  assert.equal(res.json.code, 'TYPE_MISMATCH')
+  ok('互助记录拒绝跨账号类型读取')
+
+  res = await api('GET', '/api/card/activity?type=GitHub', { cookie: bob })
+  assert.equal(res.status, 200)
+  assert.equal(res.json.stars.length, 1)
+  assert.equal(res.json.forks.length, 1)
+  assert.equal(res.json.stars[0].cardId, cardId)
+  assert.equal(res.json.stars[0].owner.name, 'alice')
+  assert.equal(res.json.stars[0].starCount, 3)
+  assert.equal(res.json.forks[0].cardId, cardId)
+  assert.ok(res.json.stars[0].createdAt)
+  assert.equal('userId' in res.json.stars[0], false)
+  ok('我的互助记录返回帮过的 Star 与 Fork 的项目、作者、时间与当前计数')
+
+  res = await api('GET', '/api/card/activity?type=GitHub', { cookie: alice })
+  assert.equal(res.status, 200)
+  assert.deepEqual(res.json, { stars: [], forks: [] })
+  ok('还没帮过任何人时互助记录返回空列表')
 
   res = await api('GET', '/api/card/@me?type=GitHub&start=0', { cookie: dave })
   assert.equal(res.status, 403)

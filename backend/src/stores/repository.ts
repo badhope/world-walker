@@ -2,6 +2,7 @@ import { Pool, type PoolClient } from 'pg'
 import serviceConfig from '../config'
 import { badRequest, conflict, forbidden, notFound } from '../errors'
 import type {
+  ActivityItem,
   AuthType,
   Card,
   CardOwner,
@@ -10,7 +11,9 @@ import type {
   ReturnFavoriteItem,
   ReturnFavoritesPage,
   User,
+  UserActivity,
   UserStar,
+  UserSummary,
 } from '../types'
 import { normalizeRepoMeta } from '../utils/repo_meta'
 
@@ -52,6 +55,17 @@ interface UserStarRow {
   card_id: string
   card_title: string
   author_id: string
+  created_at: Date
+}
+
+interface ActivityRow {
+  card_id: string
+  title: string
+  context: string
+  owner_name: string | null
+  owner_avatar: string | null
+  star_count: number
+  fork_count: number
   created_at: Date
 }
 
@@ -126,6 +140,25 @@ function toUserStar(row: UserStarRow): UserStar {
     cardId: BigInt(row.card_id),
     cardTitle: row.card_title,
     authorId: BigInt(row.author_id),
+    createdAt: row.created_at,
+  }
+}
+
+function toActivityItem(row: ActivityRow, type: AuthType): ActivityItem {
+  return {
+    cardId: BigInt(row.card_id),
+    type,
+    title: row.title,
+    context: row.context ?? '',
+    owner: {
+      name:
+        (row.owner_name || '').trim() ||
+        repoOwnerFromTitle(row.title) ||
+        '匿名作者',
+      avatar: (row.owner_avatar || '').trim(),
+    },
+    starCount: Number(row.star_count ?? 0),
+    forkCount: Number(row.fork_count ?? 0),
     createdAt: row.created_at,
   }
 }
@@ -519,6 +552,10 @@ export class RepositoryPostgres {
          VALUES ($1, $2, $3, $4, $5, NOW())`,
         [type, userId.toString(), cardId.toString(), card.title, card.user_id],
       )
+      await client.query(
+        'UPDATE cards SET updated_at = NOW() WHERE id = $1 AND type = $2',
+        [cardId.toString(), type],
+      )
     })
     const updated = await this.getCardById(type, cardId)
     if (!updated) throw notFound('CARD_NOT_FOUND', '卡片不存在')
@@ -705,6 +742,92 @@ export class RepositoryPostgres {
       ownerCount: countResult.rows[0].owner_count as number,
       pageSize: GROUP_PAGE_SIZE,
       groups,
+    }
+  }
+
+  /**
+   * 我的仓库总览：只统计当前仍存在的仓库与真实完成的站内 Star / Fork。
+   */
+  async getUserSummary(type: AuthType, userId: bigint): Promise<UserSummary> {
+    const result = await this.pool.query(
+      `SELECT
+         (SELECT COUNT(*)::int FROM cards
+          WHERE type = $1 AND user_id = $2) AS card_count,
+         (SELECT COUNT(*)::int
+          FROM user_star us
+          JOIN cards c ON c.type = us.type AND c.id = us.card_id
+          WHERE us.type = $1 AND us.author_id = $2 AND c.user_id = $2) AS received_stars,
+         (SELECT COUNT(*)::int
+          FROM user_fork uf
+          JOIN cards c ON c.type = uf.type AND c.id = uf.card_id
+          WHERE uf.type = $1 AND uf.author_id = $2 AND c.user_id = $2) AS received_forks,
+         (SELECT COUNT(*)::int
+          FROM user_star us
+          JOIN cards c ON c.type = us.type AND c.id = us.card_id
+          WHERE us.type = $1 AND us.user_id = $2 AND c.user_id <> $2) AS given_stars,
+         (SELECT COUNT(*)::int
+          FROM user_fork uf
+          JOIN cards c ON c.type = uf.type AND c.id = uf.card_id
+          WHERE uf.type = $1 AND uf.user_id = $2 AND c.user_id <> $2) AS given_forks,
+         (SELECT COALESCE(SUM(
+            CASE WHEN (c.repo_meta->>'stars') ~ '^[0-9]+$'
+              THEN (c.repo_meta->>'stars')::bigint ELSE 0 END
+          ), 0)::bigint
+          FROM cards c
+          WHERE c.type = $1 AND c.user_id = $2) AS platform_stars,
+         (SELECT COALESCE(SUM(
+            CASE WHEN (c.repo_meta->>'forks') ~ '^[0-9]+$'
+              THEN (c.repo_meta->>'forks')::bigint ELSE 0 END
+          ), 0)::bigint
+          FROM cards c
+          WHERE c.type = $1 AND c.user_id = $2) AS platform_forks`,
+      [type, userId.toString()],
+    )
+    const row = result.rows[0] as Record<string, string | number | null>
+    return {
+      cardCount: Number(row.card_count ?? 0),
+      receivedStars: Number(row.received_stars ?? 0),
+      receivedForks: Number(row.received_forks ?? 0),
+      givenStars: Number(row.given_stars ?? 0),
+      givenForks: Number(row.given_forks ?? 0),
+      platformStars: Number(row.platform_stars ?? 0),
+      platformForks: Number(row.platform_forks ?? 0),
+    }
+  }
+
+  /**
+   * 我帮过的项目：按最近一次实际帮点 / Fork 时间倒序，只返回当前仍存在的仓库。
+   */
+  async getUserActivity(type: AuthType, userId: bigint): Promise<UserActivity> {
+    const buildActivityQuery = (table: 'user_star' | 'user_fork') => `
+      SELECT acted.card_id,
+        c.title,
+        c.context,
+        COALESCE(owners.name, '') AS owner_name,
+        COALESCE(owners.avatar, '') AS owner_avatar,
+        acted.created_at,
+        (SELECT COUNT(*)::int FROM user_star s2
+         WHERE s2.type = c.type AND s2.card_id = c.id) AS star_count,
+        (SELECT COUNT(*)::int FROM user_fork f2
+         WHERE f2.type = c.type AND f2.card_id = c.id) AS fork_count
+      FROM ${table} acted
+      JOIN cards c ON c.type = acted.type AND c.id = acted.card_id
+      LEFT JOIN users owners ON owners.type = c.type AND owners.id = c.user_id
+      WHERE acted.type = $1 AND acted.user_id = $2
+      ORDER BY acted.created_at DESC, acted.id DESC
+      LIMIT 50
+    `
+    const [starResult, forkResult] = await Promise.all([
+      this.pool.query(buildActivityQuery('user_star'), [type, userId.toString()]),
+      this.pool.query(buildActivityQuery('user_fork'), [type, userId.toString()]),
+    ])
+    return {
+      stars: (starResult.rows as ActivityRow[]).map((row) =>
+        toActivityItem(row, type),
+      ),
+      forks: (forkResult.rows as ActivityRow[]).map((row) =>
+        toActivityItem(row, type),
+      ),
     }
   }
 

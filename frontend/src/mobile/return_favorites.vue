@@ -1,5 +1,8 @@
 <template>
-  <section v-if="logined" class="return-card">
+  <section
+    v-if="logined && (loading || error || pending > 0 || unavailableCount > 0 || count > 0)"
+    class="return-card"
+  >
     <header class="return-head">
       <div class="return-title">
         <span class="return-icon"><AppIcon name="star-filled" :size="14" /></span>

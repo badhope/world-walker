@@ -9,6 +9,13 @@
         <li>
           <span class="notice-dot"></span>
           <div>
+            <p>「我的仓库」新增互助总览与互助记录：收到帮点、收到 Fork、我帮过的项目一目了然；手机端首屏优先展示项目</p>
+            <time>2026.12.25</time>
+          </div>
+        </li>
+        <li>
+          <span class="notice-dot"></span>
+          <div>
             <p>项目广场支持搜索与排序：找项目、找作者、找语言，按最近活跃 / 帮点最多 / Fork 最多切换</p>
             <time>2026.12.25</time>
           </div>

@@ -143,8 +143,10 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - **操作按钮一目了然**：别人的项目提供「帮点 Star」「Fork 仓库」「查看仓库」「分享」四个按钮；自己的项目同样展示这四个按钮，其中「帮点 Star」「Fork 仓库」置灰并可通过「分享给朋友」发给朋友来帮点；「我的仓库」提供编辑、删除、查看仓库、分享。移动端操作区采用两列网格，避免四个按钮挤在一行，360px 窄屏无横向溢出。
 - **Fork 能力**：新增 `POST /api/card/fork`，后端用登录用户的 OAuth token 调用 GitHub / Gitee 的 Fork API，成功后写入 `user_fork`（唯一约束 `type + user_id + card_id`），返回最新 `forkCount` / `forked`。不能 Fork 自己的项目，重复 Fork 返回 409；当前 Fork 只做站内记录与计数，不接入 1:1 回 Star 提醒。分享落地卡片同步支持 Fork，并在简介中优先展示仓库官方描述。
 - **状态实时同步**：分享落地页与项目广场共用 `cardStarChanged` / `cardForkChanged` 事件，用户在分享页帮点 Star 或 Fork 后，关闭分享页回到广场时对应卡片立即变为「已帮点」「已 Fork」，不再出现状态滞后。若遇到跨标签页等场景导致的重复操作，前端会识别 `ALREADY_STARRED` / `ALREADY_FORKED`（HTTP 409），自动补拉详情同步计数并显示蓝色提示，不再弹出红色报错。
-- **帮助与引导**：桌面端顶部新增「帮助」入口、移动端顶部新增问号按钮，账户菜单内也有「帮助与引导」；首次访问会在页面顶部看到四步新手引导条（可收起并记住状态，随时可从「帮助」重新打开）。帮助弹窗包含四步玩法、三条核心规则（1:1 回 Star、不能自帮点、免费发布）与 7 条常见问题（登录、Star 与 Fork 区别、回赞规则、分享链接、搜索、收费等），桌面与 360 / 390px 手机端均验证无横向溢出。
+- **帮助与引导**：桌面端顶部新增「帮助」入口、移动端顶部新增问号按钮，账户菜单内也有「帮助与引导」；首次访问会在页面顶部看到四步新手引导条（可收起并记住状态，随时可从「帮助」重新打开）。帮助弹窗包含四步玩法、三条核心规则（1:1 回 Star、不能自帮点、免费发布）与 8 条常见问题（登录、Star 与 Fork 区别、回赞规则、分享链接、互助记录、搜索、收费等），桌面与 360 / 390px 手机端均验证无横向溢出。
 - **项目广场搜索与排序**：`GET /api/card/grouped` 新增 `q` 与 `sort` 参数。搜索匹配仓库名、作者推荐语、作者名、仓库官方简介、主语言和 topics，结果仍按作者分组且同一作者不跨页拆散；排序支持 `active`（最近活跃，默认）、`stars`（本站帮点最多）、`forks`（本站 Fork 最多）。桌面与手机端在项目广场顶部展示搜索框和排序切换，搜索无结果时显示明确空状态并可一键清空搜索。
+- **我的仓库总览与互助记录**：`GET /api/card/@me` 增加 `summary`（已发布仓库、收到帮点、收到 Fork、平台 Star/Fork、我帮过的 Star/Fork）；新增 `GET /api/card/activity` 返回当前用户帮点过和 Fork 过的项目。桌面与手机端「我的仓库」顶部展示四项总览，点「我帮过的项目 → 查看记录」可在我帮过的 Star / Fork 之间切换查看；总览只统计当前仍存在的仓库与真实完成的站内操作，Fork 也会刷新卡片活跃时间。
+- **移动端首屏优化**：手机端把项目列表放在首位，大登录卡片移到列表之后，并在列表上方保留轻量登录引导条；新手引导在手机端默认折叠为一条可展开的指引，尚未收到回赞时不显示空提醒卡片。手机 390px / 360px 访问时第一个项目卡片在首屏内可见。
 - **兼容升级**：后端启动时执行幂等 `ensureSchema()`，自动为 `cards` 增加 `repo_meta` / `repo_meta_at`，并创建 `user_fork` 表与索引；`backend/createTables.sql` 已同步，不需要手工停机迁移。
 - **验证边界**：线上已验证 GitHub 元数据抓取、按作者分组、自有项目置灰态、访客态 Star / Fork 按钮与手机端 360 / 390px 布局；Fork 真实上游写入与登录态按钮交互通过接口实现与本地 mock 验证，未使用第二账号对真实第三方仓库做端到端 Fork。
 
@@ -265,7 +267,7 @@ npm run build          # 输出 dist/，可直接交给任意静态服务器
 npm run preview        # 本地预览构建产物（带 /api 代理）
 ```
 
-`backend/scripts/smoke-test.mjs` 覆盖 36 项检查：数据库已移除货币字段、Cookie 签名与伪造防护、账号类型越权、免费发布、改卡 / 删卡归属校验与历史互助保留、帮点 Star、多人帮点、重复帮点与并发重复约束、按作者分组列表（不泄漏 userId、`isOwner` / `starred` 状态）、CORS 白名单，以及按次数 1:1 对等的回 Star 提醒（含对方暂无可回仓库、新发布仓库后立刻可回等边界）。**真实 GitHub / Gitee 一键 Star 需要配置你自己的 OAuth App 并用真实账号登录测试**；冒烟测试里对「外部 Star 失败」路径做了验证（返回 502 且不写 `user_star`）。
+`backend/scripts/smoke-test.mjs` 覆盖 69 项检查：数据库已移除货币字段、Cookie 签名与伪造防护、账号类型越权、免费发布、改卡 / 删卡归属校验与历史互助保留、帮点 Star、多人帮点、重复帮点与并发重复约束、按作者分组列表（不泄漏 userId、`isOwner` / `starred` 状态）、按作者分组搜索与排序、仓库元数据与 Fork、我的互助总览与互助记录、CORS 白名单，以及按次数 1:1 对等的回 Star 提醒（含对方暂无可回仓库、新发布仓库后立刻可回等边界）。**真实 GitHub / Gitee 一键 Star 需要配置你自己的 OAuth App 并用真实账号登录测试**；冒烟测试里对「外部 Star 失败」路径做了验证（返回 502 且不写 `user_star`）。
 
 ## 接口一览
 
@@ -276,8 +278,9 @@ npm run preview        # 本地预览构建产物（带 /api 代理）
 | GET | `/oauth/:type/logout` | 退出登录，清空会话 Cookie |
 | GET | `/api/card?type=GitHub&start=0` | 全部仓库卡片列表（10 条/页），含 `starCount` 与作者公开信息，登录后附带 `starred` |
 | GET | `/api/card/grouped?type=GitHub&page=1` | 发现页按作者分组的仓库列表（4 位作者/页，同一作者的全部仓库放在同一组不跨页），含作者 `name/avatar`、`isOwner` 与卡片 `starred` |
-| GET | `/api/card/@me?type=GitHub&start=0` | 我的卡片 |
+| GET | `/api/card/@me?type=GitHub&start=0` | 我的卡片与互助总览 `summary` |
 | GET | `/api/card/return-favorites?type=GitHub` | 回 Star 提醒：谁帮过我、帮点次数、我已回次数、对方可回 Star 的仓库；`pending` 为还差回 Star 且有仓库可回的人数 |
+| GET | `/api/card/activity?type=GitHub` | 我的互助记录：我帮点过的 Star 与我 Fork 过的仓库（最近 50 条） |
 | POST | `/api/card` | 发布 / 修改卡片（`cardId` 存在即修改），只需要 `title` 与选填 `context`，需要登录 |
 | DELETE | `/api/card?type=GitHub&cardId=1` | 删除卡片，保留历史 `user_star` 互助记录 |
 | POST | `/api/card/quickstar` | 用当前用户 OAuth 授权帮对方 Star，并记录一次互助 |

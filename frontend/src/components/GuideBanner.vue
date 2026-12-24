@@ -1,5 +1,10 @@
 <template>
-  <section v-if="visible" class="guide-banner" aria-label="新手引导">
+  <section
+    v-if="visible"
+    class="guide-banner"
+    :class="{ 'is-collapsed': collapsed }"
+    aria-label="新手引导"
+  >
     <div class="guide-main">
       <div class="guide-intro">
         <span class="guide-kicker">
@@ -9,7 +14,21 @@
         <strong>第一次来星桥？四步看懂怎么互相点亮</strong>
       </div>
 
-      <ol class="guide-steps">
+      <button
+        class="guide-toggle"
+        type="button"
+        :aria-expanded="String(!collapsed)"
+        @click="collapsed = !collapsed"
+      >
+        {{ collapsed ? '展开四步' : '收起' }}
+        <AppIcon
+          name="chevron-down"
+          :size="14"
+          :class="{ 'is-open': !collapsed }"
+        />
+      </button>
+
+      <ol v-show="!collapsed" class="guide-steps">
         <li v-for="step in steps" :key="step.no">
           <span class="guide-step-no">{{ step.no }}</span>
           <div>
@@ -20,7 +39,7 @@
       </ol>
     </div>
 
-    <div class="guide-foot">
+    <div v-show="!collapsed" class="guide-foot">
       <span>自己的项目不能自己帮点，点「分享给朋友」让朋友来帮你。</span>
       <div class="guide-actions">
         <button class="guide-more" type="button" @click="$emit('open')">
@@ -50,6 +69,7 @@ export default {
   data() {
     return {
       visible: true,
+      collapsed: false,
       steps: [
         { no: '01', title: '登录账号', desc: 'GitHub 一键登录' },
         { no: '02', title: '帮点 Star / Fork', desc: '在广场点亮喜欢的项目' },
@@ -63,6 +83,9 @@ export default {
       if (window.localStorage.getItem(STORAGE_KEY) === '1') {
         this.visible = false
       }
+      this.collapsed = Boolean(
+        window.matchMedia && window.matchMedia('(max-width: 720px)').matches,
+      )
     } catch (err) {
       // 存储不可用时默认展示引导
     }
@@ -195,6 +218,18 @@ export default {
   line-height: 1.5;
 }
 
+.guide-toggle {
+  display: none;
+}
+
+.guide-toggle :deep(svg) {
+  transition: transform 0.18s ease;
+}
+
+.guide-toggle :deep(svg.is-open) {
+  transform: rotate(180deg);
+}
+
 .guide-actions {
   display: inline-flex;
   align-items: center;
@@ -253,12 +288,56 @@ export default {
 
 @media (max-width: 720px) {
   .guide-banner {
-    margin-bottom: 14px;
-    padding: 14px 14px 12px;
+    margin-bottom: 12px;
+    padding: 13px 14px 12px;
     border-radius: 16px;
   }
 
+  .guide-banner.is-collapsed {
+    padding: 11px 14px;
+  }
+
+  .guide-main {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .guide-intro {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  .guide-kicker {
+    margin-bottom: 3px;
+  }
+
+  .guide-intro strong {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .guide-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid #dfe6fb;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.86);
+    color: var(--sb-primary);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
   .guide-steps {
+    flex-basis: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
     width: 100%;

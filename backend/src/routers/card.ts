@@ -9,6 +9,7 @@ export const getCardMiddleware = () => {
   router.get('/grouped', controller.getCardsGrouped)
   router.get('/detail', controller.getCardDetail)
   router.get('/@me', controller.getSelfCards)
+  router.get('/activity', controller.getActivity)
   router.get('/return-favorites', controller.getReturnFavorites)
   router.post('/', controller.createOrUpdateCard)
   router.delete('/', controller.deleteCard)

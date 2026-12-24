@@ -328,11 +328,21 @@ export class CardController {
       auth.user.id,
       parseOffset(ctx.query.start),
     )
+    const summary = await repository.getUserSummary(auth.type, auth.user.id)
     await hydrateCardsMeta(data.data, getAccessToken(ctx) || undefined)
     ctx.body = {
       count: data.count,
+      summary,
       data: data.data.map((card) => toPublicCard(card, false, false)),
     }
+  }
+
+  async getActivity(ctx: Context) {
+    const auth = requireAuth(ctx)
+    if (ctx.query.type !== undefined && ctx.query.type !== auth.type) {
+      throw forbidden('TYPE_MISMATCH', '当前登录的账号类型与请求不一致')
+    }
+    ctx.body = await repository.getUserActivity(auth.type, auth.user.id)
   }
 
   async getReturnFavorites(ctx: Context) {

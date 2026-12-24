@@ -201,7 +201,7 @@ export async function getCard(type, start, myrepo) {
     config.url = api_server + '/api/card/@me?type=' + type + '&start=' + start
   }
 
-  let cardData = { count: 0, data: [], error: '' }
+  let cardData = { count: 0, data: [], summary: null, error: '' }
   try {
     const res = await axios(config)
     cardData = { ...res.data, error: '' }
@@ -213,6 +213,30 @@ export async function getCard(type, start, myrepo) {
     )
   }
   return cardData
+}
+
+/**
+ * 我的互助记录：我帮点过的 Star 与我 Fork 过的仓库
+ */
+export async function getMyActivity(type) {
+  const empty = { stars: [], forks: [], error: '' }
+  try {
+    const res = await axios({
+      method: 'get',
+      url: api_server + '/api/card/activity?type=' + encodeURIComponent(type),
+    })
+    return {
+      stars: Array.isArray(res.data?.stars) ? res.data.stars : [],
+      forks: Array.isArray(res.data?.forks) ? res.data.forks : [],
+      error: '',
+    }
+  } catch (error) {
+    console.log('getMyActivity failed', error)
+    return {
+      ...empty,
+      error: apiErrorMessage(error, '互助记录加载失败，请稍后重试。'),
+    }
+  }
 }
 
 /**

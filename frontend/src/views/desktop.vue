@@ -97,7 +97,13 @@
         </template>
       </SharedSpotlight>
 
-      <GuideBanner @open="openHelp" />
+      <MyOverview
+        v-if="myrepo && mySummary"
+        :summary="mySummary"
+        @browse="handleRepo(false)"
+      />
+
+      <GuideBanner v-if="!myrepo" @open="openHelp" />
 
       <div class="content-grid">
         <section class="list-col">
@@ -214,6 +220,7 @@ import SharedSpotlight from '@/components/SharedSpotlight.vue'
 import GuideBanner from '@/components/GuideBanner.vue'
 import HelpGuide from '@/components/HelpGuide.vue'
 import PlazaTools from '@/components/PlazaTools.vue'
+import MyOverview from '@/components/MyOverview.vue'
 import { getGroupedCard, getCard, fetchUserInfo } from '@/api/api'
 import { getUserType, isLogin } from '@/api/login'
 import { sharedLandingMixin } from '@/lib/shared_landing.js'
@@ -230,6 +237,7 @@ export default {
       cardRequestSeq: 0,
       cardCount: 0,
       pageCount: 0,
+      mySummary: null,
       cardData: [],
       cardGroups: [],
       cardLoading: true,
@@ -306,6 +314,7 @@ export default {
         if (seq !== this.cardRequestSeq) return
         this.cardCount = nowData.count
         this.pageCount = Math.ceil(nowData.count / 10)
+        this.mySummary = nowData.summary || null
         this.cardData = nowData.data
         this.cardGroups = []
         this.cardError = nowData.error || ''
@@ -317,6 +326,7 @@ export default {
         if (seq !== this.cardRequestSeq) return
         this.cardCount = nowData.count
         this.pageCount = nowData.pageCount || 0
+        this.mySummary = null
         this.cardGroups = nowData.data || []
         this.cardData = this.cardGroups.flatMap((group) => group.cards || [])
         this.cardError = nowData.error || ''
@@ -384,6 +394,7 @@ export default {
     GuideBanner,
     HelpGuide,
     PlazaTools,
+    MyOverview,
   },
 }
 </script>

@@ -73,9 +73,32 @@
         </template>
       </SharedSpotlight>
 
-      <Login />
+      <MyOverview
+        v-if="myrepo && mySummary"
+        :summary="mySummary"
+        @browse="handleRepo(false)"
+      />
+
+      <section
+        v-if="!myrepo && !isLoggedIn"
+        class="m-guest-cta"
+        aria-label="登录提示"
+      >
+        <div class="m-guest-copy">
+          <strong>登录后，就能帮喜欢的项目点亮</strong>
+          <span>免费发布仓库 · 收到回赞提醒</span>
+        </div>
+        <button
+          class="sb-btn sb-btn-sm m-guest-btn"
+          type="button"
+          @click="loginNow"
+        >
+          登录
+        </button>
+      </section>
+
+      <GuideBanner v-if="!myrepo" @open="openHelp" />
       <ReturnFavorites />
-      <GuideBanner @open="openHelp" />
 
       <Card
         :total-page="handleTotalPage()"
@@ -158,6 +181,8 @@
           </template>
         </template>
       </Card>
+
+      <Login v-if="!myrepo" />
     </main>
 
     <Footer v-if="!cardLoading" />
@@ -183,8 +208,9 @@ import SharedSpotlight from '@/components/SharedSpotlight.vue'
 import GuideBanner from '@/components/GuideBanner.vue'
 import HelpGuide from '@/components/HelpGuide.vue'
 import PlazaTools from '@/components/PlazaTools.vue'
+import MyOverview from '@/components/MyOverview.vue'
 import { getGroupedCard, getCard, fetchUserInfo } from '@/api/api'
-import { getUserType, isLogin } from '@/api/login'
+import { getUserType, isLogin, goLogin } from '@/api/login'
 import { sharedLandingMixin } from '@/lib/shared_landing.js'
 
 export default {
@@ -199,6 +225,7 @@ export default {
       cardRequestSeq: 0,
       cardCount: 0,
       pageCount: 0,
+      mySummary: null,
       cardData: [],
       cardGroups: [],
       cardLoading: true,
@@ -222,6 +249,7 @@ export default {
     bus.on('cardStarChanged', this.handleCardStarChanged)
     bus.on('cardForkChanged', this.handleCardForkChanged)
     bus.on('openHelp', this.openHelp)
+    bus.on('afterUpdated', this.syncLoginState)
   },
   beforeUnmount() {
     bus.off('updateCard', this.updateCard)
@@ -229,6 +257,7 @@ export default {
     bus.off('cardStarChanged', this.handleCardStarChanged)
     bus.off('cardForkChanged', this.handleCardForkChanged)
     bus.off('openHelp', this.openHelp)
+    bus.off('afterUpdated', this.syncLoginState)
   },
   methods: {
     openHelp() {
@@ -276,6 +305,7 @@ export default {
         if (seq !== this.cardRequestSeq) return
         this.cardCount = nowData.count
         this.pageCount = Math.ceil(nowData.count / 10)
+        this.mySummary = nowData.summary || null
         this.cardData = nowData.data
         this.cardGroups = []
         this.cardError = nowData.error || ''
@@ -287,6 +317,7 @@ export default {
         if (seq !== this.cardRequestSeq) return
         this.cardCount = nowData.count
         this.pageCount = nowData.pageCount || 0
+        this.mySummary = null
         this.cardGroups = nowData.data || []
         this.cardData = this.cardGroups.flatMap((group) => group.cards || [])
         this.cardError = nowData.error || ''
@@ -322,6 +353,13 @@ export default {
       this.myrepo = myrepo
       await this.updateCard({ myrepo })
     },
+    syncLoginState() {
+      this.isLoggedIn = isLogin()
+      this.type = getUserType()
+    },
+    loginNow() {
+      goLogin(this.type || 'GitHub')
+    },
     handleStar() {
       this.starCooldown = true
       setTimeout(() => {
@@ -354,6 +392,7 @@ export default {
     GuideBanner,
     HelpGuide,
     PlazaTools,
+    MyOverview,
   },
 }
 </script>
@@ -448,7 +487,57 @@ export default {
 }
 
 .mobile-main :deep(.login-card) {
-  margin-bottom: 14px;
+  margin: 16px 0 14px;
+}
+
+.m-guest-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 11px 12px 11px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: radial-gradient(
+      190px 100px at 96% 0%,
+      rgba(242, 184, 75, 0.2),
+      transparent 72%
+    ),
+    linear-gradient(140deg, #0b1634 0%, #18306b 100%);
+  box-shadow: 0 12px 24px -16px rgba(8, 18, 46, 0.5);
+}
+
+.m-guest-copy {
+  min-width: 0;
+}
+
+.m-guest-copy strong {
+  display: block;
+  color: #f8faff;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.m-guest-copy span {
+  display: block;
+  margin-top: 2px;
+  color: rgba(221, 230, 255, 0.68);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.m-guest-btn {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 13px;
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffd47d 0%, #f2b84b 100%);
+  color: #1a223b;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 14px -8px rgba(242, 184, 75, 0.75);
 }
 
 .repo-open-btn {

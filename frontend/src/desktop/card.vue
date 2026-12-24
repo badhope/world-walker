@@ -28,48 +28,117 @@
     </div>
   </div>
 
-  <div v-else class="repo-panel">
-    <template v-if="data.length">
-      <article v-for="item in data" :key="item.id" class="repo-row">
-        <div class="repo-mark" :class="repoTone(item.title)" aria-hidden="true">
-          {{ repoInitial(item.title) }}
+  <template v-else>
+    <div v-if="!displayGroups.length" class="repo-panel">
+      <div class="empty-state">
+        <div class="empty-icon">
+          <AppIcon :name="myrepo ? 'repo' : 'compass'" :size="24" />
         </div>
+        <h3>{{ myrepo ? '还没有发布过仓库' : '这里暂时安静' }}</h3>
+        <p>
+          {{
+            myrepo
+              ? '发布第一个仓库，让社区里的伙伴来帮点 Star。'
+              : '发现页还没有仓库，不如先发布第一个。'
+          }}
+        </p>
+      </div>
+    </div>
 
-        <div class="repo-body">
-          <div class="repo-title-row">
-            <a
-              class="repo-title"
-              :href="item.title"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>{{ parseTitle(item.title) }}</span>
-              <AppIcon name="arrow-up-right" :size="14" />
-            </a>
-            <time class="repo-time">{{ getPastTimeString(item.updatedAt) }}</time>
+    <div v-else class="owner-groups" :class="{ 'is-flat': !groups.length }">
+      <section
+        v-for="group in displayGroups"
+        :key="groupKey(group)"
+        class="owner-group"
+        :class="{ 'is-flat': !group.owner }"
+      >
+        <header v-if="group.owner" class="owner-head">
+          <div class="owner-avatar" aria-hidden="true">
+            <span class="owner-avatar-fallback">{{ ownerInitial(group.owner.name) }}</span>
+            <img
+              v-if="group.owner.avatar"
+              :src="group.owner.avatar"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              @error="hideAvatar"
+            />
           </div>
 
-          <p class="repo-desc" :class="{ 'is-empty': !item.context }">
-            {{ item.context || '作者还没有补充项目简介。' }}
-          </p>
+          <div class="owner-info">
+            <div class="owner-title-row">
+              <h2 class="owner-name">{{ group.owner.name }}</h2>
+              <span class="owner-count">{{ group.cards.length }} 个仓库</span>
 
-          <div class="repo-meta">
-            <span class="meta-chip reward">
-              <AppIcon name="star-filled" :size="13" />
-              {{ myrepo ? '已收到帮点' : '已获帮点' }}
-              <strong>{{ Number(item.starCount) || 0 }}</strong>
-            </span>
-            <span v-if="!myrepo && item.starred" class="meta-chip count">
-              <AppIcon name="check" :size="13" />
-              你已帮点
-            </span>
+              <span v-if="group.isOwner" class="owner-badge self">你发布的</span>
+              <template v-else-if="loggedIn">
+                <span
+                  v-if="starredCount(group) === 0"
+                  class="owner-badge quiet"
+                >还没帮点</span>
+                <span
+                  v-else-if="starredCount(group) >= group.cards.length"
+                  class="owner-badge done"
+                >
+                  <AppIcon name="check" :size="12" />
+                  已全部帮点
+                </span>
+                <span v-else class="owner-badge active">
+                  你已帮点 {{ starredCount(group) }} / {{ group.cards.length }}
+                </span>
+              </template>
+            </div>
+            <p class="owner-note">{{ ownerNote(group) }}</p>
           </div>
-        </div>
+        </header>
 
-        <div class="repo-action">
-          <slot name="scope" :data="item" />
+        <div class="repo-list">
+          <article v-for="item in group.cards" :key="item.id" class="repo-row">
+            <div class="repo-mark" :class="repoTone(item.title)" aria-hidden="true">
+              {{ repoInitial(item.title) }}
+            </div>
+
+            <div class="repo-body">
+              <div class="repo-title-row">
+                <a
+                  class="repo-title"
+                  :href="item.title"
+                  :title="parseTitle(item.title)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{{
+                    group.owner ? repoShortName(item.title) : parseTitle(item.title)
+                  }}</span>
+                  <AppIcon name="arrow-up-right" :size="14" />
+                </a>
+                <time class="repo-time">{{ getPastTimeString(item.updatedAt) }}</time>
+              </div>
+
+              <p class="repo-desc" :class="{ 'is-empty': !item.context }">
+                {{ item.context || '作者还没有补充项目简介。' }}
+              </p>
+
+              <div class="repo-meta">
+                <span class="meta-chip reward">
+                  <AppIcon name="star-filled" :size="13" />
+                  {{ myrepo ? '已收到帮点' : '已获帮点' }}
+                  <strong>{{ Number(item.starCount) || 0 }}</strong>
+                </span>
+                <span v-if="!myrepo && item.starred" class="meta-chip count">
+                  <AppIcon name="check" :size="13" />
+                  你已帮点
+                </span>
+              </div>
+            </div>
+
+            <div class="repo-action">
+              <slot name="scope" :data="item" :group="group" />
+            </div>
+          </article>
         </div>
-      </article>
+      </section>
 
       <div v-if="totalPage > 1" class="pager-row">
         <el-pagination
@@ -80,31 +149,22 @@
           @current-change="handleChange"
         />
       </div>
-    </template>
-
-    <div v-else class="empty-state">
-      <div class="empty-icon">
-        <AppIcon :name="myrepo ? 'repo' : 'compass'" :size="24" />
-      </div>
-      <h3>{{ myrepo ? '还没有发布过仓库' : '这里暂时安静' }}</h3>
-      <p>
-        {{
-          myrepo
-            ? '发布第一个仓库，让社区里的伙伴来帮点 Star。'
-            : '发现页还没有仓库，不如先发布第一个。'
-        }}
-      </p>
     </div>
-  </div>
+  </template>
 </template>
 
 <script>
 import bus from '@/lib/bus.js'
+import { isLogin } from '@/api/login'
 import { getPastTimeString } from '@/utils/time'
 
 export default {
   props: {
     data: {
+      type: Array,
+      default: () => [],
+    },
+    groups: {
       type: Array,
       default: () => [],
     },
@@ -135,6 +195,18 @@ export default {
       page: 1,
     }
   },
+  computed: {
+    loggedIn() {
+      return isLogin(this.type)
+    },
+    displayGroups() {
+      if (this.groups.length) return this.groups
+      if (this.data.length) {
+        return [{ owner: null, isOwner: false, cards: this.data }]
+      }
+      return []
+    },
+  },
   mounted() {
     bus.on('updateCard', this.updatePage)
   },
@@ -153,6 +225,11 @@ export default {
         .replace('https://github.com/', '')
         .replace('https://gitee.com/', '')
     },
+    repoShortName(title) {
+      const full = this.parseTitle(title)
+      const parts = full.split('/').filter(Boolean)
+      return parts.pop() || full
+    },
     repoInitial(title) {
       const repo = this.parseTitle(title).split('/').filter(Boolean).pop() || '#'
       return repo.charAt(0).toUpperCase()
@@ -165,6 +242,39 @@ export default {
       }
       return `tone-${hash % 5}`
     },
+    groupKey(group) {
+      return group.owner ? group.owner.name : 'flat'
+    },
+    ownerInitial(name) {
+      return (name || 'S').trim().charAt(0).toUpperCase()
+    },
+    starredCount(group) {
+      return (group.cards || []).filter((card) => card.starred).length
+    },
+    ownerNote(group) {
+      const total = (group.cards || []).length
+      const helped = this.starredCount(group)
+      if (group.isOwner) {
+        return '这些是你发布的仓库，别人帮点后会按人出现在你的回赞提醒里。'
+      }
+      if (!this.loggedIn) {
+        return '同一作者的项目放在一起，登录后可以逐个帮点。'
+      }
+      if (helped >= total) {
+        return total === 1
+          ? '这个仓库你已经帮点过了，谁帮过谁一目了然。'
+          : `这 ${total} 个仓库你都帮点过了，谁帮过谁一目了然。`
+      }
+      if (helped > 0) {
+        return `你已帮 TA 点亮 ${helped} 个，还有 ${total - helped} 个可以继续帮点。`
+      }
+      return '还没帮 TA 点过，挑一个仓库开始吧。'
+    },
+    hideAvatar(event) {
+      if (event && event.target) {
+        event.target.style.display = 'none'
+      }
+    },
     handleChange(page) {
       bus.emit('updateCard', { page })
     },
@@ -173,12 +283,155 @@ export default {
 </script>
 
 <style scoped>
+.owner-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.owner-group {
+  overflow: hidden;
+  border: 1px solid var(--sb-line);
+  border-radius: var(--sb-radius-lg);
+  background: var(--sb-surface);
+  box-shadow: var(--sb-shadow-card);
+}
+
 .repo-panel {
   overflow: hidden;
   border: 1px solid var(--sb-line);
   border-radius: var(--sb-radius-lg);
   background: var(--sb-surface);
   box-shadow: var(--sb-shadow-card);
+}
+
+.owner-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--sb-line);
+  background: linear-gradient(
+    90deg,
+    rgba(237, 242, 255, 0.92) 0%,
+    rgba(248, 249, 253, 0.7) 58%,
+    rgba(255, 255, 255, 0.92) 100%
+  );
+}
+
+.owner-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #1b336f 0%, var(--sb-navy) 100%);
+  color: #ffffff;
+  font-family: var(--sb-mono);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(43, 85, 230, 0.14);
+}
+
+.owner-avatar-fallback {
+  position: relative;
+  z-index: 0;
+}
+
+.owner-avatar img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--sb-surface-muted);
+}
+
+.owner-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.owner-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.owner-name {
+  margin: 0;
+  color: var(--sb-ink);
+  font-size: 15.5px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.owner-count {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--sb-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--sb-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.owner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.owner-badge.active {
+  border-color: #d4defc;
+  background: var(--sb-primary-soft);
+  color: var(--sb-primary-ink);
+}
+
+.owner-badge.done {
+  border-color: #c7ebdd;
+  background: #e9f8f2;
+  color: #0f6b4f;
+}
+
+.owner-badge.quiet {
+  border-color: var(--sb-line);
+  background: #f5f7fb;
+  color: var(--sb-faint);
+}
+
+.owner-badge.self {
+  border-color: #f5dfb5;
+  background: var(--sb-star-soft);
+  color: var(--sb-star-ink);
+}
+
+.owner-note {
+  margin: 4px 0 0;
+  color: var(--sb-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
 }
 
 .repo-row {
@@ -291,9 +544,10 @@ export default {
 .pager-row {
   display: flex;
   justify-content: center;
-  padding: 13px 16px;
-  border-top: 1px solid var(--sb-line);
-  background: #fafbfe;
+  padding: 8px 16px;
+  border: 1px solid var(--sb-line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
 }
 
 .empty-state {
@@ -393,6 +647,21 @@ export default {
 }
 
 @media (max-width: 760px) {
+  .owner-head {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .owner-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .owner-note {
+    font-size: 12px;
+  }
+
   .repo-row,
   .skeleton-row {
     grid-template-columns: 38px minmax(0, 1fr);

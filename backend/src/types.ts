@@ -15,6 +15,11 @@ export interface User {
   updatedAt: Date
 }
 
+export interface CardOwner {
+  name: string
+  avatar: string
+}
+
 export interface Card {
   id: bigint
   type: AuthType
@@ -22,8 +27,22 @@ export interface Card {
   title: string
   context: string
   starCount: number
+  owner?: CardOwner
   createdAt: Date
   updatedAt: Date
+}
+
+export interface CardGroupInternal {
+  userId: bigint
+  owner: CardOwner
+  cards: Card[]
+}
+
+export interface GroupedCardsPage {
+  count: number
+  ownerCount: number
+  pageSize: number
+  groups: CardGroupInternal[]
 }
 
 export interface UserStar {

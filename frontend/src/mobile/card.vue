@@ -33,81 +33,143 @@
     </button>
   </div>
 
-  <div v-else class="m-card-list">
-    <article v-for="item in data" :key="item.id" class="m-card">
-      <div class="m-card-head">
-        <div class="repo-mark" :class="repoTone(item.title)" aria-hidden="true">
-          {{ repoInitial(item.title) }}
-        </div>
-        <div class="m-card-heading">
-          <a
-            class="m-card-title"
-            :href="item.title"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span>{{ parseTitle(item.title) }}</span>
-            <AppIcon name="arrow-up-right" :size="13" />
-          </a>
-          <time class="m-card-time">{{ getPastTimeString(item.updatedAt) }}</time>
-        </div>
+  <template v-else>
+    <div v-if="!displayGroups.length" class="m-empty">
+      <div class="empty-icon">
+        <AppIcon :name="myrepo ? 'repo' : 'compass'" :size="24" />
       </div>
-
-      <p class="m-card-desc" :class="{ 'is-empty': !item.context }">
-        {{ item.context || '作者还没有补充项目简介。' }}
+      <h3>{{ myrepo ? '还没有发布过仓库' : '这里暂时安静' }}</h3>
+      <p>
+        {{
+          myrepo
+            ? '点击右下角的「发布仓库」，让社区里的伙伴来帮点 Star。'
+            : '发现页还没有仓库，不如先发布第一个。'
+        }}
       </p>
-
-      <div class="m-card-meta">
-        <span class="meta-chip reward">
-          <AppIcon name="star-filled" :size="13" />
-          {{ myrepo ? '已收到帮点' : '已获帮点' }}
-          <strong>{{ Number(item.starCount) || 0 }}</strong>
-        </span>
-        <span v-if="!myrepo && item.starred" class="meta-chip count">
-          <AppIcon name="check" :size="13" />
-          你已帮点
-        </span>
-      </div>
-
-      <div class="m-card-actions">
-        <slot name="scope" :data="item" />
-      </div>
-    </article>
-
-    <div v-if="totalPage > 1" class="m-pager">
-      <el-pagination
-        background
-        layout="prev, pager, next"
-        v-model:current-page="page"
-        :page-count="totalPage"
-        :pager-count="5"
-        @current-change="handleChange"
-      />
     </div>
-  </div>
 
-  <div v-if="!data.length" class="m-empty">
-    <div class="empty-icon">
-      <AppIcon :name="myrepo ? 'repo' : 'compass'" :size="24" />
+    <div v-else class="m-card-list" :class="{ 'is-grouped': groups.length }">
+      <section
+        v-for="group in displayGroups"
+        :key="groupKey(group)"
+        class="m-owner-group"
+        :class="{ 'is-flat': !group.owner }"
+      >
+        <header v-if="group.owner" class="m-owner-head">
+          <div class="m-owner-row">
+            <div class="m-owner-avatar" aria-hidden="true">
+              <span class="m-owner-avatar-fallback">{{ ownerInitial(group.owner.name) }}</span>
+              <img
+                v-if="group.owner.avatar"
+                :src="group.owner.avatar"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                @error="hideAvatar"
+              />
+            </div>
+
+            <div class="m-owner-main">
+              <div class="m-owner-name-row">
+                <h2 class="m-owner-name">{{ group.owner.name }}</h2>
+                <span class="m-owner-count">{{ group.cards.length }} 个仓库</span>
+              </div>
+            </div>
+
+            <span v-if="group.isOwner" class="m-owner-badge self">你发布的</span>
+            <template v-else-if="loggedIn">
+              <span
+                v-if="starredCount(group) === 0"
+                class="m-owner-badge quiet"
+              >还没帮点</span>
+              <span
+                v-else-if="starredCount(group) >= group.cards.length"
+                class="m-owner-badge done"
+              >
+                <AppIcon name="check" :size="11" />
+                已全部帮点
+              </span>
+              <span v-else class="m-owner-badge active">
+                已帮 {{ starredCount(group) }}/{{ group.cards.length }}
+              </span>
+            </template>
+          </div>
+          <p class="m-owner-note">{{ ownerNote(group) }}</p>
+        </header>
+
+        <div class="m-group-list">
+          <article v-for="item in group.cards" :key="item.id" class="m-card">
+            <div class="m-card-head">
+              <div class="repo-mark" :class="repoTone(item.title)" aria-hidden="true">
+                {{ repoInitial(item.title) }}
+              </div>
+              <div class="m-card-heading">
+                <a
+                  class="m-card-title"
+                  :href="item.title"
+                  :title="parseTitle(item.title)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{{
+                    group.owner ? repoShortName(item.title) : parseTitle(item.title)
+                  }}</span>
+                  <AppIcon name="arrow-up-right" :size="13" />
+                </a>
+                <time class="m-card-time">{{ getPastTimeString(item.updatedAt) }}</time>
+              </div>
+            </div>
+
+            <p class="m-card-desc" :class="{ 'is-empty': !item.context }">
+              {{ item.context || '作者还没有补充项目简介。' }}
+            </p>
+
+            <div class="m-card-meta">
+              <span class="meta-chip reward">
+                <AppIcon name="star-filled" :size="13" />
+                {{ myrepo ? '已收到帮点' : '已获帮点' }}
+                <strong>{{ Number(item.starCount) || 0 }}</strong>
+              </span>
+              <span v-if="!myrepo && item.starred" class="meta-chip count">
+                <AppIcon name="check" :size="13" />
+                你已帮点
+              </span>
+            </div>
+
+            <div class="m-card-actions">
+              <slot name="scope" :data="item" :group="group" />
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <div v-if="totalPage > 1" class="m-pager">
+        <el-pagination
+          background
+          layout="prev, pager, next"
+          v-model:current-page="page"
+          :page-count="totalPage"
+          :pager-count="5"
+          @current-change="handleChange"
+        />
+      </div>
     </div>
-    <h3>{{ myrepo ? '还没有发布过仓库' : '这里暂时安静' }}</h3>
-    <p>
-      {{
-        myrepo
-          ? '点击右下角的「发布仓库」，让社区里的伙伴来帮点 Star。'
-          : '发现页还没有仓库，不如先发布第一个。'
-      }}
-    </p>
-  </div>
+  </template>
 </template>
 
 <script>
 import bus from '@/lib/bus.js'
+import { isLogin } from '@/api/login'
 import { getPastTimeString } from '@/utils/time'
 
 export default {
   props: {
     data: {
+      type: Array,
+      default: () => [],
+    },
+    groups: {
       type: Array,
       default: () => [],
     },
@@ -138,6 +200,18 @@ export default {
       page: 1,
     }
   },
+  computed: {
+    loggedIn() {
+      return isLogin(this.type)
+    },
+    displayGroups() {
+      if (this.groups.length) return this.groups
+      if (this.data.length) {
+        return [{ owner: null, isOwner: false, cards: this.data }]
+      }
+      return []
+    },
+  },
   mounted() {
     bus.on('updateCard', this.updatePage)
   },
@@ -156,6 +230,11 @@ export default {
         .replace('https://github.com/', '')
         .replace('https://gitee.com/', '')
     },
+    repoShortName(title) {
+      const full = this.parseTitle(title)
+      const parts = full.split('/').filter(Boolean)
+      return parts.pop() || full
+    },
     repoInitial(title) {
       const repo = this.parseTitle(title).split('/').filter(Boolean).pop() || '#'
       return repo.charAt(0).toUpperCase()
@@ -167,6 +246,39 @@ export default {
         hash = (hash * 31 + text.charCodeAt(i)) >>> 0
       }
       return `tone-${hash % 5}`
+    },
+    groupKey(group) {
+      return group.owner ? group.owner.name : 'flat'
+    },
+    ownerInitial(name) {
+      return (name || 'S').trim().charAt(0).toUpperCase()
+    },
+    starredCount(group) {
+      return (group.cards || []).filter((card) => card.starred).length
+    },
+    ownerNote(group) {
+      const total = (group.cards || []).length
+      const helped = this.starredCount(group)
+      if (group.isOwner) {
+        return '这些是你发布的仓库，别人帮点后会按人出现在你的回赞提醒里。'
+      }
+      if (!this.loggedIn) {
+        return '同一作者的项目放在一起，登录后可以逐个帮点。'
+      }
+      if (helped >= total) {
+        return total === 1
+          ? '这个仓库你已经帮点过了，谁帮过谁一目了然。'
+          : `这 ${total} 个仓库你都帮点过了，谁帮过谁一目了然。`
+      }
+      if (helped > 0) {
+        return `你已帮 TA 点亮 ${helped} 个，还有 ${total - helped} 个可以继续帮点。`
+      }
+      return '还没帮 TA 点过，挑一个仓库开始吧。'
+    },
+    hideAvatar(event) {
+      if (event && event.target) {
+        event.target.style.display = 'none'
+      }
     },
     handleChange(page) {
       bus.emit('updateCard', { page })
@@ -182,6 +294,169 @@ export default {
   gap: 12px;
 }
 
+.m-owner-group {
+  overflow: hidden;
+  border: 1px solid var(--sb-line);
+  border-radius: 20px;
+  background: var(--sb-surface);
+  box-shadow: 0 1px 2px rgba(12, 23, 52, 0.04),
+    0 10px 26px -14px rgba(12, 23, 52, 0.14);
+}
+
+.m-owner-group.is-flat {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.m-owner-head {
+  padding: 13px 15px 12px;
+  border-bottom: 1px solid var(--sb-line);
+  background: linear-gradient(
+    180deg,
+    rgba(237, 242, 255, 0.92) 0%,
+    rgba(248, 249, 253, 0.78) 100%
+  );
+}
+
+.m-owner-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.m-owner-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #1b336f 0%, var(--sb-navy) 100%);
+  color: #ffffff;
+  font-family: var(--sb-mono);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(43, 85, 230, 0.14);
+}
+
+.m-owner-avatar-fallback {
+  position: relative;
+  z-index: 0;
+}
+
+.m-owner-avatar img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--sb-surface-muted);
+}
+
+.m-owner-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.m-owner-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.m-owner-name {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sb-ink);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-owner-count {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  flex-shrink: 0;
+  border: 1px solid var(--sb-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--sb-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.m-owner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 7px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.m-owner-badge.active {
+  border-color: #d4defc;
+  background: var(--sb-primary-soft);
+  color: var(--sb-primary-ink);
+}
+
+.m-owner-badge.done {
+  border-color: #c7ebdd;
+  background: #e9f8f2;
+  color: #0f6b4f;
+}
+
+.m-owner-badge.quiet {
+  border-color: var(--sb-line);
+  background: #f5f7fb;
+  color: var(--sb-faint);
+}
+
+.m-owner-badge.self {
+  border-color: #f5dfb5;
+  background: var(--sb-star-soft);
+  color: var(--sb-star-ink);
+}
+
+.m-owner-note {
+  margin: 7px 0 0;
+  color: var(--sb-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.m-group-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.m-owner-group.is-flat .m-group-list {
+  gap: 12px;
+}
+
 .m-card {
   padding: 16px;
   border: 1px solid var(--sb-line);
@@ -189,6 +464,18 @@ export default {
   background: var(--sb-surface);
   box-shadow: 0 1px 2px rgba(12, 23, 52, 0.04),
     0 10px 26px -14px rgba(12, 23, 52, 0.14);
+}
+
+.m-owner-group:not(.is-flat) .m-card {
+  padding: 15px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.m-owner-group:not(.is-flat) .m-card + .m-card {
+  border-top: 1px solid var(--sb-line);
 }
 
 .m-card-head {

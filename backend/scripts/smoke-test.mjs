@@ -145,6 +145,18 @@ async function main() {
   assert.deepEqual(res.json, { count: 0, data: [] })
   ok('空列表')
 
+  res = await api('GET', '/api/card/grouped?type=GitHub')
+  assert.equal(res.status, 200)
+  assert.deepEqual(res.json, {
+    count: 0,
+    ownerCount: 0,
+    page: 1,
+    pageSize: 4,
+    pageCount: 0,
+    data: [],
+  })
+  ok('按作者分组的空列表')
+
   res = await api('GET', '/api/card?type=Invalid')
   assert.equal(res.status, 400)
   assert.equal(res.json.code, 'INVALID_TYPE')
@@ -269,6 +281,45 @@ async function main() {
   assert.equal('userId' in aliceCardForBob, false)
   ok('列表返回全部仓库，bob 未帮点时 starred=false、starCount=0')
 
+  res = await api('GET', '/api/card/grouped?type=GitHub&page=1', { cookie: bob })
+  assert.equal(res.status, 200)
+  assert.equal(res.json.count, 2)
+  assert.equal(res.json.ownerCount, 2)
+  assert.equal(res.json.page, 1)
+  assert.equal(res.json.pageSize, 4)
+  assert.equal(res.json.pageCount, 1)
+  assert.equal(res.json.data.length, 2)
+  const aliceGroupForBob = res.json.data.find((group) => group.owner.name === 'alice')
+  const bobGroupForBob = res.json.data.find((group) => group.owner.name === 'bob')
+  assert.ok(aliceGroupForBob && bobGroupForBob)
+  assert.equal(aliceGroupForBob.owner.avatar, 'https://example.com/alice.png')
+  assert.equal('userId' in aliceGroupForBob, false)
+  assert.equal('userId' in aliceGroupForBob.owner, false)
+  assert.equal('userId' in aliceGroupForBob.cards[0], false)
+  assert.equal(aliceGroupForBob.isOwner, false)
+  assert.equal(aliceGroupForBob.cards.length, 1)
+  assert.equal(aliceGroupForBob.cards[0].starred, false)
+  assert.equal(bobGroupForBob.isOwner, true)
+  ok('按作者分组列表：不泄漏 userId，组内卡片带作者信息与 isOwner 标记')
+
+  res = await api('GET', '/api/card/grouped?type=GitHub&page=1', { cookie: alice })
+  assert.equal(res.status, 200)
+  assert.equal(
+    res.json.data.find((group) => group.owner.name === 'alice').isOwner,
+    true,
+  )
+  assert.equal(
+    res.json.data.find((group) => group.owner.name === 'bob').isOwner,
+    false,
+  )
+  ok('按作者分组列表：作者本人看到 isOwner=true')
+
+  res = await api('GET', '/api/card/grouped?type=GitHub&page=1')
+  assert.equal(res.status, 200)
+  assert.equal(res.json.data.every((group) => group.isOwner === false), true)
+  assert.equal(res.json.data.every((group) => group.cards.every((card) => card.starred === false)), true)
+  ok('按作者分组列表：未登录访客可浏览且无帮点状态')
+
   res = await api('GET', '/api/card/@me?type=GitHub&start=0', { cookie: alice })
   assert.equal(res.status, 200)
   assert.equal(res.json.count, 1)
@@ -360,6 +411,12 @@ async function main() {
   assert.equal(race.filter((r) => r.status === 'rejected').length, 1)
   assert.equal(await starCountOf(cardId), 3)
   ok('同一用户并发帮点同一仓库：只记录 1 次')
+
+  res = await api('GET', '/api/card/grouped?type=GitHub&page=1', { cookie: bob })
+  const aliceGroupAfterStar = res.json.data.find((group) => group.owner.name === 'alice')
+  assert.equal(aliceGroupAfterStar.cards[0].starred, true)
+  assert.equal(aliceGroupAfterStar.cards[0].starCount, 3)
+  ok('按作者分组列表：组内卡片同步 starred 与 starCount')
 
   res = await api('GET', '/api/card/@me?type=GitHub&start=0', { cookie: alice })
   assert.equal(res.json.data[0].starCount, 3)

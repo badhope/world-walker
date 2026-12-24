@@ -4,6 +4,8 @@ import { badRequest, conflict, forbidden, notFound } from '../errors'
 import type {
   AuthType,
   Card,
+  CardOwner,
+  GroupedCardsPage,
   ReturnFavoriteItem,
   ReturnFavoritesPage,
   User,
@@ -26,8 +28,16 @@ interface CardRow {
   title: string
   context: string
   star_count?: number | string | null
+  owner_name?: string | null
+  owner_avatar?: string | null
   created_at: Date
   updated_at: Date
+}
+
+interface OwnerRow {
+  user_id: string
+  owner_name: string | null
+  owner_avatar: string | null
 }
 
 interface UserStarRow {
@@ -70,7 +80,23 @@ function toUser(row: UserRow): User {
   }
 }
 
+function repoOwnerFromTitle(title: string): string {
+  const matched = /^https:\/\/(?:github\.com|gitee\.com)\/([^/]+)\//.exec(title)
+  return matched ? matched[1] : ''
+}
+
+function toCardOwner(row: CardRow): CardOwner | undefined {
+  if (row.owner_name === undefined && row.owner_avatar === undefined) {
+    return undefined
+  }
+  return {
+    name: (row.owner_name || '').trim() || repoOwnerFromTitle(row.title) || '匿名作者',
+    avatar: (row.owner_avatar || '').trim(),
+  }
+}
+
 function toCard(row: CardRow): Card {
+  const owner = toCardOwner(row)
   return {
     id: BigInt(row.id),
     type: row.type,
@@ -78,6 +104,7 @@ function toCard(row: CardRow): Card {
     title: row.title,
     context: row.context,
     starCount: Number(row.star_count ?? 0),
+    ...(owner ? { owner } : {}),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -124,6 +151,8 @@ function toReturnFavorite(
 }
 
 const PAGE_SIZE = 10
+// 发现页按作者分组的“每页作者数”；一个作者的全部仓库始终放在同一页同一组里。
+const GROUP_PAGE_SIZE = 4
 
 export class RepositoryPostgres {
   private readonly pool: Pool
@@ -197,10 +226,14 @@ export class RepositoryPostgres {
   async getCardById(type: AuthType, cardId: bigint): Promise<Card | undefined> {
     const result = await this.pool.query(
       `SELECT cards.*,
+         COALESCE(owners.name, '') AS owner_name,
+         COALESCE(owners.avatar, '') AS owner_avatar,
          (SELECT COUNT(*)::int FROM user_star us
           WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count
        FROM cards
-       WHERE type = $1 AND id = $2`,
+       LEFT JOIN users owners
+         ON owners.type = cards.type AND owners.id = cards.user_id
+       WHERE cards.type = $1 AND cards.id = $2`,
       [type, cardId.toString()],
     )
     return result.rows[0] ? toCard(result.rows[0] as CardRow) : undefined
@@ -371,11 +404,15 @@ export class RepositoryPostgres {
     const [listResult, countResult] = await Promise.all([
       this.pool.query(
         `SELECT cards.*,
+           COALESCE(owners.name, '') AS owner_name,
+           COALESCE(owners.avatar, '') AS owner_avatar,
            (SELECT COUNT(*)::int FROM user_star us
             WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count
          FROM cards
-         WHERE type = $1
-         ORDER BY updated_at DESC, id DESC
+         LEFT JOIN users owners
+           ON owners.type = cards.type AND owners.id = cards.user_id
+         WHERE cards.type = $1
+         ORDER BY cards.updated_at DESC, cards.id DESC
          LIMIT $2 OFFSET $3`,
         [type, PAGE_SIZE, safeOffset],
       ),
@@ -399,11 +436,15 @@ export class RepositoryPostgres {
     const [listResult, countResult] = await Promise.all([
       this.pool.query(
         `SELECT cards.*,
+           COALESCE(owners.name, '') AS owner_name,
+           COALESCE(owners.avatar, '') AS owner_avatar,
            (SELECT COUNT(*)::int FROM user_star us
             WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count
          FROM cards
-         WHERE type = $1 AND user_id = $2
-         ORDER BY updated_at DESC, id DESC
+         LEFT JOIN users owners
+           ON owners.type = cards.type AND owners.id = cards.user_id
+         WHERE cards.type = $1 AND cards.user_id = $2
+         ORDER BY cards.updated_at DESC, cards.id DESC
          LIMIT $3 OFFSET $4`,
         [type, userId.toString(), PAGE_SIZE, safeOffset],
       ),
@@ -415,6 +456,83 @@ export class RepositoryPostgres {
     return {
       count: countResult.rows[0].count as number,
       data: (listResult.rows as CardRow[]).map(toCard),
+    }
+  }
+
+  /**
+   * 发现页按发布者分组：同一作者的仓库放在同一组，绝不跨页拆散。
+   * 作者按最近更新时间排序；组内仓库也按最近更新时间排序。
+   */
+  async getGroupedCards(type: AuthType, page: number): Promise<GroupedCardsPage> {
+    const safePage = Math.max(1, Math.floor(page) || 1)
+    const offset = (safePage - 1) * GROUP_PAGE_SIZE
+    const [ownerList, countResult] = await Promise.all([
+      this.pool.query(
+        `SELECT c.user_id,
+           COALESCE(u.name, '') AS owner_name,
+           COALESCE(u.avatar, '') AS owner_avatar
+         FROM cards c
+         LEFT JOIN users u ON u.type = c.type AND u.id = c.user_id
+         WHERE c.type = $1
+         GROUP BY c.user_id, u.name, u.avatar
+         ORDER BY MAX(c.updated_at) DESC, c.user_id DESC
+         LIMIT $2 OFFSET $3`,
+        [type, GROUP_PAGE_SIZE, offset],
+      ),
+      this.pool.query(
+        `SELECT COUNT(*)::int AS count,
+           COUNT(DISTINCT user_id)::int AS owner_count
+         FROM cards
+         WHERE type = $1`,
+        [type],
+      ),
+    ])
+
+    const ownerRows = ownerList.rows as OwnerRow[]
+    const cardsByUser = new Map<string, Card[]>()
+    if (ownerRows.length) {
+      const ownerIds = ownerRows.map((row) => row.user_id)
+      const cardsResult = await this.pool.query(
+        `SELECT c.*,
+           COALESCE(u.name, '') AS owner_name,
+           COALESCE(u.avatar, '') AS owner_avatar,
+           (SELECT COUNT(*)::int FROM user_star us
+            WHERE us.type = c.type AND us.card_id = c.id) AS star_count
+         FROM cards c
+         LEFT JOIN users u ON u.type = c.type AND u.id = c.user_id
+         WHERE c.type = $1 AND c.user_id = ANY($2::bigint[])
+         ORDER BY c.updated_at DESC, c.id DESC`,
+        [type, ownerIds],
+      )
+      for (const row of cardsResult.rows as CardRow[]) {
+        const card = toCard(row)
+        const list = cardsByUser.get(row.user_id)
+        if (list) list.push(card)
+        else cardsByUser.set(row.user_id, [card])
+      }
+    }
+
+    const groups = ownerRows.map((row) => {
+      const cards = cardsByUser.get(row.user_id) || []
+      const owner: CardOwner = {
+        name:
+          (row.owner_name || '').trim() ||
+          repoOwnerFromTitle(cards[0]?.title || '') ||
+          '匿名作者',
+        avatar: (row.owner_avatar || '').trim(),
+      }
+      return {
+        userId: BigInt(row.user_id),
+        owner,
+        cards,
+      }
+    })
+
+    return {
+      count: countResult.rows[0].count as number,
+      ownerCount: countResult.rows[0].owner_count as number,
+      pageSize: GROUP_PAGE_SIZE,
+      groups,
     }
   }
 

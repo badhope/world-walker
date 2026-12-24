@@ -35,7 +35,7 @@
             {{
               myrepo
                 ? '管理你发布的仓库，随时补充简介，看看有多少人帮过你。'
-                : '看看社区里正在分享的仓库，帮喜欢的项目点亮 Star，也别忘了回 Star 帮过你的人。'
+                : '同一作者的项目归在一起；帮喜欢的项目点亮 Star，也别忘了回 Star。'
             }}
           </p>
         </div>
@@ -88,6 +88,7 @@
           <Card
             :total-page="handleTotalPage()"
             :data="cardData"
+            :groups="cardGroups"
             :myrepo="myrepo"
             :type="type"
             :loading="cardLoading"
@@ -96,7 +97,7 @@
           >
             <template #scope="scope">
               <Star
-                v-if="!myrepo"
+                v-if="!myrepo && !(scope.group && scope.group.isOwner)"
                 :card="scope.data"
                 :cooldown="starCooldown"
                 @star="handleStar"
@@ -133,7 +134,7 @@ import ReturnFavorites from '@/desktop/return_favorites.vue'
 import Board from '@/desktop/board.vue'
 import ShareButton from '@/components/ShareButton.vue'
 import SharedSpotlight from '@/components/SharedSpotlight.vue'
-import { getCard, fetchUserInfo } from '@/api/api'
+import { getGroupedCard, getCard, fetchUserInfo } from '@/api/api'
 import { getUserType, isLogin } from '@/api/login'
 import { sharedLandingMixin } from '@/lib/shared_landing.js'
 
@@ -145,7 +146,9 @@ export default {
       myrepo: false,
       page: 1,
       cardCount: 0,
+      pageCount: 0,
       cardData: [],
+      cardGroups: [],
       cardLoading: true,
       cardError: '',
       starCooldown: false,
@@ -191,10 +194,21 @@ export default {
         info.myrepo != undefined && info.myrepo != null
           ? info.myrepo
           : this.myrepo
-      var nowData = await getCard(this.type, (this.page - 1) * 10, this.myrepo)
-      this.cardCount = nowData.count
-      this.cardData = nowData.data
-      this.cardError = nowData.error || ''
+      if (this.myrepo) {
+        const nowData = await getCard(this.type, (this.page - 1) * 10, true)
+        this.cardCount = nowData.count
+        this.pageCount = Math.ceil(nowData.count / 10)
+        this.cardData = nowData.data
+        this.cardGroups = []
+        this.cardError = nowData.error || ''
+      } else {
+        const nowData = await getGroupedCard(this.type, this.page)
+        this.cardCount = nowData.count
+        this.pageCount = nowData.pageCount || 0
+        this.cardGroups = nowData.data || []
+        this.cardData = this.cardGroups.flatMap((group) => group.cards || [])
+        this.cardError = nowData.error || ''
+      }
       this.cardLoading = false
       document.documentElement.scrollTop = 0
     },
@@ -220,7 +234,7 @@ export default {
       }, 2000)
     },
     handleTotalPage() {
-      return Math.ceil(this.cardCount / 10)
+      return this.pageCount
     },
   },
   components: {

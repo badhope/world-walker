@@ -125,7 +125,40 @@ export async function editCard(type, cardId, title, context) {
 }
 
 /**
- * 获取卡片列表
+ * 发现页按作者分组的卡片列表（同一作者的仓库始终在同一组）
+ */
+export async function getGroupedCard(type, page = 1) {
+  const empty = {
+    count: 0,
+    ownerCount: 0,
+    page: 1,
+    pageSize: 4,
+    pageCount: 0,
+    data: [],
+    error: '',
+  }
+  try {
+    const res = await axios({
+      method: 'get',
+      url:
+        api_server +
+        '/api/card/grouped?type=' +
+        encodeURIComponent(type) +
+        '&page=' +
+        encodeURIComponent(page),
+    })
+    return { ...res.data, error: '' }
+  } catch (error) {
+    console.log('getGroupedCard failed', error)
+    return {
+      ...empty,
+      error: apiErrorMessage(error, '仓库列表加载失败，请稍后重试。'),
+    }
+  }
+}
+
+/**
+ * 获取卡片列表（「我的仓库」平铺列表）
  */
 export async function getCard(type, start, myrepo) {
   const config = {

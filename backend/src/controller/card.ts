@@ -55,6 +55,11 @@ function parseOffset(value: unknown): number {
   return Math.min(Number(value), 100_000)
 }
 
+function parsePage(value: unknown): number {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return 1
+  return Math.min(Math.max(1, Number(value)), 10_000)
+}
+
 function parseRepoUrl(type: AuthType, raw: unknown): { url: string; fullName: string } {
   if (typeof raw !== 'string') {
     throw badRequest('INVALID_REPO_URL', '项目链接格式不正确')
@@ -178,6 +183,40 @@ export class CardController {
       data: data.data.map((card) =>
         toPublicCard(card, starredIds.has(card.id.toString())),
       ),
+    }
+  }
+
+  /**
+   * 发现页：按发布者分组返回仓库，便于看清同一作者的项目和帮点关系。
+   * 不返回 userId；同一作者的全部仓库在同一组里，按作者组分页。
+   */
+  async getCardsGrouped(ctx: Context) {
+    const type = parseAuthType(ctx.query.type)
+    const page = parsePage(ctx.query.page)
+    const data = await repository.getGroupedCards(type, page)
+    const auth = getAuth(ctx)
+
+    let starredIds = new Set<string>()
+    if (auth && auth.type === type) {
+      const starred = await repository.getUserStarred(type, auth.user.id)
+      starredIds = new Set(starred.map((item) => item.cardId.toString()))
+    }
+
+    ctx.body = {
+      count: data.count,
+      ownerCount: data.ownerCount,
+      page,
+      pageSize: data.pageSize,
+      pageCount: Math.ceil(data.ownerCount / data.pageSize),
+      data: data.groups.map((group) => ({
+        owner: group.owner,
+        isOwner: Boolean(
+          auth && auth.type === type && auth.user.id === group.userId,
+        ),
+        cards: group.cards.map((card) =>
+          toPublicCard(card, starredIds.has(card.id.toString())),
+        ),
+      })),
     }
   }
 

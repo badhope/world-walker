@@ -25,6 +25,7 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - 发布自己的公开仓库卡片，**完全免费**，不需要星币、押金或悬赏；
 - 在发现页点击「帮点 Star」，后端用他登录的 GitHub / Gitee 授权替他点亮 Star，并记录这次互助；
 - 谁帮过你，就会出现在「回 Star 提醒」里；你点「一键回 Star」帮回去，对方也会收到你的帮助会给他的提醒；
+- 发现页按作者把同一个人的仓库收进同一组，并在组头显示作者、仓库数量与「你已帮点 X / Y」，同组卡片只显示仓库名，谁帮过谁一目了然；
 - 按 **1:1 对等** 计算：别人帮过我几次，我就回 Star 几次；没有货币、没有悬赏价格，只有「你帮我点，我帮你点回去」；
 - 每个仓库卡片和整站都带分享入口：支持手机系统分享与一键复制链接，好友打开分享链接会看到专门的落地卡片，登录后即可直接帮点 Star，登录回跳也不会丢失该仓库；
 - 支持 GitHub / Gitee 两套账号体系、桌面端与移动端自适应，以及统一的浅色现代界面与「星夜蓝 × 星光金」品牌视觉。
@@ -252,7 +253,7 @@ npm run build          # 输出 dist/，可直接交给任意静态服务器
 npm run preview        # 本地预览构建产物（带 /api 代理）
 ```
 
-`backend/scripts/smoke-test.mjs` 覆盖 31 项检查：数据库已移除货币字段、Cookie 签名与伪造防护、账号类型越权、免费发布、改卡 / 删卡归属校验与历史互助保留、帮点 Star、多人帮点、重复帮点与并发重复约束、CORS 白名单，以及按次数 1:1 对等的回 Star 提醒（含对方暂无可回仓库、新发布仓库后立刻可回等边界）。**真实 GitHub / Gitee 一键 Star 需要配置你自己的 OAuth App 并用真实账号登录测试**；冒烟测试里对「外部 Star 失败」路径做了验证（返回 502 且不写 `user_star`）。
+`backend/scripts/smoke-test.mjs` 覆盖 36 项检查：数据库已移除货币字段、Cookie 签名与伪造防护、账号类型越权、免费发布、改卡 / 删卡归属校验与历史互助保留、帮点 Star、多人帮点、重复帮点与并发重复约束、按作者分组列表（不泄漏 userId、`isOwner` / `starred` 状态）、CORS 白名单，以及按次数 1:1 对等的回 Star 提醒（含对方暂无可回仓库、新发布仓库后立刻可回等边界）。**真实 GitHub / Gitee 一键 Star 需要配置你自己的 OAuth App 并用真实账号登录测试**；冒烟测试里对「外部 Star 失败」路径做了验证（返回 502 且不写 `user_star`）。
 
 ## 接口一览
 
@@ -261,7 +262,8 @@ npm run preview        # 本地预览构建产物（带 /api 代理）
 | GET | `/oauth/github/login` | 跳转 GitHub 授权（`/oauth/gitee/login` 同理） |
 | GET | `/oauth/github/callback` | OAuth 回调，写签名会话并跳回前端 |
 | GET | `/oauth/:type/logout` | 退出登录，清空会话 Cookie |
-| GET | `/api/card?type=GitHub&start=0` | 全部仓库卡片列表（10 条/页），含 `starCount`，登录后附带 `starred` |
+| GET | `/api/card?type=GitHub&start=0` | 全部仓库卡片列表（10 条/页），含 `starCount` 与作者公开信息，登录后附带 `starred` |
+| GET | `/api/card/grouped?type=GitHub&page=1` | 发现页按作者分组的仓库列表（4 位作者/页，同一作者的全部仓库放在同一组不跨页），含作者 `name/avatar`、`isOwner` 与卡片 `starred` |
 | GET | `/api/card/@me?type=GitHub&start=0` | 我的卡片 |
 | GET | `/api/card/return-favorites?type=GitHub` | 回 Star 提醒：谁帮过我、帮点次数、我已回次数、对方可回 Star 的仓库；`pending` 为还差回 Star 且有仓库可回的人数 |
 | POST | `/api/card` | 发布 / 修改卡片（`cardId` 存在即修改），只需要 `title` 与选填 `context`，需要登录 |

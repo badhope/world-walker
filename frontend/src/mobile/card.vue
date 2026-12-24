@@ -18,7 +18,22 @@
     </div>
   </div>
 
-  <div v-else-if="data.length" class="m-card-list">
+  <div v-else-if="error" class="m-empty">
+    <div class="empty-icon">
+      <AppIcon name="compass" :size="24" />
+    </div>
+    <h3>仓库列表没有加载出来</h3>
+    <p>{{ error }}</p>
+    <button
+      class="sb-btn sb-btn-ghost sb-btn-sm retry-btn"
+      type="button"
+      @click="$emit('retry')"
+    >
+      重新加载
+    </button>
+  </div>
+
+  <div v-else class="m-card-list">
     <article v-for="item in data" :key="item.id" class="m-card">
       <div class="m-card-head">
         <div class="repo-mark" :class="repoTone(item.title)" aria-hidden="true">
@@ -71,7 +86,7 @@
     </div>
   </div>
 
-  <div v-else class="m-empty">
+  <div v-if="!data.length" class="m-empty">
     <div class="empty-icon">
       <AppIcon :name="myrepo ? 'repo' : 'compass'" :size="24" />
     </div>
@@ -112,7 +127,12 @@ export default {
       type: Boolean,
       default: false,
     },
+    error: {
+      type: String,
+      default: '',
+    },
   },
+  emits: ['retry'],
   data() {
     return {
       page: 1,
@@ -303,6 +323,10 @@ export default {
   color: var(--sb-muted);
   font-size: 13px;
   line-height: 1.65;
+}
+
+.retry-btn {
+  margin-top: 16px;
 }
 
 /* Skeleton */

@@ -40,7 +40,7 @@
           </p>
         </div>
 
-        <div v-if="!cardLoading" class="page-meta">
+        <div v-if="!cardLoading && !cardError" class="page-meta">
           <span class="meta-pill">
             <strong>{{ cardCount }}</strong>
             {{ myrepo ? '个已发布仓库' : '个互助仓库' }}
@@ -60,6 +60,8 @@
             :myrepo="myrepo"
             :type="type"
             :loading="cardLoading"
+            :error="cardError"
+            @retry="updateCard({})"
           >
             <template #scope="scope">
               <Star
@@ -109,6 +111,7 @@ export default {
       cardCount: 0,
       cardData: [],
       cardLoading: true,
+      cardError: '',
       starCooldown: false,
     }
   },
@@ -154,6 +157,7 @@ export default {
       var nowData = await getCard(this.type, (this.page - 1) * 10, this.myrepo)
       this.cardCount = nowData.count
       this.cardData = nowData.data
+      this.cardError = nowData.error || ''
       this.cardLoading = false
       document.documentElement.scrollTop = 0
     },

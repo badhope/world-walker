@@ -26,15 +26,15 @@ export function validateEmail(value) {
  * 验证发布链接
  */
 export function validateUrl(value, type = getUserType()) {
-  console.log(value, type)
+  const text = String(value || "").trim();
   if (type == "GitHub") {
     let reg =
-      /^(https:\/\/github.com\/)+([a-zA-Z0-9-_]{1,39})+(\/)+([a-zA-Z0-9-_.]{1,100}$)/;
-    return reg.test(value) ? true : false;
+      /^https:\/\/github\.com\/[a-zA-Z0-9-_]{1,39}\/[a-zA-Z0-9-_.]{1,100}\/?$/;
+    return reg.test(text);
   } else {
     let reg =
-      /^(https:\/\/gitee.com\/)+([a-zA-Z0-9-_]{1,39})+(\/)+([a-zA-Z0-9-_.]{1,100}$)/;
-    return reg.test(value) ? true : false;
+      /^https:\/\/gitee\.com\/[a-zA-Z0-9-_]{1,39}\/[a-zA-Z0-9-_.]{1,100}\/?$/;
+    return reg.test(text);
   }
 }
 

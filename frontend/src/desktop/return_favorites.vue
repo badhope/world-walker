@@ -5,11 +5,13 @@
         <span class="return-icon"><AppIcon name="star-filled" :size="14" /></span>
         <h3>回赞提醒</h3>
       </div>
-      <span v-if="pending > 0" class="return-badge">{{ pending }} 人待回 Star</span>
+      <span v-if="error" class="return-badge quiet">加载失败</span>
+      <span v-else-if="pending > 0" class="return-badge">{{ pending }} 人待回 Star</span>
       <span v-else class="return-badge quiet">已回完</span>
     </header>
 
     <p v-if="loading" class="return-empty">正在看看谁点亮了你…</p>
+    <p v-else-if="error" class="return-empty return-error">{{ error }}</p>
     <template v-else>
       <p v-if="pending === 0 && unavailableCount === 0" class="return-empty">{{ emptyText }}</p>
 
@@ -77,6 +79,7 @@ export default {
       logined: isLogin(),
       type: getUserType(),
       loading: false,
+      error: '',
       count: 0,
       pending: 0,
       items: [],
@@ -127,13 +130,16 @@ export default {
         this.items = []
         this.count = 0
         this.pending = 0
+        this.error = ''
         return
       }
       this.loading = true
+      this.error = ''
       const res = await getReturnFavorites(this.type)
       this.count = Number(res.count) || 0
       this.pending = Number(res.pending) || 0
       this.items = Array.isArray(res.data) ? res.data : []
+      this.error = res.error || ''
       this.loading = false
     },
     async returnStar(item) {
@@ -221,6 +227,10 @@ export default {
   color: var(--sb-muted);
   font-size: 12px;
   line-height: 1.6;
+}
+
+.return-error {
+  color: #b4543a;
 }
 
 .return-list {

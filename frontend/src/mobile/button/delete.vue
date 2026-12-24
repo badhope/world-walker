@@ -32,12 +32,12 @@ export default {
         return
       }
       if (await deleteConfirm()) {
-        var success = await deleteCard(getUserType(), this.card.id)
-        if (success) {
+        var res = await deleteCard(getUserType(), this.card.id)
+        if (res.ok) {
           deleteMessage()
           bus.emit('updateCard', {})
         } else {
-          errorMessage()
+          errorMessage(res.message)
         }
       }
     },

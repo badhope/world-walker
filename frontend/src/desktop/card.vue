@@ -11,6 +11,23 @@
     </div>
   </div>
 
+  <div v-else-if="error" class="repo-panel">
+    <div class="empty-state">
+      <div class="empty-icon error-icon">
+        <AppIcon name="compass" :size="24" />
+      </div>
+      <h3>仓库列表没有加载出来</h3>
+      <p>{{ error }}</p>
+      <button
+        class="sb-btn sb-btn-ghost sb-btn-sm retry-btn"
+        type="button"
+        @click="$emit('retry')"
+      >
+        重新加载
+      </button>
+    </div>
+  </div>
+
   <div v-else class="repo-panel">
     <template v-if="data.length">
       <article v-for="item in data" :key="item.id" class="repo-row">
@@ -107,7 +124,12 @@ export default {
       type: Boolean,
       default: false,
     },
+    error: {
+      type: String,
+      default: '',
+    },
   },
+  emits: ['retry'],
   data() {
     return {
       page: 1,
@@ -307,6 +329,16 @@ export default {
   color: var(--sb-muted);
   font-size: 13px;
   line-height: 1.65;
+}
+
+.error-icon {
+  border-color: #f3dfd8;
+  background: #fdf4f1;
+  color: #b4543a;
+}
+
+.retry-btn {
+  margin-top: 16px;
 }
 
 /* Skeleton */

@@ -6,8 +6,9 @@ import { getCookie, setCookie } from "@/lib/cookie";
  * 初始化&类型
  */
 
-// 登陆页
+// 登陆页：先记住所选平台，OAuth 回跳后仍停留在对应频道
 export function goLogin(type) {
+  setUserType(type)
   window.location.href = api_server + "/oauth/" + type.toLowerCase() + "/login";
 }
 

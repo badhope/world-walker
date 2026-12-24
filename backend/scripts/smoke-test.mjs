@@ -237,6 +237,18 @@ async function main() {
   ok('发布仓库成功：免费发布、无悬赏字段、响应不泄漏 userId', `cardId=${cardId}`)
 
   res = await api('POST', '/api/card', {
+    cookie: alice,
+    body: {
+      type: 'GitHub',
+      title: 'https://github.com/octocat/Hello-World/',
+      context: '重复发布同一个仓库',
+    },
+  })
+  assert.equal(res.status, 409)
+  assert.equal(res.json.code, 'REPO_ALREADY_PUBLISHED')
+  ok('同一用户不能重复发布同一个仓库')
+
+  res = await api('POST', '/api/card', {
     cookie: bob,
     body: {
       type: 'GitHub',
@@ -358,6 +370,24 @@ async function main() {
   ok('Gitee 会话访问 GitHub 我的仓库被拒绝')
 
   // ---------- 修改仓库简介 ----------
+  res = await api('POST', '/api/card', {
+    cookie: alice,
+    body: {
+      cardId,
+      type: 'GitHub',
+      title: 'https://github.com/octocat/Another-Repo',
+      context: '试图更换仓库地址',
+    },
+  })
+  assert.equal(res.status, 400)
+  assert.equal(res.json.code, 'REPO_URL_IMMUTABLE')
+  const unchangedRow = (
+    await pool.query('SELECT title, context FROM cards WHERE id = $1', [cardId])
+  ).rows[0]
+  assert.equal(unchangedRow.title, 'https://github.com/octocat/Hello-World')
+  assert.equal(unchangedRow.context, '一起点亮这个项目')
+  ok('仓库地址发布后不可修改，已有帮点记录不受影响')
+
   res = await api('POST', '/api/card', {
     cookie: alice,
     body: {

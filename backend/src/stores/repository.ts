@@ -211,6 +211,14 @@ export class RepositoryPostgres {
     title: string,
     context: string,
   ): Promise<Card> {
+    const existing = await this.pool.query(
+      'SELECT 1 FROM cards WHERE type = $1 AND user_id = $2 AND title = $3',
+      [type, userId.toString(), title],
+    )
+    if ((existing.rowCount ?? 0) > 0) {
+      throw conflict('REPO_ALREADY_PUBLISHED', '你已经发布过这个仓库了')
+    }
+
     const result = await this.pool.query(
       `INSERT INTO cards
          (type, user_id, title, context, created_at, updated_at)
@@ -222,7 +230,7 @@ export class RepositoryPostgres {
   }
 
   /**
-   * 修改卡片：只更新仓库地址与简介，校验归属。
+   * 修改卡片：仓库地址发布后不可修改，只更新简介，校验归属。
    */
   async updateCard(
     cardId: bigint,
@@ -241,17 +249,22 @@ export class RepositoryPostgres {
       if (BigInt(card.user_id) !== userId) {
         throw forbidden('NOT_CARD_OWNER', '只能修改自己发布的卡片')
       }
+      if (card.title !== title) {
+        throw badRequest(
+          'REPO_URL_IMMUTABLE',
+          '仓库地址发布后不可修改，如需更换请删除后重新发布',
+        )
+      }
 
       const updated = await client.query(
         `UPDATE cards
-         SET title = $2,
-             context = $3,
+         SET context = $2,
              updated_at = NOW()
          WHERE id = $1
          RETURNING *,
            (SELECT COUNT(*)::int FROM user_star us
-            WHERE us.type = $4 AND us.card_id = cards.id) AS star_count`,
-        [cardId.toString(), title, context, type],
+            WHERE us.type = $3 AND us.card_id = cards.id) AS star_count`,
+        [cardId.toString(), context, type],
       )
       return toCard(updated.rows[0] as CardRow)
     })

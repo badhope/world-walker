@@ -35,16 +35,24 @@ export async function starCard(type, id) {
  * 回赞提醒：谁帮过我、我还可以回谁
  */
 export async function getReturnFavorites(type) {
-  const empty = { count: 0, pending: 0, data: [] }
+  const empty = {
+    count: 0,
+    pending: 0,
+    data: [],
+    error: '',
+  }
   try {
     const res = await axios({
       method: 'get',
       url: api_server + '/api/card/return-favorites?type=' + type,
     })
-    return res.data
+    return { ...res.data, error: '' }
   } catch (error) {
     console.log('getReturnFavorites failed', error)
-    return empty
+    return {
+      ...empty,
+      error: apiErrorMessage(error, '回赞提醒加载失败，请稍后重试。'),
+    }
   }
 }
 
@@ -57,10 +65,13 @@ export async function deleteCard(type, id) {
       method: 'delete',
       url: api_server + '/api/card?type=' + type + '&cardId=' + id,
     })
-    return true
+    return { ok: true }
   } catch (error) {
     console.log(error)
-    return false
+    return {
+      ok: false,
+      message: apiErrorMessage(error, '删除失败，请稍后再试。'),
+    }
   }
 }
 
@@ -125,12 +136,16 @@ export async function getCard(type, start, myrepo) {
     config.url = api_server + '/api/card/@me?type=' + type + '&start=' + start
   }
 
-  let cardData = { count: 0, data: [] }
+  let cardData = { count: 0, data: [], error: '' }
   try {
     const res = await axios(config)
-    cardData = res.data
+    cardData = { ...res.data, error: '' }
   } catch (error) {
     console.log(error)
+    cardData.error = apiErrorMessage(
+      error,
+      '仓库列表加载失败，请稍后重试。'
+    )
   }
   return cardData
 }

@@ -1,0 +1,357 @@
+<template>
+  <section v-if="logined" class="side-card return-card">
+    <header class="return-head">
+      <div class="return-title">
+        <span class="return-icon"><AppIcon name="star-filled" :size="14" /></span>
+        <h3>回赞提醒</h3>
+      </div>
+      <span v-if="pending > 0" class="return-badge">{{ pending }} 人待回 Star</span>
+      <span v-else class="return-badge quiet">已回完</span>
+    </header>
+
+    <p v-if="loading" class="return-empty">正在看看谁点亮了你…</p>
+    <template v-else>
+      <p v-if="pending === 0 && unavailableCount === 0" class="return-empty">{{ emptyText }}</p>
+
+      <ul v-if="pendingItems.length" class="return-list">
+        <li
+          v-for="item in pendingItems"
+          :key="item.claimer.id"
+          class="return-item"
+        >
+          <img
+            v-if="item.claimer.avatar"
+            class="return-avatar"
+            :src="item.claimer.avatar"
+            alt=""
+            referrerpolicy="no-referrer"
+          />
+          <span v-else class="return-avatar fallback">
+            {{ initial(item.claimer.name) }}
+          </span>
+          <div class="return-body">
+            <div class="return-line">
+              <strong>{{ item.claimer.name }}</strong>
+              <span class="return-time">
+                {{ getPastTimeString(item.lastClaimedAt) }}
+              </span>
+            </div>
+            <p class="return-repo">
+              <span class="return-repo-name">{{ repoName(item.card.title) }}</span>
+              <span class="return-reward">{{ claimLabel(item) }}</span>
+            </p>
+            <button
+              class="return-btn"
+              type="button"
+              :disabled="returningId === item.claimer.id"
+              @click="returnStar(item)"
+            >
+              <span
+                v-if="returningId === item.claimer.id"
+                class="sb-spin"
+              ></span>
+              <AppIcon v-else name="star-filled" :size="12" />
+              {{ returningId === item.claimer.id ? '回 Star 中…' : '一键回 Star' }}
+            </button>
+          </div>
+        </li>
+      </ul>
+
+      <p v-if="unavailableCount > 0" class="return-note">
+        另有 {{ unavailableCount }} 位帮过你的人暂无可回 Star 的仓库，等他们发布新仓库后再回来看看。
+      </p>
+    </template>
+  </section>
+</template>
+
+<script>
+import bus from '@/lib/bus.js'
+import { getReturnFavorites, starCard } from '@/api/api'
+import { getUserType, isLogin } from '@/api/login.js'
+import { getPastTimeString } from '@/utils/time'
+import { returnStarMessage, errorMessage } from '@/lib/msg'
+
+export default {
+  data() {
+    return {
+      logined: isLogin(),
+      type: getUserType(),
+      loading: false,
+      count: 0,
+      pending: 0,
+      items: [],
+      returningId: null,
+    }
+  },
+  computed: {
+    pendingItems() {
+      return this.items.filter((item) => !item.returned && item.card)
+    },
+    unavailableCount() {
+      return this.items.filter((item) => !item.returned && !item.card).length
+    },
+    emptyText() {
+      if (!this.count) {
+        return '有人帮你点 Star 后，会出现在这里，点一下就能回 Star。'
+      }
+      return '你已经把帮过你的人回 Star 了。'
+    },
+  },
+  mounted() {
+    this.fetchData()
+    bus.on('afterUpdated', this.fetchData)
+  },
+  beforeUnmount() {
+    bus.off('afterUpdated', this.fetchData)
+  },
+  methods: {
+    getPastTimeString,
+    initial(name) {
+      return (name || 'S').trim().charAt(0).toUpperCase()
+    },
+    repoName(title) {
+      const text = String(title || '')
+      return text.replace('https://github.com/', '').replace('https://gitee.com/', '')
+    },
+    claimLabel(item) {
+      const claim = Number(item.claimCount) || 0
+      const back = Number(item.returnedCount) || 0
+      if (claim > 1 && back > 0) return `已回 ${back}/${claim}`
+      if (claim > 1) return `帮过你 ${claim} 次`
+      return '帮过你'
+    },
+    async fetchData() {
+      this.logined = isLogin()
+      this.type = getUserType()
+      if (!this.logined) {
+        this.items = []
+        this.count = 0
+        this.pending = 0
+        return
+      }
+      this.loading = true
+      const res = await getReturnFavorites(this.type)
+      this.count = Number(res.count) || 0
+      this.pending = Number(res.pending) || 0
+      this.items = Array.isArray(res.data) ? res.data : []
+      this.loading = false
+    },
+    async returnStar(item) {
+      if (this.returningId || !item.card) return
+      this.returningId = item.claimer.id
+      const res = await starCard(this.type, item.card.id)
+      this.returningId = null
+      if (res.ok) {
+        returnStarMessage()
+        bus.emit('cardStarChanged', {
+          cardId: item.card.id,
+          starCount: res.card?.starCount,
+          starred: true,
+        })
+        bus.emit('afterUpdated')
+      } else {
+        errorMessage(res.message)
+        this.fetchData()
+      }
+    },
+  },
+}
+</script>
+
+<style scoped>
+.return-card {
+  padding: 16px 16px 15px;
+}
+
+.return-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.return-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.return-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--sb-star-soft);
+  color: var(--sb-star);
+}
+
+.return-title h3 {
+  margin: 0;
+  color: var(--sb-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.return-badge {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border: 1px solid #f5dfb5;
+  border-radius: 999px;
+  background: var(--sb-star-soft);
+  color: var(--sb-star-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.return-badge.quiet {
+  border-color: var(--sb-line);
+  background: var(--sb-surface-muted);
+  color: var(--sb-faint);
+  font-weight: 600;
+}
+
+.return-empty {
+  margin: 0;
+  color: var(--sb-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.return-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.return-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sb-line);
+}
+
+.return-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.return-avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--sb-primary-soft);
+}
+
+.return-avatar.fallback {
+  display: grid;
+  place-items: center;
+  color: var(--sb-primary-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.return-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.return-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.return-line strong {
+  overflow: hidden;
+  color: var(--sb-ink);
+  font-size: 12.5px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.return-time {
+  flex-shrink: 0;
+  color: var(--sb-faint);
+  font-size: 10.5px;
+}
+
+.return-repo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0 7px;
+  min-width: 0;
+  color: var(--sb-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.return-repo-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.return-reward {
+  flex-shrink: 0;
+  color: var(--sb-star-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.return-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #f0c36a;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fff7e6 0%, #ffedc5 100%);
+  color: var(--sb-star-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.return-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff1d2 0%, #ffe2a4 100%);
+}
+
+.return-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.return-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.return-note {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--sb-line);
+  color: var(--sb-faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+</style>

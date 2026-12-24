@@ -1,0 +1,269 @@
+<template>
+  <section class="side-card publish-card">
+    <svg class="publish-orbit" viewBox="0 0 300 220" fill="none" aria-hidden="true">
+      <path
+        d="M-30 190C40 110 106 74 158 70c58-4 108 26 166 96"
+        stroke="#f2b84b"
+        stroke-opacity="0.22"
+        stroke-width="1.2"
+      />
+      <path
+        d="M6 192c58-58 112-84 162-86 50-2 98 24 142 78"
+        stroke="#8aa4ff"
+        stroke-opacity="0.18"
+        stroke-width="1"
+        stroke-dasharray="1 6"
+        stroke-linecap="round"
+      />
+      <circle cx="158" cy="54" r="2" fill="#ffe3a3" fill-opacity="0.7" />
+      <circle cx="92" cy="105" r="1.5" fill="#9db4ff" fill-opacity="0.55" />
+      <circle cx="230" cy="96" r="1.5" fill="#9db4ff" fill-opacity="0.45" />
+      <circle cx="262" cy="154" r="1.3" fill="#ffe3a3" fill-opacity="0.55" />
+    </svg>
+    <div class="publish-kicker">
+      <span>加入这场互助</span>
+      <span class="publish-icon"><AppIcon name="star-filled" :size="16" /></span>
+    </div>
+    <h2>把你正在做的项目，<br />递给懂它的人。</h2>
+    <p class="publish-desc">
+      发布一个公开仓库，让社区成员点亮 Star，也为你换来真实的关注。
+    </p>
+
+    <template v-if="logined">
+      <div class="publish-free">
+        <AppIcon name="star-filled" :size="14" />
+        <span>免费发布 · 有来有往</span>
+      </div>
+      <Public />
+    </template>
+
+    <template v-else>
+      <button
+        class="sb-btn sb-btn-primary sb-btn-lg sb-btn-block publish-login"
+        type="button"
+        @click="login"
+      >
+        <AppIcon name="github" :size="17" />
+        使用 {{ type }} 登录
+      </button>
+      <p class="publish-hint">登录后即可免费发布仓库，帮别人点亮 Star，也会收到回赞提醒</p>
+    </template>
+
+    <div class="how-list">
+      <div class="how-item">
+        <span class="how-num">01</span>
+        <span>发布公开仓库，完全免费</span>
+      </div>
+      <div class="how-item">
+        <span class="how-num">02</span>
+        <span>帮别人的仓库点亮 Star</span>
+      </div>
+      <div class="how-item">
+        <span class="how-num">03</span>
+        <span>帮过你的人，会出现在回赞提醒</span>
+      </div>
+      <div class="how-item">
+        <span class="how-num">04</span>
+        <span>一键回 Star，互相点亮项目</span>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import bus from '@/lib/bus.js'
+import Public from '@/desktop/button/public.vue'
+import { getUserType, isLogin, goLogin } from '@/api/login.js'
+
+export default {
+  components: { Public },
+  data() {
+    return {
+      logined: isLogin(),
+      type: getUserType(),
+    }
+  },
+  mounted() {
+    bus.on('afterUpdated', this.fetchData)
+  },
+  beforeUnmount() {
+    bus.off('afterUpdated', this.fetchData)
+  },
+  methods: {
+    fetchData() {
+      this.logined = isLogin()
+      this.type = getUserType()
+    },
+    login() {
+      goLogin(this.type)
+    },
+  },
+}
+</script>
+
+<style scoped>
+.publish-card {
+  position: relative;
+  padding: 22px;
+  overflow: hidden;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: radial-gradient(
+      230px 170px at 90% 0%,
+      rgba(74, 118, 255, 0.34),
+      transparent 72%
+    ),
+    radial-gradient(
+      250px 190px at 0% 104%,
+      rgba(242, 184, 75, 0.13),
+      transparent 70%
+    ),
+    linear-gradient(155deg, #152b60 0%, #0b1634 58%, #09122b 100%);
+  box-shadow: 0 22px 44px -22px rgba(8, 18, 46, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.publish-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+      rgba(255, 255, 255, 0.55) 1px,
+      transparent 1.4px
+    ),
+    radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1.4px);
+  background-position: 14px 10px, 37px 29px;
+  background-size: 62px 54px, 96px 82px;
+  opacity: 0.13;
+  -webkit-mask-image: linear-gradient(155deg, #000 0%, transparent 72%);
+  mask-image: linear-gradient(155deg, #000 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.publish-orbit {
+  position: absolute;
+  top: 34px;
+  right: -36px;
+  width: 300px;
+  height: 220px;
+  pointer-events: none;
+}
+
+.publish-card > :not(.publish-orbit) {
+  position: relative;
+  z-index: 1;
+}
+
+.publish-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: var(--sb-gold);
+  font-family: var(--sb-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.publish-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--sb-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.publish-card h2 {
+  margin: 0;
+  color: #f8faff;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+
+.publish-desc {
+  margin: 8px 0 16px;
+  color: rgba(221, 230, 255, 0.72);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.publish-free {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  padding: 7px 11px;
+  border: 1px solid rgba(242, 184, 75, 0.24);
+  border-radius: 999px;
+  background: rgba(242, 184, 75, 0.09);
+  color: #ffe3a6;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.publish-free .app-icon {
+  color: var(--sb-gold);
+}
+
+.publish-login {
+  margin-top: 2px;
+}
+
+.publish-card .publish-login,
+.publish-card :deep(.public-button) {
+  color: #1a223b;
+  background: linear-gradient(180deg, #ffd47d 0%, #f2b84b 100%);
+  box-shadow: 0 1px 2px rgba(11, 22, 52, 0.25),
+    0 10px 22px -10px rgba(242, 184, 75, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.publish-card .publish-login:hover:not(:disabled),
+.publish-card :deep(.public-button:hover:not(:disabled)) {
+  background: linear-gradient(180deg, #ffe19c 0%, #f6c35e 100%);
+}
+
+.publish-hint {
+  margin: 9px 0 0;
+  color: rgba(220, 230, 255, 0.52);
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.how-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.how-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(233, 239, 255, 0.78);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.how-num {
+  color: var(--sb-gold);
+  font-family: var(--sb-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+</style>

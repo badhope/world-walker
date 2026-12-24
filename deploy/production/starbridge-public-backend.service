@@ -1,0 +1,15 @@
+[Unit]
+Description=StarBridge public backend (port 3051)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ubuntu/starbridge-public/backend
+Environment=NODE_ENV=production
+ExecStart=/home/ubuntu/.nvm/versions/node/v24.23.0/bin/node /home/ubuntu/starbridge-public/backend/dist/app.js
+Restart=on-failure
+RestartSec=5
+MemoryMax=320M
+
+[Install]
+WantedBy=default.target

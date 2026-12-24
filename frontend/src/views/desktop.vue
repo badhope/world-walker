@@ -1,0 +1,383 @@
+<template>
+  <div class="desktop-shell">
+    <Navi :active="myrepo ? 'myrepo' : 'repo'" @changeRepo="handleRepo" />
+
+    <main class="container main-content">
+      <section class="page-head">
+        <svg class="head-orbit" viewBox="0 0 460 160" fill="none" aria-hidden="true">
+          <path
+            d="M10 142C92 52 180 18 246 16c78-2 150 34 204 118"
+            stroke="#2b55e6"
+            stroke-opacity="0.14"
+            stroke-width="1.2"
+          />
+          <path
+            d="M72 140c50-47 108-68 166-70 62-2 116 20 160 66"
+            stroke="#e99a12"
+            stroke-opacity="0.42"
+            stroke-width="1.1"
+            stroke-dasharray="1 7"
+            stroke-linecap="round"
+          />
+          <circle cx="246" cy="30" r="2.4" fill="#e99a12" fill-opacity="0.72" />
+          <circle cx="163" cy="57" r="1.7" fill="#2b55e6" fill-opacity="0.4" />
+          <circle cx="330" cy="55" r="1.7" fill="#2b55e6" fill-opacity="0.4" />
+          <circle cx="392" cy="101" r="1.5" fill="#e99a12" fill-opacity="0.6" />
+          <circle cx="101" cy="100" r="1.4" fill="#2b55e6" fill-opacity="0.35" />
+        </svg>
+        <div class="page-head-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            {{ myrepo ? 'MY REPOSITORIES' : 'EXPLORE PROJECTS' }}
+          </div>
+          <h1>{{ myrepo ? '我的仓库' : '发现仓库' }}</h1>
+          <p>
+            {{
+              myrepo
+                ? '管理你发布的仓库，随时补充简介，看看有多少人帮过你。'
+                : '看看社区里正在分享的仓库，帮喜欢的项目点亮 Star，也别忘了回 Star 帮过你的人。'
+            }}
+          </p>
+        </div>
+
+        <div v-if="!cardLoading" class="page-meta">
+          <span class="meta-pill">
+            <strong>{{ cardCount }}</strong>
+            {{ myrepo ? '个已发布仓库' : '个互助仓库' }}
+          </span>
+          <span class="meta-pill">
+            <span class="platform-dot" :class="type.toLowerCase()"></span>
+            {{ type }} 频道
+          </span>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <section class="list-col">
+          <Card
+            :total-page="handleTotalPage()"
+            :data="cardData"
+            :myrepo="myrepo"
+            :type="type"
+            :loading="cardLoading"
+          >
+            <template #scope="scope">
+              <Star
+                v-if="!myrepo"
+                :card="scope.data"
+                :cooldown="starCooldown"
+                @star="handleStar"
+              />
+              <Edit v-if="myrepo" :card="scope.data" />
+              <Delete v-if="myrepo" :card="scope.data" />
+            </template>
+          </Card>
+        </section>
+
+        <aside class="side-col">
+          <Menu />
+          <ReturnFavorites />
+          <Board />
+        </aside>
+      </div>
+    </main>
+
+    <Footer />
+  </div>
+</template>
+
+<script>
+import bus from '@/lib/bus.js'
+import Navi from '@/desktop/navi.vue'
+import Card from '@/desktop/card.vue'
+import Star from '@/desktop/button/star.vue'
+import Delete from '@/desktop/button/delete.vue'
+import Edit from '@/desktop/button/edit.vue'
+import Footer from '@/desktop/footer.vue'
+import Menu from '@/desktop/menu.vue'
+import ReturnFavorites from '@/desktop/return_favorites.vue'
+import Board from '@/desktop/board.vue'
+import { getCard, fetchUserInfo } from '@/api/api'
+import { getUserType, isLogin } from '@/api/login'
+
+export default {
+  data() {
+    return {
+      type: getUserType(),
+      myrepo: false,
+      page: 1,
+      cardCount: 0,
+      cardData: [],
+      cardLoading: true,
+      starCooldown: false,
+    }
+  },
+  mounted() {
+    if (isLogin()) {
+      fetchUserInfo(this.type).then(() => {
+        bus.emit('afterUpdated')
+      })
+    }
+
+    this.updateCard({})
+
+    bus.on('updateCard', this.updateCard)
+    bus.on('updateUser', this.updateUser)
+    bus.on('cardStarChanged', this.handleCardStarChanged)
+  },
+  beforeUnmount() {
+    bus.off('updateCard', this.updateCard)
+    bus.off('updateUser', this.updateUser)
+    bus.off('cardStarChanged', this.handleCardStarChanged)
+  },
+  methods: {
+    handleCardStarChanged(info = {}) {
+      const card = this.cardData.find((item) => item.id === info.cardId)
+      if (!card) return
+      if (info.starCount != undefined) card.starCount = info.starCount
+      if (info.starred) card.starred = true
+    },
+    async updateCard(info = {}) {
+      this.cardLoading = true
+      this.type =
+        info.type != '' && info.type != null && info.type != undefined
+          ? info.type
+          : this.type
+      this.page =
+        info.page != undefined && info.page != null && info.page != 0
+          ? info.page
+          : 1
+      this.myrepo =
+        info.myrepo != undefined && info.myrepo != null
+          ? info.myrepo
+          : this.myrepo
+      var nowData = await getCard(this.type, (this.page - 1) * 10, this.myrepo)
+      this.cardCount = nowData.count
+      this.cardData = nowData.data
+      this.cardLoading = false
+      document.documentElement.scrollTop = 0
+    },
+    async updateUser(type = getUserType()) {
+      if (type != this.type) {
+        this.type = type
+        await this.updateCard({ type, myrepo: false })
+      }
+
+      fetchUserInfo(type).then(() => {
+        bus.emit('afterUpdated')
+      })
+    },
+    async handleRepo(myrepo) {
+      if (this.myrepo === myrepo) return
+      this.myrepo = myrepo
+      await this.updateCard({ myrepo })
+    },
+    handleStar() {
+      this.starCooldown = true
+      setTimeout(() => {
+        this.starCooldown = false
+      }, 2000)
+    },
+    handleTotalPage() {
+      return Math.ceil(this.cardCount / 10)
+    },
+  },
+  components: {
+    Navi,
+    Card,
+    Star,
+    Edit,
+    Delete,
+    Footer,
+    Menu,
+    ReturnFavorites,
+    Board,
+  },
+}
+</script>
+
+<style scoped>
+.desktop-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: radial-gradient(
+      960px 400px at 14% -160px,
+      rgba(43, 85, 230, 0.1),
+      transparent 65%
+    ),
+    radial-gradient(
+      560px 260px at 92% -110px,
+      rgba(233, 154, 18, 0.075),
+      transparent 70%
+    ),
+    var(--sb-bg);
+}
+
+.main-content {
+  flex: 1;
+  padding-top: 42px;
+  padding-bottom: 64px;
+}
+
+.page-head {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.head-orbit {
+  position: absolute;
+  top: -40px;
+  right: 120px;
+  width: 460px;
+  height: 160px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page-head-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.page-head h1 {
+  margin: 0;
+  color: var(--sb-ink);
+  font-size: 38px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.16;
+}
+
+.page-head p {
+  max-width: 620px;
+  margin: 11px 0 0;
+  color: var(--sb-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.page-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-bottom: 4px;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--sb-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: var(--sb-shadow-sm);
+  color: var(--sb-muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.meta-pill strong {
+  color: var(--sb-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.platform-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sb-navy);
+}
+
+.platform-dot.gitee {
+  background: #c71d23;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 312px;
+  gap: 24px;
+  align-items: start;
+}
+
+.list-col {
+  min-width: 0;
+}
+
+.side-col {
+  position: sticky;
+  top: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (max-width: 1040px) {
+  .content-grid {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 18px;
+  }
+
+  .page-head h1 {
+    font-size: 34px;
+  }
+
+  .head-orbit {
+    right: 40px;
+    opacity: 0.75;
+  }
+}
+
+@media (max-width: 920px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .side-col {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .head-orbit {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .main-content {
+    padding-top: 28px;
+  }
+
+  .page-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .page-head h1 {
+    font-size: 28px;
+  }
+
+  .page-meta {
+    padding-bottom: 0;
+  }
+
+  .side-col {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

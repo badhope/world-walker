@@ -1,0 +1,253 @@
+<template>
+  <div class="mobile-shell">
+    <Navi :active="myrepo ? 'myrepo' : 'repo'" />
+
+    <main class="mobile-main">
+      <section class="m-head">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          {{ myrepo ? 'MY REPOSITORIES' : 'EXPLORE PROJECTS' }}
+        </div>
+        <h1>{{ myrepo ? '我的仓库' : '发现仓库' }}</h1>
+        <p>
+          {{
+            myrepo
+              ? '管理你发布的仓库，随时补充简介，看看有多少人帮过你。'
+              : '帮别人的仓库点亮 Star，也把自己的项目递到社区面前。'
+          }}
+        </p>
+        <div v-if="!cardLoading" class="m-meta">
+          <span class="m-pill">
+            <strong>{{ cardCount }}</strong>
+            {{ myrepo ? '个已发布仓库' : '个互助仓库' }}
+          </span>
+          <span class="m-pill">
+            <span class="platform-dot" :class="type.toLowerCase()"></span>
+            {{ type }} 频道
+          </span>
+        </div>
+      </section>
+
+      <Login />
+      <ReturnFavorites />
+
+      <Card
+        :total-page="handleTotalPage()"
+        :data="cardData"
+        :myrepo="myrepo"
+        :type="type"
+        :loading="cardLoading"
+      >
+        <template #scope="scope">
+          <Star
+            v-if="!myrepo"
+            :card="scope.data"
+            :cooldown="starCooldown"
+            @star="handleStar"
+          />
+          <Edit v-if="myrepo" :card="scope.data" />
+          <Delete v-if="myrepo" :card="scope.data" />
+        </template>
+      </Card>
+    </main>
+
+    <Footer v-if="!cardLoading" />
+    <Public />
+  </div>
+</template>
+
+<script>
+import bus from '@/lib/bus.js'
+import Navi from '@/mobile/navi.vue'
+import Card from '@/mobile/card.vue'
+import Star from '@/mobile/button/star.vue'
+import Delete from '@/mobile/button/delete.vue'
+import Edit from '@/mobile/button/edit.vue'
+import Footer from '@/mobile/footer.vue'
+import Login from '@/mobile/login.vue'
+import ReturnFavorites from '@/mobile/return_favorites.vue'
+import Public from '@/mobile/button/public.vue'
+import { getCard, fetchUserInfo } from '@/api/api'
+import { getUserType, isLogin } from '@/api/login'
+
+export default {
+  data() {
+    return {
+      type: getUserType(),
+      myrepo: false,
+      page: 1,
+      cardCount: 0,
+      cardData: [],
+      cardLoading: true,
+      starCooldown: false,
+    }
+  },
+  mounted() {
+    if (isLogin()) {
+      fetchUserInfo(this.type).then(() => {
+        bus.emit('afterUpdated')
+      })
+    }
+
+    this.updateCard({})
+
+    bus.on('updateCard', this.updateCard)
+    bus.on('updateUser', this.updateUser)
+    bus.on('cardStarChanged', this.handleCardStarChanged)
+  },
+  beforeUnmount() {
+    bus.off('updateCard', this.updateCard)
+    bus.off('updateUser', this.updateUser)
+    bus.off('cardStarChanged', this.handleCardStarChanged)
+  },
+  methods: {
+    handleCardStarChanged(info = {}) {
+      const card = this.cardData.find((item) => item.id === info.cardId)
+      if (!card) return
+      if (info.starCount != undefined) card.starCount = info.starCount
+      if (info.starred) card.starred = true
+    },
+    async updateCard(info = {}) {
+      this.cardLoading = true
+      this.type =
+        info.type != '' && info.type != null && info.type != undefined
+          ? info.type
+          : this.type
+      this.page =
+        info.page != undefined && info.page != null && info.page != 0
+          ? info.page
+          : 1
+      this.myrepo =
+        info.myrepo != undefined && info.myrepo != null
+          ? info.myrepo
+          : this.myrepo
+      var nowData = await getCard(this.type, (this.page - 1) * 10, this.myrepo)
+      this.cardCount = nowData.count
+      this.cardData = nowData.data
+      this.cardLoading = false
+      document.documentElement.scrollTop = 0
+    },
+    async updateUser(type = getUserType()) {
+      if (type != this.type) {
+        this.type = type
+        await this.updateCard({ type, myrepo: false })
+      }
+
+      fetchUserInfo(type).then(() => {
+        bus.emit('afterUpdated')
+      })
+    },
+    async handleRepo(myrepo) {
+      if (this.myrepo === myrepo) return
+      this.myrepo = myrepo
+      await this.updateCard({ myrepo })
+    },
+    handleStar() {
+      this.starCooldown = true
+      setTimeout(() => {
+        this.starCooldown = false
+      }, 2000)
+    },
+    handleTotalPage() {
+      return Math.ceil(this.cardCount / 10)
+    },
+  },
+  components: {
+    Navi,
+    Card,
+    Star,
+    Edit,
+    Delete,
+    Footer,
+    Login,
+    ReturnFavorites,
+    Public,
+  },
+}
+</script>
+
+<style scoped>
+.mobile-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: radial-gradient(
+      480px 240px at 22% -110px,
+      rgba(43, 85, 230, 0.1),
+      transparent 70%
+    ),
+    radial-gradient(
+      280px 180px at 96% -60px,
+      rgba(233, 154, 18, 0.08),
+      transparent 72%
+    ),
+    var(--sb-bg);
+}
+
+.mobile-main {
+  flex: 1;
+  padding: 20px 16px 130px;
+}
+
+.m-head {
+  margin-bottom: 16px;
+}
+
+.m-head h1 {
+  margin: 0;
+  color: var(--sb-ink);
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+
+.m-head p {
+  margin: 7px 0 0;
+  color: var(--sb-muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.m-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.m-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--sb-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--sb-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.m-pill strong {
+  color: var(--sb-ink);
+  font-weight: 700;
+}
+
+.platform-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sb-navy);
+}
+
+.platform-dot.gitee {
+  background: #c71d23;
+}
+
+.mobile-main :deep(.login-card) {
+  margin-bottom: 14px;
+}
+</style>

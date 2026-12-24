@@ -1,0 +1,23 @@
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# 用 route 固定执行顺序：先反代 /api 与 /oauth，其余请求走前端静态文件
+	route {
+		@backend path /api/* /oauth/*
+		reverse_proxy @backend backend:3050
+
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

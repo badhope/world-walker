@@ -1,0 +1,6 @@
+[Unit]
+Description=Renew StarBridge TLS certificate
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/certbot renew --quiet --config-dir /home/ubuntu/starbridge-public/certbot/config --work-dir /home/ubuntu/starbridge-public/certbot/work --logs-dir /home/ubuntu/starbridge-public/certbot/logs --deploy-hook /home/ubuntu/starbridge-public/deploy/reload-nginx.sh

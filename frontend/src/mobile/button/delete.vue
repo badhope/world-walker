@@ -1,0 +1,46 @@
+<template>
+  <button class="sb-btn sb-btn-danger-ghost sb-btn-sm" type="button" @click="remove">
+    <AppIcon name="trash" :size="15" />
+    {{ deleteButton }}
+  </button>
+</template>
+
+<script>
+import bus from '@/lib/bus.js'
+import { deleteMessage, nologinMessage, errorMessage } from '@/lib/msg'
+import { deleteButton } from '@/assets/text.js'
+import { deleteCard } from '@/api/api'
+import { getUserType, isLogin } from '@/api/login'
+import { deleteConfirm } from '@/lib/confirm'
+
+export default {
+  props: {
+    card: {
+      type: Object,
+      required: true,
+    },
+  },
+  data() {
+    return {
+      deleteButton,
+    }
+  },
+  methods: {
+    async remove() {
+      if (!isLogin()) {
+        nologinMessage()
+        return
+      }
+      if (await deleteConfirm()) {
+        var success = await deleteCard(getUserType(), this.card.id)
+        if (success) {
+          deleteMessage()
+          bus.emit('updateCard', {})
+        } else {
+          errorMessage()
+        }
+      }
+    },
+  },
+}
+</script>

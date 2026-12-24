@@ -1,0 +1,10 @@
+export let deleteButton = "删除"
+export let editButton = "编辑"
+export let starButton = "帮点 Star"
+export let starringButton = "正在 Star..."
+export let starCooldownButton = "请稍候..."
+export let starredButton = "已帮点"
+export let loginButton = "登录 / 注册"
+
+export let publicDialogTitle = "发布仓库"
+export let editDialogTitle = "修改仓库"

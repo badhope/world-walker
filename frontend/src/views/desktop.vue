@@ -92,6 +92,14 @@
               :cooldown="forkCooldown"
               @fork="handleFork"
             />
+            <button
+              class="sb-btn sb-btn-ghost sb-btn-sm shared-detail-btn"
+              type="button"
+              @click="openDetail(sharedCard)"
+            >
+              项目详情
+              <AppIcon name="chevron-right" :size="13" />
+            </button>
             <ShareButton :card="sharedCard" label="分享" />
           </template>
         </template>
@@ -118,6 +126,7 @@
             :query="query"
             @retry="updateCard({})"
             @clear-search="clearSearch"
+            @open-detail="openDetail"
           >
             <template #scope="scope">
               <template v-if="myrepo">
@@ -200,6 +209,7 @@
 
     <Footer />
     <HelpGuide ref="helpGuide" />
+    <ProjectDetailDialog ref="projectDetail" variant="desktop" />
   </div>
 </template>
 
@@ -221,6 +231,7 @@ import GuideBanner from '@/components/GuideBanner.vue'
 import HelpGuide from '@/components/HelpGuide.vue'
 import PlazaTools from '@/components/PlazaTools.vue'
 import MyOverview from '@/components/MyOverview.vue'
+import ProjectDetailDialog from '@/components/ProjectDetailDialog.vue'
 import { getGroupedCard, getCard, fetchUserInfo } from '@/api/api'
 import { getUserType, isLogin } from '@/api/login'
 import { sharedLandingMixin } from '@/lib/shared_landing.js'
@@ -271,6 +282,10 @@ export default {
   methods: {
     openHelp() {
       this.$refs.helpGuide?.open()
+    },
+    openDetail(item) {
+      if (!item || item.id == null) return
+      this.$refs.projectDetail?.open(item.id, item.type || this.type)
     },
     handleCardStarChanged(info = {}) {
       this.patchSharedCard(info)
@@ -395,6 +410,7 @@ export default {
     HelpGuide,
     PlazaTools,
     MyOverview,
+    ProjectDetailDialog,
   },
 }
 </script>

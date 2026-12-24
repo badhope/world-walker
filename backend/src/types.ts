@@ -20,6 +20,17 @@ export interface CardOwner {
   avatar: string
 }
 
+export interface CardHelper {
+  name: string
+  avatar: string
+  createdAt: Date
+}
+
+export interface CardHelpers {
+  starHelpers: CardHelper[]
+  forkHelpers: CardHelper[]
+}
+
 export interface RepoMeta {
   description: string
   language: string

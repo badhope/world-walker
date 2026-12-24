@@ -9,6 +9,13 @@
         <li>
           <span class="notice-dot"></span>
           <div>
+            <p>点项目标题可打开站内项目详情：完整介绍、主题与项目主页、最近帮点 / Fork 的伙伴，以及同作者其他项目都在一处</p>
+            <time>2026.12.25</time>
+          </div>
+        </li>
+        <li>
+          <span class="notice-dot"></span>
+          <div>
             <p>「我的仓库」新增互助总览与互助记录：收到帮点、收到 Fork、我帮过的项目一目了然；手机端首屏优先展示项目</p>
             <time>2026.12.25</time>
           </div>

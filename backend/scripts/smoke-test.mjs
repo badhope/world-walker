@@ -787,7 +787,15 @@ async function main() {
   assert.equal(res.json.isOwner, false)
   assert.equal(typeof res.json.starCount, 'number')
   assert.equal('userId' in res.json, false)
-  ok('未登录也能读取分享的单卡详情，且不暴露作者 userId')
+  assert.equal(res.json.ownerCardCount, 1)
+  assert.equal(res.json.ownerCards.length, 1)
+  assert.equal(res.json.ownerCards[0].id, '5')
+  assert.equal('userId' in res.json.ownerCards[0], false)
+  assert.equal(res.json.starHelpers.length, 1)
+  assert.equal(res.json.starHelpers[0].name, 'alice')
+  assert.equal('userId' in res.json.starHelpers[0], false)
+  assert.deepEqual(res.json.forkHelpers, [])
+  ok('未登录也能读取分享的单卡详情，含帮点伙伴与同作者其他项目且不暴露 userId')
 
   res = await api('GET', '/api/card/detail?type=GitHub&cardId=1', {
     cookie: alice,
@@ -795,6 +803,15 @@ async function main() {
   assert.equal(res.status, 200)
   assert.equal(res.json.isOwner, true)
   assert.equal(res.json.starred, false)
+  assert.equal(res.json.starHelpers.length, 3)
+  assert.deepEqual(
+    new Set(res.json.starHelpers.map((item) => item.name)),
+    new Set(['bob', 'carol', 'dave']),
+  )
+  assert.equal(res.json.ownerCards.length, 1)
+  assert.equal(res.json.ownerCards[0].id, '4')
+  assert.equal(res.json.ownerCards[0].starCount, 1)
+  ok('项目详情返回最近帮点伙伴和同作者其他项目')
 
   res = await api('GET', '/api/card/detail?type=GitHub&cardId=2', {
     cookie: alice,
@@ -802,7 +819,8 @@ async function main() {
   assert.equal(res.status, 200)
   assert.equal(res.json.isOwner, false)
   assert.equal(res.json.starred, true)
-  ok('分享详情正确返回登录者的帮点状态与作者身份')
+  assert.equal(res.json.starHelpers[0].name, 'alice')
+  ok('分享详情正确返回登录者的帮点状态、作者身份与伙伴')
 
   res = await api('GET', '/api/card/detail?type=GitHub&cardId=abc')
   assert.equal(res.status, 400)

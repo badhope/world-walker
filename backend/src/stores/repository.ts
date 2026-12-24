@@ -5,6 +5,8 @@ import type {
   ActivityItem,
   AuthType,
   Card,
+  CardHelper,
+  CardHelpers,
   CardOwner,
   GroupedCardsPage,
   RepoMeta,
@@ -55,6 +57,12 @@ interface UserStarRow {
   card_id: string
   card_title: string
   author_id: string
+  created_at: Date
+}
+
+interface HelperRow {
+  name: string | null
+  avatar: string | null
   created_at: Date
 }
 
@@ -140,6 +148,14 @@ function toUserStar(row: UserStarRow): UserStar {
     cardId: BigInt(row.card_id),
     cardTitle: row.card_title,
     authorId: BigInt(row.author_id),
+    createdAt: row.created_at,
+  }
+}
+
+function toCardHelper(row: HelperRow): CardHelper {
+  return {
+    name: (row.name || '').trim() || '匿名伙伴',
+    avatar: (row.avatar || '').trim(),
     createdAt: row.created_at,
   }
 }
@@ -743,6 +759,76 @@ export class RepositoryPostgres {
       pageSize: GROUP_PAGE_SIZE,
       groups,
     }
+  }
+
+  /**
+   * 项目的最近帮点 / Fork 伙伴：只返回公开昵称、头像与操作时间，不暴露 userId。
+   */
+  async getCardHelpers(
+    type: AuthType,
+    cardId: bigint,
+    limit = 8,
+  ): Promise<CardHelpers> {
+    const safeLimit = Math.min(Math.max(1, Math.floor(limit) || 8), 20)
+    const [starResult, forkResult] = await Promise.all([
+      this.pool.query(
+        `SELECT COALESCE(u.name, '') AS name,
+           COALESCE(u.avatar, '') AS avatar,
+           us.created_at
+         FROM user_star us
+         JOIN users u ON u.type = us.type AND u.id = us.user_id
+         WHERE us.type = $1 AND us.card_id = $2
+         ORDER BY us.created_at DESC, us.id DESC
+         LIMIT $3`,
+        [type, cardId.toString(), safeLimit],
+      ),
+      this.pool.query(
+        `SELECT COALESCE(u.name, '') AS name,
+           COALESCE(u.avatar, '') AS avatar,
+           uf.created_at
+         FROM user_fork uf
+         JOIN users u ON u.type = uf.type AND u.id = uf.user_id
+         WHERE uf.type = $1 AND uf.card_id = $2
+         ORDER BY uf.created_at DESC, uf.id DESC
+         LIMIT $3`,
+        [type, cardId.toString(), safeLimit],
+      ),
+    ])
+    return {
+      starHelpers: (starResult.rows as HelperRow[]).map(toCardHelper),
+      forkHelpers: (forkResult.rows as HelperRow[]).map(toCardHelper),
+    }
+  }
+
+  /**
+   * 同作者的其他公开仓库（用于项目详情里的作者项目串联）。
+   */
+  async getOwnerOtherCards(
+    type: AuthType,
+    userId: bigint,
+    excludeCardId: bigint,
+    limit = 12,
+  ): Promise<Card[]> {
+    const safeLimit = Math.min(Math.max(1, Math.floor(limit) || 12), 30)
+    const result = await this.pool.query(
+      `SELECT cards.*,
+         COALESCE(owners.name, '') AS owner_name,
+         COALESCE(owners.avatar, '') AS owner_avatar,
+         (SELECT COUNT(*)::int FROM user_star us
+          WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count,
+         (SELECT COUNT(*)::int FROM user_fork uf
+          WHERE uf.type = cards.type AND uf.card_id = cards.id) AS fork_count
+       FROM cards
+       LEFT JOIN users owners
+         ON owners.type = cards.type AND owners.id = cards.user_id
+       WHERE cards.type = $1
+         AND cards.user_id = $2
+         AND cards.id <> $3
+       ORDER BY cards.updated_at DESC, cards.id DESC
+       LIMIT $4`,
+      [type, userId.toString(), excludeCardId.toString(), safeLimit],
+    )
+    return (result.rows as CardRow[]).map(toCard)
   }
 
   /**

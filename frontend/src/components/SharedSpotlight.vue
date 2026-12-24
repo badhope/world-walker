@@ -399,6 +399,23 @@ export default {
   color: #ffffff;
 }
 
+.shared-actions :deep(.shared-detail-btn) {
+  min-width: 96px;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8eeff;
+  text-decoration: none;
+}
+
+.shared-actions :deep(.shared-detail-btn:hover) {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.shared-actions :deep(.shared-detail-btn .app-icon) {
+  color: inherit;
+}
+
 .shared-actions :slotted(.shared-owner-chip) {
   display: inline-flex;
   align-items: center;

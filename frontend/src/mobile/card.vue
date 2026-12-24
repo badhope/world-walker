@@ -126,14 +126,15 @@
                 <a
                   class="m-card-title"
                   :href="item.title"
-                  :title="parseTitle(item.title)"
+                  :title="'查看项目详情：' + parseTitle(item.title)"
                   target="_blank"
                   rel="noopener noreferrer"
+                  @click.exact.prevent="$emit('open-detail', item)"
                 >
                   <span>{{
                     group.owner ? repoShortName(item.title) : parseTitle(item.title)
                   }}</span>
-                  <AppIcon name="arrow-up-right" :size="13" />
+                  <AppIcon name="chevron-right" :size="14" />
                 </a>
                 <time class="m-card-time" :datetime="repoUpdatedAt(item)">
                   {{ repoTimeLabel(item) }}
@@ -237,7 +238,7 @@ export default {
       default: '',
     },
   },
-  emits: ['retry', 'clear-search'],
+  emits: ['retry', 'clear-search', 'open-detail'],
   data() {
     return {
       page: 1,

@@ -121,14 +121,15 @@
                 <a
                   class="repo-title"
                   :href="item.title"
-                  :title="parseTitle(item.title)"
+                  :title="'查看项目详情：' + parseTitle(item.title)"
                   target="_blank"
                   rel="noopener noreferrer"
+                  @click.exact.prevent="$emit('open-detail', item)"
                 >
                   <span>{{
                     group.owner ? repoShortName(item.title) : parseTitle(item.title)
                   }}</span>
-                  <AppIcon name="arrow-up-right" :size="14" />
+                  <AppIcon name="chevron-right" :size="14" />
                 </a>
                 <time class="repo-time" :datetime="repoUpdatedAt(item)">
                   {{ repoTimeLabel(item) }}
@@ -231,7 +232,7 @@ export default {
       default: '',
     },
   },
-  emits: ['retry', 'clear-search'],
+  emits: ['retry', 'clear-search', 'open-detail'],
   data() {
     return {
       page: 1,
@@ -576,7 +577,7 @@ export default {
 
 .repo-title:hover .app-icon {
   color: var(--sb-primary);
-  transform: translate(1px, -1px);
+  transform: translateX(2px);
 }
 
 .repo-time {

@@ -303,7 +303,14 @@ export class CardController {
     }
 
     const viewer = await getViewerState(ctx, type)
-    await hydrateCardsMeta([card], viewer.token)
+    const [helpers, ownerCards] = await Promise.all([
+      repository.getCardHelpers(type, cardId, 8),
+      repository.getOwnerOtherCards(type, card.userId, cardId, 12),
+    ])
+    await Promise.all([
+      hydrateCardsMeta([card], viewer.token),
+      hydrateCardsMeta(ownerCards, viewer.token),
+    ])
 
     const isOwner = Boolean(
       viewer.userId !== undefined && viewer.userId === card.userId,
@@ -315,6 +322,16 @@ export class CardController {
         viewer.forkedIds.has(card.id.toString()),
       ),
       isOwner,
+      ownerCardCount: ownerCards.length,
+      ownerCards: ownerCards.map((item) =>
+        toPublicCard(
+          item,
+          viewer.starredIds.has(item.id.toString()),
+          viewer.forkedIds.has(item.id.toString()),
+        ),
+      ),
+      starHelpers: helpers.starHelpers,
+      forkHelpers: helpers.forkHelpers,
     }
   }
 

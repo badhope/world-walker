@@ -10,6 +10,11 @@
     <img src="https://img.shields.io/badge/Koa-3-33333d?style=flat-square" alt="koa" />
     <img src="https://img.shields.io/badge/PostgreSQL-17-336791?style=flat-square" alt="postgres" />
   </p>
+  <p>
+    <a href="https://starbridge.badhope.top"><b>来星桥看看 →</b></a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/badhope/starbridge/issues/59">项目自荐帖</a>
+  </p>
 </div>
 
 ![StarBridge 桌面端界面](imgs/preview.png)
@@ -31,6 +36,16 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - 支持 GitHub / Gitee 两套账号体系、桌面端与移动端自适应，以及统一的「星图手记」品牌视觉：暖纸、墨蓝与黄铜星光。
 
 > 本项目以 [FTLIKON/EachStar](https://github.com/FTLIKON/EachStar) 为蓝本重构并更名，遵循 **GPL-3.0** 许可证。原项目最后更新停在 2022 年，这次把依赖、构建、安全、数据一致性都修到了 2026 年能直接部署的状态。
+
+## 来星桥，把你认真做的项目递到广场
+
+不用等做“大”了才拿来。一个还在长的小工具、一个认真维护的仓库，都值得被看见。
+
+1. 打开 [starbridge.badhope.top](https://starbridge.badhope.top)，用 GitHub 一键登录；
+2. 把公开仓库放上来，自动带出简介、语言和 Star / Fork 数；
+3. 逛逛广场，帮喜欢的项目点一颗 Star 或 Fork；别人帮过你，回 Star 提醒会按 1:1 记着。
+
+不想先发布，也可以去置顶的 [项目自荐帖](https://github.com/badhope/starbridge/issues/59) 留一条评论：仓库地址、一句话介绍、你希望得到的反馈。欢迎自荐，也欢迎转给正在认真做项目的朋友。
 
 ## 相比原版 EachStar 做了什么
 

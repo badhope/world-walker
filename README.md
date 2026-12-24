@@ -193,13 +193,14 @@ docker compose logs -f web # 看 Caddy 是否成功签发证书
 
 ## 生产部署（无 Docker，2GB 小内存服务器）
 
-当前线上使用 **Nginx（443 标准 HTTPS）+ 用户态 Node 后端（3051）+ PostgreSQL + DNS-01 自动续期证书**，不依赖 Docker：
+当前线上采用 **香港 443 入口 → SSH 反向隧道 → 北京源站（Nginx 标准 HTTPS + 用户态 Node 后端 + PostgreSQL）**，不依赖 Docker，国内可直接用标准 443 访问：
 
 - 线上地址：**https://starbridge.badhope.top**
-- Nginx：监听 `80` / `443`，`80` 跳转到 `443`；静态前端 + `/api`、`/oauth` 反代到 `127.0.0.1:3051`
-- 后端：`starbridge-public-backend.service`（ubuntu `systemd --user`），工作目录 `/home/ubuntu/starbridge-public/backend`
-- 前端：`/home/ubuntu/starbridge-public/frontend`
-- 证书：Let's Encrypt DNS-01，目录 `/home/ubuntu/starbridge-public/certbot/config/live/starbridge.badhope.top/`；续期由 `starbridge-cert-renew.timer` 自动执行并重载 Nginx
+- 域名：A 记录指向香港入口 `83.229.127.54`，避开未备案域名直连大陆 443 的 SNI 拦截；业务与数据仍只在北京源站 `152.136.227.85`
+- 香港入口：Nginx 监听 `80` / `443`，HTTP 跳转 HTTPS、HTTP-01 自动续期证书，`443` 反代到 SSH 反向隧道的 `127.0.0.1:18444`
+- 反向隧道：北京 `starbridge-hk-tunnel.service`（ubuntu `systemd --user`）断线自动重连，把香港回环 `18444` 转发到北京源站 Nginx `443`
+- 北京源站：Nginx 提供静态前端 + `/api`、`/oauth` 反代到 `127.0.0.1:3051`；后端 `starbridge-public-backend.service`（ubuntu `systemd --user`），前端在 `/home/ubuntu/starbridge-public/frontend`
+- 证书：香港入口 Let's Encrypt HTTP-01（`certbot.timer` 自动续期）；北京源站 Let's Encrypt DNS-01（`starbridge-cert-renew.timer` 自动续期并重载 Nginx）
 
 完整架构、配置文件和运维命令见 [`deploy/production/README.md`](deploy/production/README.md)。
 

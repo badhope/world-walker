@@ -1,0 +1,14 @@
+[Unit]
+Description=StarBridge reverse SSH tunnel to Hong Kong ingress
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/home/ubuntu/.ssh/known_hosts -o LogLevel=ERROR -i /home/ubuntu/.ssh/id_ed25519_starbridge_hk -R 127.0.0.1:18444:127.0.0.1:443 -p 53631 root@83.229.127.54
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

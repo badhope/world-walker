@@ -20,8 +20,13 @@
 <script>
 import bus from '@/lib/bus.js'
 import { forkButton, forkingButton, forkedButton } from '@/assets/text.js'
-import { forkCard } from '@/api/api'
-import { forkMessage, errorMessage, nologinMessage } from '@/lib/msg'
+import { forkCard, getSharedCard } from '@/api/api'
+import {
+  forkMessage,
+  alreadyForkedMessage,
+  errorMessage,
+  nologinMessage,
+} from '@/lib/msg'
 import { isLogin, getUserType } from '@/api/login.js'
 
 export default {
@@ -44,6 +49,26 @@ export default {
     }
   },
   methods: {
+    async refreshCardState(type) {
+      try {
+        const res = await getSharedCard(type, this.card.id)
+        if (!res.card) return
+        if (res.card.forkCount !== undefined) this.card.forkCount = res.card.forkCount
+        if (res.card.forked !== undefined) this.card.forked = res.card.forked
+        if (res.card.starCount !== undefined) this.card.starCount = res.card.starCount
+        if (res.card.starred !== undefined) this.card.starred = res.card.starred
+        if (res.card.repo) this.card.repo = res.card.repo
+      } catch (err) {
+        // 详情补拉失败时保留本地已 Fork 标记，不影响主流程
+      }
+    },
+    emitForkChanged() {
+      bus.emit('cardForkChanged', {
+        cardId: this.card.id,
+        forkCount: this.card.forkCount,
+        forked: true,
+      })
+    },
     async fork() {
       const type = this.card.type || getUserType()
       if (!isLogin(type)) {
@@ -62,13 +87,23 @@ export default {
         if (res.card?.starred !== undefined) this.card.starred = res.card.starred
         if (res.card?.starCount !== undefined) this.card.starCount = res.card.starCount
         forkMessage()
+        this.emitForkChanged()
         bus.emit('afterUpdated')
-      } else {
-        if (res.message && res.message.includes('已经 Fork')) {
-          this.card.forked = true
-        }
-        errorMessage(res.message)
+        return
       }
+      if (
+        res.code === 'ALREADY_FORKED' ||
+        (res.message && res.message.includes('已经 Fork'))
+      ) {
+        this.card.forked = true
+        if (!Number(this.card.forkCount)) this.card.forkCount = 1
+        alreadyForkedMessage()
+        await this.refreshCardState(type)
+        this.emitForkChanged()
+        bus.emit('afterUpdated')
+        return
+      }
+      errorMessage(res.message)
     },
   },
 }

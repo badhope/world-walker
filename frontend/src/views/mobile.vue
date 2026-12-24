@@ -202,17 +202,28 @@ export default {
     bus.on('updateCard', this.updateCard)
     bus.on('updateUser', this.updateUser)
     bus.on('cardStarChanged', this.handleCardStarChanged)
+    bus.on('cardForkChanged', this.handleCardForkChanged)
   },
   beforeUnmount() {
     bus.off('updateCard', this.updateCard)
     bus.off('updateUser', this.updateUser)
     bus.off('cardStarChanged', this.handleCardStarChanged)
+    bus.off('cardForkChanged', this.handleCardForkChanged)
   },
   methods: {
     handleCardStarChanged(info = {}) {
       this.patchSharedCard(info)
       const card = this.cardData.find((item) => item.id === info.cardId)
       if (!card) return
+      if (info.starCount != undefined) card.starCount = info.starCount
+      if (info.starred) card.starred = true
+    },
+    handleCardForkChanged(info = {}) {
+      this.patchSharedCard(info)
+      const card = this.cardData.find((item) => item.id === info.cardId)
+      if (!card) return
+      if (info.forkCount != undefined) card.forkCount = info.forkCount
+      if (info.forked) card.forked = true
       if (info.starCount != undefined) card.starCount = info.starCount
       if (info.starred) card.starred = true
     },

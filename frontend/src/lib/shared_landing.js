@@ -86,6 +86,8 @@ export const sharedLandingMixin = {
       if (!this.sharedCard || this.sharedCard.id !== info.cardId) return
       if (info.starCount !== undefined) this.sharedCard.starCount = info.starCount
       if (info.starred) this.sharedCard.starred = true
+      if (info.forkCount !== undefined) this.sharedCard.forkCount = info.forkCount
+      if (info.forked) this.sharedCard.forked = true
     },
   },
 }

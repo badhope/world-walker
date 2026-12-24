@@ -25,8 +25,13 @@ import {
   starringButton,
   starCooldownButton,
 } from '@/assets/text.js'
-import { starCard } from '@/api/api'
-import { starMessage, errorMessage, nologinMessage } from '@/lib/msg'
+import { starCard, getSharedCard } from '@/api/api'
+import {
+  starMessage,
+  alreadyStarredMessage,
+  errorMessage,
+  nologinMessage,
+} from '@/lib/msg'
 import { isLogin, getUserType } from '@/api/login.js'
 
 export default {
@@ -50,28 +55,57 @@ export default {
     }
   },
   methods: {
+    async refreshCardState(type) {
+      try {
+        const res = await getSharedCard(type, this.card.id)
+        if (!res.card) return
+        if (res.card.starCount !== undefined) this.card.starCount = res.card.starCount
+        if (res.card.starred !== undefined) this.card.starred = res.card.starred
+        if (res.card.forkCount !== undefined) this.card.forkCount = res.card.forkCount
+        if (res.card.forked !== undefined) this.card.forked = res.card.forked
+      } catch (err) {
+        // 详情补拉失败时保留本地已帮点标记，不影响主流程
+      }
+    },
+    emitStarChanged() {
+      bus.emit('cardStarChanged', {
+        cardId: this.card.id,
+        starCount: this.card.starCount,
+        starred: true,
+      })
+    },
     async star() {
       const type = this.card.type || getUserType()
       if (!isLogin(type)) {
         nologinMessage()
-      } else {
-        this.$emit('star')
-        this.starring = true
-        const res = await starCard(type, this.card.id)
-        this.starring = false
-        if (res.ok) {
-          this.card.starred = true
-          this.card.starCount =
-            res.card?.starCount ?? (Number(this.card.starCount) || 0) + 1
-          starMessage()
-          bus.emit('afterUpdated')
-        } else {
-          if (res.message && res.message.includes('已经帮')) {
-            this.card.starred = true
-          }
-          errorMessage(res.message)
-        }
+        return
       }
+      this.$emit('star')
+      this.starring = true
+      const res = await starCard(type, this.card.id)
+      this.starring = false
+      if (res.ok) {
+        this.card.starred = true
+        this.card.starCount =
+          res.card?.starCount ?? (Number(this.card.starCount) || 0) + 1
+        starMessage()
+        this.emitStarChanged()
+        bus.emit('afterUpdated')
+        return
+      }
+      if (
+        res.code === 'ALREADY_STARRED' ||
+        (res.message && res.message.includes('已经帮'))
+      ) {
+        this.card.starred = true
+        if (!Number(this.card.starCount)) this.card.starCount = 1
+        alreadyStarredMessage()
+        await this.refreshCardState(type)
+        this.emitStarChanged()
+        bus.emit('afterUpdated')
+        return
+      }
+      errorMessage(res.message)
     },
   },
 }

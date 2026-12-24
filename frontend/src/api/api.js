@@ -7,6 +7,10 @@ function apiErrorMessage(error, fallback) {
   return error?.response?.data?.message || fallback
 }
 
+function apiErrorCode(error) {
+  return error?.response?.data?.code || ''
+}
+
 /**
  * 帮对方 Star / 回 Star
  */
@@ -26,6 +30,7 @@ export async function starCard(type, id) {
     console.log(error)
     return {
       ok: false,
+      code: apiErrorCode(error),
       message: apiErrorMessage(error, 'Star 失败，请稍后再试。'),
     }
   }
@@ -50,6 +55,7 @@ export async function forkCard(type, id) {
     console.log(error)
     return {
       ok: false,
+      code: apiErrorCode(error),
       message: apiErrorMessage(error, 'Fork 失败，请稍后再试。'),
     }
   }

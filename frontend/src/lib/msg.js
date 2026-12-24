@@ -37,10 +37,24 @@ export function starMessage() {
 }
 
 /**
+ * 重复帮点 Star：不是错误，只同步状态
+ */
+export function alreadyStarredMessage() {
+  show('这个仓库你已经帮点过 Star 了，已为你更新为已帮点。', 'info')
+}
+
+/**
  * Fork 对方仓库成功
  */
 export function forkMessage() {
   show('Fork 成功，仓库副本已创建在你的账号下，作者也会看到这次支持。')
+}
+
+/**
+ * 重复 Fork：不是错误，只同步状态
+ */
+export function alreadyForkedMessage() {
+  show('这个仓库你已经 Fork 过了，已为你更新为已 Fork。', 'info')
 }
 
 /**

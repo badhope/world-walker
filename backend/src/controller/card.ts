@@ -261,7 +261,12 @@ export class CardController {
   async getCardsGrouped(ctx: Context) {
     const type = parseAuthType(ctx.query.type)
     const page = parsePage(ctx.query.page)
-    const data = await repository.getGroupedCards(type, page)
+    const rawQuery = typeof ctx.query.q === 'string' ? ctx.query.q : ''
+    const query = rawQuery.trim().slice(0, 60)
+    const rawSort = typeof ctx.query.sort === 'string' ? ctx.query.sort : 'active'
+    const sort =
+      rawSort === 'stars' || rawSort === 'forks' ? rawSort : 'active'
+    const data = await repository.getGroupedCards(type, page, { query, sort })
 
     const viewer = await getViewerState(ctx, type)
     const allCards = data.groups.flatMap((group) => group.cards)

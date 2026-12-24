@@ -308,6 +308,29 @@ async function main() {
   assert.equal(bobGroupForBob.isOwner, true)
   ok('按作者分组列表：不泄漏 userId，组内卡片带作者信息与 isOwner 标记')
 
+  res = await api('GET', '/api/card/grouped?type=GitHub&page=1&q=ALICE', { cookie: bob })
+  assert.equal(res.status, 200)
+  assert.equal(res.json.count, 1)
+  assert.equal(res.json.ownerCount, 1)
+  assert.equal(res.json.data.length, 1)
+  assert.equal(res.json.data[0].owner.name, 'alice')
+  assert.equal(res.json.data[0].cards.length, 1)
+  ok('按作者分组搜索：大小写不敏感匹配作者名，结果保持分组')
+
+  res = await api('GET', '/api/card/grouped?type=GitHub&page=1&q=not-exists-keyword', { cookie: bob })
+  assert.equal(res.status, 200)
+  assert.equal(res.json.count, 0)
+  assert.equal(res.json.ownerCount, 0)
+  assert.equal(res.json.pageCount, 0)
+  assert.deepEqual(res.json.data, [])
+  ok('按作者分组搜索：无匹配时返回空分组列表')
+
+  res = await api('GET', '/api/card/grouped?type=GitHub&page=1&sort=stars', { cookie: bob })
+  assert.equal(res.status, 200)
+  assert.equal(res.json.count, 2)
+  assert.equal(res.json.ownerCount, 2)
+  ok('按作者分组排序：sort=stars 正常返回')
+
   res = await api('GET', '/api/card/grouped?type=GitHub&page=1', { cookie: alice })
   assert.equal(res.status, 200)
   assert.equal(

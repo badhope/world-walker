@@ -157,7 +157,7 @@ export async function editCard(type, cardId, title, context) {
 /**
  * 发现页按作者分组的卡片列表（同一作者的仓库始终在同一组）
  */
-export async function getGroupedCard(type, page = 1) {
+export async function getGroupedCard(type, page = 1, filters = {}) {
   const empty = {
     count: 0,
     ownerCount: 0,
@@ -168,14 +168,16 @@ export async function getGroupedCard(type, page = 1) {
     error: '',
   }
   try {
+    const params = new URLSearchParams()
+    params.set('type', type)
+    params.set('page', String(page))
+    const query = String(filters.q || '').trim()
+    const sort = filters.sort || 'active'
+    if (query) params.set('q', query)
+    if (sort && sort !== 'active') params.set('sort', sort)
     const res = await axios({
       method: 'get',
-      url:
-        api_server +
-        '/api/card/grouped?type=' +
-        encodeURIComponent(type) +
-        '&page=' +
-        encodeURIComponent(page),
+      url: api_server + '/api/card/grouped?' + params.toString(),
     })
     return { ...res.data, error: '' }
   } catch (error) {

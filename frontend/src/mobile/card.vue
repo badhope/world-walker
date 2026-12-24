@@ -38,14 +38,32 @@
       <div class="empty-icon">
         <AppIcon :name="myrepo ? 'repo' : 'compass'" :size="24" />
       </div>
-      <h3>{{ myrepo ? '还没有发布过仓库' : '这里暂时安静' }}</h3>
+      <h3>
+        {{
+          myrepo
+            ? '还没有发布过仓库'
+            : query
+              ? '没有找到匹配的仓库'
+              : '这里暂时安静'
+        }}
+      </h3>
       <p>
         {{
           myrepo
             ? '点击右下角的「发布仓库」，让社区里的伙伴来帮点 Star。'
-            : '项目广场还没有仓库，不如先发布第一个。'
+            : query
+              ? '换个关键词试试，或清空搜索查看全部项目。'
+              : '项目广场还没有仓库，不如先发布第一个。'
         }}
       </p>
+      <button
+        v-if="!myrepo && query"
+        class="sb-btn sb-btn-ghost sb-btn-sm retry-btn"
+        type="button"
+        @click="$emit('clear-search')"
+      >
+        清空搜索
+      </button>
     </div>
 
     <div v-else class="m-card-list" :class="{ 'is-grouped': groups.length }">
@@ -214,8 +232,12 @@ export default {
       type: String,
       default: '',
     },
+    query: {
+      type: String,
+      default: '',
+    },
   },
-  emits: ['retry'],
+  emits: ['retry', 'clear-search'],
   data() {
     return {
       page: 1,

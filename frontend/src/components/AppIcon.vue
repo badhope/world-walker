@@ -76,6 +76,10 @@
       <circle cx="12" cy="12" r="9" />
       <path d="M12 8v4.5M12 16h.01" />
     </template>
+    <template v-else-if="name === 'search'">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </template>
     <template v-else-if="name === 'help'">
       <circle cx="12" cy="12" r="9" />
       <path d="M9.6 9.3a2.5 2.5 0 1 1 3.7 2.2c-.85.5-1.3.92-1.3 1.9" />

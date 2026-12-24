@@ -162,6 +162,36 @@ const PAGE_SIZE = 10
 // 发现页按作者分组的“每页作者数”；一个作者的全部仓库始终放在同一页同一组里。
 const GROUP_PAGE_SIZE = 4
 
+export type GroupedSort = 'active' | 'stars' | 'forks'
+
+export interface GroupedCardsOptions {
+  query?: string
+  sort?: GroupedSort
+}
+
+// 分组列表的公共筛选基础：按仓库名、推荐语、作者名、官方简介、语言、话题搜索。
+const GROUPED_BASE_SELECT = `
+  SELECT c.*,
+    COALESCE(u.name, '') AS owner_name,
+    COALESCE(u.avatar, '') AS owner_avatar,
+    (SELECT COUNT(*)::int FROM user_star us
+     WHERE us.type = c.type AND us.card_id = c.id) AS star_count,
+    (SELECT COUNT(*)::int FROM user_fork uf
+     WHERE uf.type = c.type AND uf.card_id = c.id) AS fork_count
+  FROM cards c
+  LEFT JOIN users u ON u.type = c.type AND u.id = c.user_id
+  WHERE c.type = $1
+    AND (
+      $2 = ''
+      OR strpos(lower(c.title), lower($2)) > 0
+      OR strpos(lower(COALESCE(c.context, '')), lower($2)) > 0
+      OR strpos(lower(COALESCE(u.name, '')), lower($2)) > 0
+      OR strpos(lower(COALESCE(c.repo_meta->>'description', '')), lower($2)) > 0
+      OR strpos(lower(COALESCE(c.repo_meta->>'language', '')), lower($2)) > 0
+      OR strpos(lower(COALESCE(c.repo_meta->>'topics', '')), lower($2)) > 0
+    )
+`
+
 export class RepositoryPostgres {
   private readonly pool: Pool
 
@@ -591,28 +621,42 @@ export class RepositoryPostgres {
    * 发现页按发布者分组：同一作者的仓库放在同一组，绝不跨页拆散。
    * 作者按最近更新时间排序；组内仓库也按最近更新时间排序。
    */
-  async getGroupedCards(type: AuthType, page: number): Promise<GroupedCardsPage> {
+  async getGroupedCards(
+    type: AuthType,
+    page: number,
+    options: GroupedCardsOptions = {},
+  ): Promise<GroupedCardsPage> {
     const safePage = Math.max(1, Math.floor(page) || 1)
     const offset = (safePage - 1) * GROUP_PAGE_SIZE
+    const query = String(options.query || '').trim().slice(0, 60)
+    const sort: GroupedSort =
+      options.sort === 'stars' || options.sort === 'forks'
+        ? options.sort
+        : 'active'
+    const baseWithGrouped = `WITH base AS (${GROUPED_BASE_SELECT})`
+
     const [ownerList, countResult] = await Promise.all([
       this.pool.query(
-        `SELECT c.user_id,
-           COALESCE(u.name, '') AS owner_name,
-           COALESCE(u.avatar, '') AS owner_avatar
-         FROM cards c
-         LEFT JOIN users u ON u.type = c.type AND u.id = c.user_id
-         WHERE c.type = $1
-         GROUP BY c.user_id, u.name, u.avatar
-         ORDER BY MAX(c.updated_at) DESC, c.user_id DESC
-         LIMIT $2 OFFSET $3`,
-        [type, GROUP_PAGE_SIZE, offset],
+        `${baseWithGrouped}
+         SELECT user_id,
+           COALESCE(MAX(owner_name), '') AS owner_name,
+           COALESCE(MAX(owner_avatar), '') AS owner_avatar
+         FROM base
+         GROUP BY user_id
+         ORDER BY
+           CASE WHEN $3 = 'stars' THEN SUM(star_count) ELSE 0 END DESC,
+           CASE WHEN $3 = 'forks' THEN SUM(fork_count) ELSE 0 END DESC,
+           MAX(updated_at) DESC,
+           user_id DESC
+         LIMIT $4 OFFSET $5`,
+        [type, query, sort, GROUP_PAGE_SIZE, offset],
       ),
       this.pool.query(
-        `SELECT COUNT(*)::int AS count,
+        `${baseWithGrouped}
+         SELECT COUNT(*)::int AS count,
            COUNT(DISTINCT user_id)::int AS owner_count
-         FROM cards
-         WHERE type = $1`,
-        [type],
+         FROM base`,
+        [type, query],
       ),
     ])
 
@@ -621,18 +665,16 @@ export class RepositoryPostgres {
     if (ownerRows.length) {
       const ownerIds = ownerRows.map((row) => row.user_id)
       const cardsResult = await this.pool.query(
-        `SELECT c.*,
-           COALESCE(u.name, '') AS owner_name,
-           COALESCE(u.avatar, '') AS owner_avatar,
-           (SELECT COUNT(*)::int FROM user_star us
-            WHERE us.type = c.type AND us.card_id = c.id) AS star_count,
-           (SELECT COUNT(*)::int FROM user_fork uf
-            WHERE uf.type = c.type AND uf.card_id = c.id) AS fork_count
-         FROM cards c
-         LEFT JOIN users u ON u.type = c.type AND u.id = c.user_id
-         WHERE c.type = $1 AND c.user_id = ANY($2::bigint[])
-         ORDER BY c.updated_at DESC, c.id DESC`,
-        [type, ownerIds],
+        `${baseWithGrouped}
+         SELECT *
+         FROM base
+         WHERE user_id = ANY($3::bigint[])
+         ORDER BY
+           CASE WHEN $4 = 'stars' THEN star_count ELSE 0 END DESC,
+           CASE WHEN $4 = 'forks' THEN fork_count ELSE 0 END DESC,
+           updated_at DESC,
+           id DESC`,
+        [type, query, ownerIds, sort],
       )
       for (const row of cardsResult.rows as CardRow[]) {
         const card = toCard(row)

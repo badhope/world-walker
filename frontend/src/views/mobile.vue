@@ -19,7 +19,7 @@
         <div v-if="!cardLoading && !cardError" class="m-meta">
           <span class="m-pill">
             <strong>{{ cardCount }}</strong>
-            {{ myrepo ? '个已发布仓库' : '个互助仓库' }}
+            {{ myrepo ? '个已发布仓库' : query ? '个匹配仓库' : '个互助仓库' }}
           </span>
           <span class="m-pill">
             <span class="platform-dot" :class="type.toLowerCase()"></span>
@@ -27,6 +27,14 @@
           </span>
         </div>
       </section>
+
+      <PlazaTools
+        v-if="!myrepo"
+        :query="query"
+        :sort="sort"
+        @search="handleSearch"
+        @sort-change="handleSortChange"
+      />
 
       <SharedSpotlight
         v-if="sharedLoading || sharedCard || sharedError"
@@ -77,7 +85,9 @@
         :type="type"
         :loading="cardLoading"
         :error="cardError"
+        :query="query"
         @retry="updateCard({})"
+        @clear-search="clearSearch"
       >
         <template #scope="scope">
           <template v-if="myrepo">
@@ -172,6 +182,7 @@ import ShareButton from '@/components/ShareButton.vue'
 import SharedSpotlight from '@/components/SharedSpotlight.vue'
 import GuideBanner from '@/components/GuideBanner.vue'
 import HelpGuide from '@/components/HelpGuide.vue'
+import PlazaTools from '@/components/PlazaTools.vue'
 import { getGroupedCard, getCard, fetchUserInfo } from '@/api/api'
 import { getUserType, isLogin } from '@/api/login'
 import { sharedLandingMixin } from '@/lib/shared_landing.js'
@@ -183,6 +194,9 @@ export default {
       type: getUserType(),
       myrepo: false,
       page: 1,
+      query: '',
+      sort: 'active',
+      cardRequestSeq: 0,
       cardCount: 0,
       pageCount: 0,
       cardData: [],
@@ -250,15 +264,27 @@ export default {
         info.myrepo != undefined && info.myrepo != null
           ? info.myrepo
           : this.myrepo
+      if (info.q !== undefined && info.q !== null) {
+        this.query = String(info.q).trim().slice(0, 60)
+      }
+      if (info.sort !== undefined && info.sort !== null) {
+        this.sort = info.sort
+      }
+      const seq = ++this.cardRequestSeq
       if (this.myrepo) {
         const nowData = await getCard(this.type, (this.page - 1) * 10, true)
+        if (seq !== this.cardRequestSeq) return
         this.cardCount = nowData.count
         this.pageCount = Math.ceil(nowData.count / 10)
         this.cardData = nowData.data
         this.cardGroups = []
         this.cardError = nowData.error || ''
       } else {
-        const nowData = await getGroupedCard(this.type, this.page)
+        const nowData = await getGroupedCard(this.type, this.page, {
+          q: this.query,
+          sort: this.sort,
+        })
+        if (seq !== this.cardRequestSeq) return
         this.cardCount = nowData.count
         this.pageCount = nowData.pageCount || 0
         this.cardGroups = nowData.data || []
@@ -268,7 +294,20 @@ export default {
       this.cardLoading = false
       document.documentElement.scrollTop = 0
     },
-    async updateUser(type = getUserType()) {
+    handleSearch(query) {
+      const next = String(query || '').trim().slice(0, 60)
+      this.query = next
+      bus.emit('updateCard', { q: next, page: 1 })
+    },
+    handleSortChange(sort) {
+      this.sort = sort
+      bus.emit('updateCard', { sort, page: 1 })
+    },
+    clearSearch() {
+      this.query = ''
+      bus.emit('updateCard', { q: '', page: 1 })
+    },
+        async updateUser(type = getUserType()) {
       if (type != this.type) {
         this.type = type
         await this.updateCard({ type, myrepo: false })
@@ -314,6 +353,7 @@ export default {
     SharedSpotlight,
     GuideBanner,
     HelpGuide,
+    PlazaTools,
   },
 }
 </script>

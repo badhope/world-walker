@@ -9,21 +9,28 @@
         <li>
           <span class="notice-dot"></span>
           <div>
+            <p>项目广场支持搜索与排序：找项目、找作者、找语言，按最近活跃 / 帮点最多 / Fork 最多切换</p>
+            <time>2026.12.25</time>
+          </div>
+        </li>
+        <li>
+          <span class="notice-dot"></span>
+          <div>
+            <p>新增帮助与新手引导：顶部「帮助」、首次访问引导条和常见问题，第一次来也能看懂怎么互相点亮</p>
+            <time>2026.12.25</time>
+          </div>
+        </li>
+        <li>
+          <span class="notice-dot"></span>
+          <div>
+            <p>项目卡片展示仓库官方简介、主语言与平台 Star / Fork，支持一键 Fork 和分享给朋友</p>
+            <time>2026.12.25</time>
+          </div>
+        </li>
+        <li>
+          <span class="notice-dot"></span>
+          <div>
             <p>改为纯互 Star 互助：发布仓库免费，谁帮了你就会收到提醒，一键回 Star 即可</p>
-            <time>2026.12.24</time>
-          </div>
-        </li>
-        <li>
-          <span class="notice-dot"></span>
-          <div>
-            <p>StarBridge 2.0 品牌视觉焕新，更清爽的阅读与发布体验</p>
-            <time>2026.12.24</time>
-          </div>
-        </li>
-        <li>
-          <span class="notice-dot"></span>
-          <div>
-            <p>全站安全加固，依赖升级至 Vue 3.5 / Vite 8 / Koa 3</p>
             <time>2026.12.24</time>
           </div>
         </li>

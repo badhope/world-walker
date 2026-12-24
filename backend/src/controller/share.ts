@@ -29,7 +29,12 @@ function repoFullName(title: string): string {
 
 function siteBase(ctx: Context): string {
   if (serviceConfig.publicSiteUrl) return serviceConfig.publicSiteUrl
-  return ctx.origin.replace(/\/+$/, '')
+  const forwardedProto = String(ctx.get('x-forwarded-proto') || '').split(',')[0].trim()
+  const forwardedHost = String(ctx.get('x-forwarded-host') || '').split(',')[0].trim()
+  const proto = forwardedProto || ctx.protocol || 'https'
+  const host = forwardedHost || ctx.host || String(ctx.get('host') || '')
+  if (!host) return ''
+  return `${proto}://${host}`.replace(/\/+$/, '')
 }
 
 function parseCardId(raw: unknown): bigint | null {

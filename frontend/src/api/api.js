@@ -151,6 +151,33 @@ export async function getCard(type, start, myrepo) {
 }
 
 /**
+ * 分享链接落地：读取单个仓库与当前用户的帮点状态
+ */
+export async function getSharedCard(type, cardId) {
+  try {
+    const res = await axios({
+      method: 'get',
+      url:
+        api_server +
+        '/api/card/detail?type=' +
+        encodeURIComponent(type) +
+        '&cardId=' +
+        encodeURIComponent(cardId),
+    })
+    return { card: res.data, error: '' }
+  } catch (error) {
+    console.log('getSharedCard failed', error)
+    return {
+      card: null,
+      error: apiErrorMessage(
+        error,
+        '这个分享链接暂时打不开，请稍后再试。'
+      ),
+    }
+  }
+}
+
+/**
  * 切换当前浏览的账号类型，并清掉旧版本遗留的余额 cookie
  */
 export async function fetchUserInfo(type) {

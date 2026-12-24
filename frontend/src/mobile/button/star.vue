@@ -51,12 +51,13 @@ export default {
   },
   methods: {
     async star() {
-      if (!isLogin()) {
+      const type = this.card.type || getUserType()
+      if (!isLogin(type)) {
         nologinMessage()
       } else {
         this.$emit('star')
         this.starring = true
-        const res = await starCard(getUserType(), this.card.id)
+        const res = await starCard(type, this.card.id)
         this.starring = false
         if (res.ok) {
           this.card.starred = true

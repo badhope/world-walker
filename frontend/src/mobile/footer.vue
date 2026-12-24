@@ -7,25 +7,29 @@
     </div>
     <p class="m-footer-slogan">星点成桥，让每一个开源项目都被看见</p>
     <p class="m-footer-meta">Based on EachStar · GPL-3.0 · v{{ version }}</p>
-    <a
-      v-if="repoUrl"
-      class="m-footer-link"
-      :href="repoUrl"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <AppIcon name="github" :size="14" />
-      开源仓库
-    </a>
+    <div class="m-footer-actions">
+      <a
+        v-if="repoUrl"
+        class="m-footer-link"
+        :href="repoUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <AppIcon name="github" :size="14" />
+        开源仓库
+      </a>
+      <ShareButton label="分享本站" />
+    </div>
   </footer>
 </template>
 
 <script>
 import BrandMark from '@/components/BrandMark.vue'
+import ShareButton from '@/components/ShareButton.vue'
 import { siteConfig } from '@/config.js'
 
 export default {
-  components: { BrandMark },
+  components: { BrandMark, ShareButton },
   data() {
     return {
       repoUrl: siteConfig.repoUrl,
@@ -120,17 +124,42 @@ export default {
   font-size: 11px;
 }
 
+.m-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .m-footer-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-top: 12px;
-  padding: 6px 11px;
+  padding: 0 11px;
+  height: 30px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
   color: rgba(236, 242, 255, 0.86);
   font-size: 11.5px;
   font-weight: 600;
+}
+
+.m-footer :deep(.share-trigger) {
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(236, 242, 255, 0.86);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.m-footer :deep(.share-trigger:hover) {
+  background: rgba(255, 255, 255, 0.13);
+  color: #ffffff;
 }
 </style>

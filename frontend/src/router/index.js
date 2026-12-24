@@ -22,10 +22,10 @@ const router = createRouter({
  */
 router.beforeEach((to) => {
   if (isMobile() && to.path !== '/mobile') {
-    return { path: '/mobile', replace: true }
+    return { path: '/mobile', query: to.query, hash: to.hash, replace: true }
   }
   if (!isMobile() && to.path === '/mobile') {
-    return { path: '/', replace: true }
+    return { path: '/', query: to.query, hash: to.hash, replace: true }
   }
   return true
 })

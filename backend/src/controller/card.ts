@@ -181,6 +181,28 @@ export class CardController {
     }
   }
 
+  async getCardDetail(ctx: Context) {
+    const type = parseAuthType(ctx.query.type)
+    const cardId = parsePositiveBigInt(ctx.query.cardId, 'cardId', 9_007_199_254_740_991n)
+    const card = await repository.getCardById(type, cardId)
+    if (!card) {
+      throw notFound('CARD_NOT_FOUND', '分享的仓库不存在或已被删除')
+    }
+
+    const auth = getAuth(ctx)
+    let starred = false
+    if (auth && auth.type === type) {
+      starred = Boolean(await repository.findUserStar(type, auth.user.id, cardId))
+    }
+    const isOwner = Boolean(
+      auth && auth.type === type && auth.user.id === card.userId,
+    )
+    ctx.body = {
+      ...toPublicCard(card, starred),
+      isOwner,
+    }
+  }
+
   async getSelfCards(ctx: Context) {
     const auth = requireAuth(ctx)
     if (ctx.query.type !== undefined && ctx.query.type !== auth.type) {

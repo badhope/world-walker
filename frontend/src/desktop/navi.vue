@@ -49,6 +49,7 @@
             Gitee
           </button>
         </div>
+        <ShareButton label="分享" />
         <User />
       </div>
     </div>
@@ -59,6 +60,7 @@
 import bus from '@/lib/bus.js'
 import BrandLogo from '@/components/BrandLogo.vue'
 import User from '@/desktop/user.vue'
+import ShareButton from '@/components/ShareButton.vue'
 import { getUserType, isLogin } from '@/api/login.js'
 import { siteConfig } from '@/config'
 import { nologinMessage } from '@/lib/msg.js'
@@ -67,6 +69,7 @@ export default {
   components: {
     BrandLogo,
     User,
+    ShareButton,
   },
   props: {
     active: {

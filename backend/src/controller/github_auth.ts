@@ -2,7 +2,9 @@ import axios from 'axios'
 import type { Context } from 'koa'
 import {
   clearSession,
+  consumeOAuthNext,
   generateState,
+  setOAuthNext,
   setOAuthState,
   setSession,
   verifyOAuthState,
@@ -28,6 +30,7 @@ export class GitHubAuthController {
     }
     const state = generateState()
     setOAuthState(ctx, state)
+    setOAuthNext(ctx, ctx.query.next)
 
     const params = new URLSearchParams({
       client_id: auth.githubClientId,
@@ -107,7 +110,7 @@ export class GitHubAuthController {
         profile.avatar_url ?? '',
       )
       setSession(ctx, 'GitHub', user, accessToken)
-      ctx.redirect(auth.githubRedirectPath)
+      ctx.redirect(consumeOAuthNext(ctx))
     } catch (err) {
       console.error('[oauth/github] fetch profile failed', err)
       throw new AppError(502, 'GITHUB_PROFILE_FAILED', '获取 GitHub 用户信息失败')

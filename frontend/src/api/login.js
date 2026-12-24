@@ -6,10 +6,21 @@ import { getCookie, setCookie } from "@/lib/cookie";
  * 初始化&类型
  */
 
-// 登陆页：先记住所选平台，OAuth 回跳后仍停留在对应频道
-export function goLogin(type) {
+// 登陆页：先记住所选平台，OAuth 回跳后仍停留在对应频道与当前分享页
+export function goLogin(type, next) {
   setUserType(type)
-  window.location.href = api_server + "/oauth/" + type.toLowerCase() + "/login";
+  let target = next;
+  if (!target && typeof window !== "undefined") {
+    target =
+      window.location.pathname +
+      window.location.search +
+      window.location.hash;
+  }
+  let url = api_server + "/oauth/" + type.toLowerCase() + "/login";
+  if (target && target !== "/") {
+    url += "?next=" + encodeURIComponent(target);
+  }
+  window.location.href = url;
 }
 
 // 记载使用类型

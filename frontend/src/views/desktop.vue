@@ -52,6 +52,37 @@
         </div>
       </section>
 
+      <SharedSpotlight
+        v-if="sharedLoading || sharedCard || sharedError"
+        :card="sharedCard"
+        :loading="sharedLoading"
+        :error="sharedError"
+        :is-owner="sharedOwner"
+        @dismiss="dismissShared"
+      >
+        <template #actions>
+          <template v-if="sharedCard">
+            <span v-if="sharedOwner" class="shared-owner-chip">这是你发布的仓库</span>
+            <Star
+              v-else-if="sharedLoggedIn"
+              :card="sharedCard"
+              :cooldown="starCooldown"
+              @star="handleStar"
+            />
+            <button
+              v-else
+              class="sb-btn sb-btn-primary sb-btn-sm"
+              type="button"
+              @click="loginShared"
+            >
+              <AppIcon name="github" :size="16" />
+              登录 {{ sharedCard.type || 'GitHub' }} 帮点 Star
+            </button>
+            <ShareButton :card="sharedCard" label="分享" />
+          </template>
+        </template>
+      </SharedSpotlight>
+
       <div class="content-grid">
         <section class="list-col">
           <Card
@@ -72,6 +103,7 @@
               />
               <Edit v-if="myrepo" :card="scope.data" />
               <Delete v-if="myrepo" :card="scope.data" />
+              <ShareButton :card="scope.data" label="分享" />
             </template>
           </Card>
         </section>
@@ -99,10 +131,14 @@ import Footer from '@/desktop/footer.vue'
 import Menu from '@/desktop/menu.vue'
 import ReturnFavorites from '@/desktop/return_favorites.vue'
 import Board from '@/desktop/board.vue'
+import ShareButton from '@/components/ShareButton.vue'
+import SharedSpotlight from '@/components/SharedSpotlight.vue'
 import { getCard, fetchUserInfo } from '@/api/api'
 import { getUserType, isLogin } from '@/api/login'
+import { sharedLandingMixin } from '@/lib/shared_landing.js'
 
 export default {
+  mixins: [sharedLandingMixin],
   data() {
     return {
       type: getUserType(),
@@ -135,6 +171,7 @@ export default {
   },
   methods: {
     handleCardStarChanged(info = {}) {
+      this.patchSharedCard(info)
       const card = this.cardData.find((item) => item.id === info.cardId)
       if (!card) return
       if (info.starCount != undefined) card.starCount = info.starCount
@@ -196,6 +233,8 @@ export default {
     Menu,
     ReturnFavorites,
     Board,
+    ShareButton,
+    SharedSpotlight,
   },
 }
 </script>

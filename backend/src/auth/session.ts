@@ -7,6 +7,7 @@ import type { AuthType, User } from '../types'
 export const SESSION_COOKIE = 'sb_session'
 export const TOKEN_COOKIE = 'sb_token'
 export const OAUTH_STATE_COOKIE = 'sb_oauth_state'
+export const OAUTH_NEXT_COOKIE = 'sb_oauth_next'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const SESSION_MAX_AGE = DAY_MS
@@ -141,6 +142,48 @@ export function verifyOAuthState(ctx: Context, state: string): boolean {
     expires: new Date(0),
   })
   return typeof saved === 'string' && saved.length > 0 && saved === state
+}
+
+/**
+ * 登录后只允许回到站内哈希路由，避免开放重定向。
+ */
+export function normalizeOAuthNext(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined
+  const value = raw.trim()
+  if (value.length === 0 || value.length > 300) return undefined
+  if (/[\r\n\t\\]/.test(value)) return undefined
+  if (value === '/') return value
+  return value.startsWith('/#/') ? value : undefined
+}
+
+export function setOAuthNext(ctx: Context, raw: unknown): void {
+  const next = normalizeOAuthNext(raw)
+  if (!next) {
+    ctx.cookies.set(OAUTH_NEXT_COOKIE, '', {
+      ...baseCookieOptions,
+      httpOnly: true,
+      signed: true,
+      expires: new Date(0),
+    })
+    return
+  }
+  ctx.cookies.set(OAUTH_NEXT_COOKIE, next, {
+    ...baseCookieOptions,
+    httpOnly: true,
+    signed: true,
+    maxAge: OAUTH_STATE_MAX_AGE,
+  })
+}
+
+export function consumeOAuthNext(ctx: Context): string {
+  const saved = ctx.cookies.get(OAUTH_NEXT_COOKIE, { signed: true })
+  ctx.cookies.set(OAUTH_NEXT_COOKIE, '', {
+    ...baseCookieOptions,
+    httpOnly: true,
+    signed: true,
+    expires: new Date(0),
+  })
+  return normalizeOAuthNext(saved) ?? '/'
 }
 
 export function getAuth(ctx: Context): AuthState | undefined {

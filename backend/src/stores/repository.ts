@@ -196,7 +196,11 @@ export class RepositoryPostgres {
 
   async getCardById(type: AuthType, cardId: bigint): Promise<Card | undefined> {
     const result = await this.pool.query(
-      'SELECT * FROM cards WHERE type = $1 AND id = $2',
+      `SELECT cards.*,
+         (SELECT COUNT(*)::int FROM user_star us
+          WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count
+       FROM cards
+       WHERE type = $1 AND id = $2`,
       [type, cardId.toString()],
     )
     return result.rows[0] ? toCard(result.rows[0] as CardRow) : undefined

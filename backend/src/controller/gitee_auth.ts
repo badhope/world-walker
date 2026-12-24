@@ -2,7 +2,9 @@ import axios from 'axios'
 import type { Context } from 'koa'
 import {
   clearSession,
+  consumeOAuthNext,
   generateState,
+  setOAuthNext,
   setOAuthState,
   setSession,
   verifyOAuthState,
@@ -28,6 +30,7 @@ export class GiteeAuthController {
     }
     const state = generateState()
     setOAuthState(ctx, state)
+    setOAuthNext(ctx, ctx.query.next)
 
     const params = new URLSearchParams({
       client_id: auth.giteeClientId,
@@ -108,7 +111,7 @@ export class GiteeAuthController {
         profile.avatar_url ?? '',
       )
       setSession(ctx, 'Gitee', user, accessToken)
-      ctx.redirect(auth.giteeRedirectPath)
+      ctx.redirect(consumeOAuthNext(ctx))
     } catch (err) {
       console.error('[oauth/gitee] fetch profile failed', err)
       throw new AppError(502, 'GITEE_PROFILE_FAILED', '获取 Gitee 用户信息失败')

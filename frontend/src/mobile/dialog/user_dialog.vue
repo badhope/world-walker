@@ -67,6 +67,11 @@
           <span class="drawer-link-text">我的仓库</span>
           <AppIcon name="chevron-right" :size="16" class="drawer-chevron" />
         </button>
+        <button class="drawer-link" type="button" @click="openShare">
+          <span class="drawer-link-icon"><AppIcon name="share" :size="18" /></span>
+          <span class="drawer-link-text">分享星桥给朋友</span>
+          <AppIcon name="chevron-right" :size="16" class="drawer-chevron" />
+        </button>
       </nav>
 
       <div class="drawer-foot">
@@ -94,18 +99,22 @@
       </div>
     </div>
   </el-drawer>
+
+  <ShareDialog ref="shareDialog" />
 </template>
 
 <script>
 import bus from '@/lib/bus.js'
 import BrandMark from '@/components/BrandMark.vue'
+import ShareDialog from '@/components/ShareDialog.vue'
 import { getUserType, getUser } from '@/api/login.js'
 import { userLogout } from '@/api/api'
 import { logoutConfirm } from '@/lib/confirm.js'
 import { siteConfig } from '@/config.js'
+import { getSiteShareMeta } from '@/lib/share.js'
 
 export default {
-  components: { BrandMark },
+  components: { BrandMark, ShareDialog },
   props: {
     active: {
       type: String,
@@ -153,6 +162,10 @@ export default {
     handleMyRepo() {
       bus.emit('updateCard', { myrepo: true })
       this.dialogVisible = false
+    },
+    openShare() {
+      this.dialogVisible = false
+      this.$refs.shareDialog.open(getSiteShareMeta())
     },
   },
 }

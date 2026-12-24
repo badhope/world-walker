@@ -1,5 +1,5 @@
 <template>
-  <div class="mobile-shell">
+  <div class="mobile-shell" :class="{ 'is-guest': !isLoggedIn }">
     <Navi :active="myrepo ? 'myrepo' : 'repo'" />
 
     <main class="mobile-main">
@@ -28,6 +28,37 @@
         </div>
       </section>
 
+      <SharedSpotlight
+        v-if="sharedLoading || sharedCard || sharedError"
+        :card="sharedCard"
+        :loading="sharedLoading"
+        :error="sharedError"
+        :is-owner="sharedOwner"
+        @dismiss="dismissShared"
+      >
+        <template #actions>
+          <template v-if="sharedCard">
+            <span v-if="sharedOwner" class="shared-owner-chip">这是你发布的仓库</span>
+            <Star
+              v-else-if="sharedLoggedIn"
+              :card="sharedCard"
+              :cooldown="starCooldown"
+              @star="handleStar"
+            />
+            <button
+              v-else
+              class="sb-btn sb-btn-primary sb-btn-sm"
+              type="button"
+              @click="loginShared"
+            >
+              <AppIcon name="github" :size="16" />
+              登录 {{ sharedCard.type || 'GitHub' }} 帮点 Star
+            </button>
+            <ShareButton :card="sharedCard" label="分享" />
+          </template>
+        </template>
+      </SharedSpotlight>
+
       <Login />
       <ReturnFavorites />
 
@@ -49,6 +80,7 @@
           />
           <Edit v-if="myrepo" :card="scope.data" />
           <Delete v-if="myrepo" :card="scope.data" />
+          <ShareButton :card="scope.data" label="分享" />
         </template>
       </Card>
     </main>
@@ -69,10 +101,14 @@ import Footer from '@/mobile/footer.vue'
 import Login from '@/mobile/login.vue'
 import ReturnFavorites from '@/mobile/return_favorites.vue'
 import Public from '@/mobile/button/public.vue'
+import ShareButton from '@/components/ShareButton.vue'
+import SharedSpotlight from '@/components/SharedSpotlight.vue'
 import { getCard, fetchUserInfo } from '@/api/api'
 import { getUserType, isLogin } from '@/api/login'
+import { sharedLandingMixin } from '@/lib/shared_landing.js'
 
 export default {
+  mixins: [sharedLandingMixin],
   data() {
     return {
       type: getUserType(),
@@ -83,6 +119,7 @@ export default {
       cardLoading: true,
       cardError: '',
       starCooldown: false,
+      isLoggedIn: isLogin(),
     }
   },
   mounted() {
@@ -105,6 +142,7 @@ export default {
   },
   methods: {
     handleCardStarChanged(info = {}) {
+      this.patchSharedCard(info)
       const card = this.cardData.find((item) => item.id === info.cardId)
       if (!card) return
       if (info.starCount != undefined) card.starCount = info.starCount
@@ -166,6 +204,8 @@ export default {
     Login,
     ReturnFavorites,
     Public,
+    ShareButton,
+    SharedSpotlight,
   },
 }
 </script>
@@ -191,6 +231,14 @@ export default {
 .mobile-main {
   flex: 1;
   padding: 20px 16px 130px;
+}
+
+.mobile-shell.is-guest .mobile-main {
+  padding-bottom: 36px;
+}
+
+.mobile-shell.is-guest :deep(.m-footer) {
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
 .m-head {

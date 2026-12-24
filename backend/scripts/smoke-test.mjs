@@ -591,6 +591,39 @@ async function main() {
   )
   ok('alice 回完所有人后 pending=0，全部标记已回')
 
+  res = await api('GET', '/api/card/detail?type=GitHub&cardId=2')
+  assert.equal(res.status, 200)
+  assert.equal(res.json.id, '2')
+  assert.equal(res.json.title, 'https://github.com/bob/demo')
+  assert.equal(res.json.starred, false)
+  assert.equal(res.json.isOwner, false)
+  assert.equal(typeof res.json.starCount, 'number')
+  assert.equal('userId' in res.json, false)
+  ok('未登录也能读取分享的单卡详情，且不暴露作者 userId')
+
+  res = await api('GET', '/api/card/detail?type=GitHub&cardId=1', {
+    cookie: alice,
+  })
+  assert.equal(res.status, 200)
+  assert.equal(res.json.isOwner, true)
+  assert.equal(res.json.starred, false)
+
+  res = await api('GET', '/api/card/detail?type=GitHub&cardId=2', {
+    cookie: alice,
+  })
+  assert.equal(res.status, 200)
+  assert.equal(res.json.isOwner, false)
+  assert.equal(res.json.starred, true)
+  ok('分享详情正确返回登录者的帮点状态与作者身份')
+
+  res = await api('GET', '/api/card/detail?type=GitHub&cardId=abc')
+  assert.equal(res.status, 400)
+  assert.equal(res.json.code, 'INVALID_PARAM')
+  res = await api('GET', '/api/card/detail?type=GitHub&cardId=99999')
+  assert.equal(res.status, 404)
+  assert.equal(res.json.code, 'CARD_NOT_FOUND')
+  ok('分享详情拒绝非法 cardId 并为失效分享返回明确 404')
+
   console.log(`\n全部通过：${passed} 项检查 ✅`)
 }
 

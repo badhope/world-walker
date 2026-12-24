@@ -6,6 +6,7 @@ const controller = new CardController()
 export const getCardMiddleware = () => {
   const router = new Router({ prefix: '/api/card' })
   router.get('/', controller.getCardsByTimeSort)
+  router.get('/detail', controller.getCardDetail)
   router.get('/@me', controller.getSelfCards)
   router.get('/return-favorites', controller.getReturnFavorites)
   router.post('/', controller.createOrUpdateCard)

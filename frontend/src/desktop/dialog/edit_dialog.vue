@@ -130,6 +130,10 @@ export default {
           type: getUserType(),
           page: 1,
         })
+        bus.emit('cardUpdated', {
+          cardId: this.cardId,
+          type: getUserType(),
+        })
       } else {
         this.saveError = res.message
         errorMessage(res.message)

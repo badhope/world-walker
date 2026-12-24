@@ -3,22 +3,22 @@
     <svg class="publish-orbit" viewBox="0 0 300 220" fill="none" aria-hidden="true">
       <path
         d="M-30 190C40 110 106 74 158 70c58-4 108 26 166 96"
-        stroke="#f2b84b"
+        stroke="#c99b4e"
         stroke-opacity="0.22"
         stroke-width="1.2"
       />
       <path
         d="M6 192c58-58 112-84 162-86 50-2 98 24 142 78"
-        stroke="#8aa4ff"
+        stroke="#dfc08a"
         stroke-opacity="0.18"
         stroke-width="1"
         stroke-dasharray="1 6"
         stroke-linecap="round"
       />
-      <circle cx="158" cy="54" r="2" fill="#ffe3a3" fill-opacity="0.7" />
-      <circle cx="92" cy="105" r="1.5" fill="#9db4ff" fill-opacity="0.55" />
-      <circle cx="230" cy="96" r="1.5" fill="#9db4ff" fill-opacity="0.45" />
-      <circle cx="262" cy="154" r="1.3" fill="#ffe3a3" fill-opacity="0.55" />
+      <circle cx="158" cy="54" r="2" fill="#ead2a4" fill-opacity="0.7" />
+      <circle cx="92" cy="105" r="1.5" fill="#dfc08a" fill-opacity="0.55" />
+      <circle cx="230" cy="96" r="1.5" fill="#dfc08a" fill-opacity="0.45" />
+      <circle cx="262" cy="154" r="1.3" fill="#ead2a4" fill-opacity="0.55" />
     </svg>
     <div class="publish-kicker">
       <span>加入这场互助</span>
@@ -109,16 +109,16 @@ export default {
   border-color: rgba(255, 255, 255, 0.1);
   background: radial-gradient(
       230px 170px at 90% 0%,
-      rgba(74, 118, 255, 0.34),
+      rgba(73, 104, 143, 0.34),
       transparent 72%
     ),
     radial-gradient(
       250px 190px at 0% 104%,
-      rgba(242, 184, 75, 0.13),
+      rgba(201, 155, 78, 0.13),
       transparent 70%
     ),
-    linear-gradient(155deg, #152b60 0%, #0b1634 58%, #09122b 100%);
-  box-shadow: 0 22px 44px -22px rgba(8, 18, 46, 0.62),
+    linear-gradient(155deg, #1b2c48 0%, #101b31 58%, #0d1729 100%);
+  box-shadow: 0 22px 44px -22px rgba(16, 27, 49, 0.62),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: #ffffff;
 }
@@ -181,7 +181,7 @@ export default {
 
 .publish-card h2 {
   margin: 0;
-  color: #f8faff;
+  color: #fbf7ee;
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -191,7 +191,7 @@ export default {
 
 .publish-desc {
   margin: 8px 0 16px;
-  color: rgba(221, 230, 255, 0.72);
+  color: rgba(243, 236, 221, 0.72);
   font-size: 13px;
   line-height: 1.65;
 }
@@ -202,9 +202,9 @@ export default {
   gap: 7px;
   margin-bottom: 10px;
   padding: 7px 11px;
-  border: 1px solid rgba(242, 184, 75, 0.24);
+  border: 1px solid rgba(201, 155, 78, 0.24);
   border-radius: 999px;
-  background: rgba(242, 184, 75, 0.09);
+  background: rgba(201, 155, 78, 0.09);
   color: #ffe3a6;
   font-size: 12px;
   font-weight: 600;
@@ -221,10 +221,10 @@ export default {
 
 .publish-card .publish-login,
 .publish-card :deep(.public-button) {
-  color: #1a223b;
-  background: linear-gradient(180deg, #ffd47d 0%, #f2b84b 100%);
-  box-shadow: 0 1px 2px rgba(11, 22, 52, 0.25),
-    0 10px 22px -10px rgba(242, 184, 75, 0.65),
+  color: #1a1d26;
+  background: linear-gradient(180deg, #e3bd7c 0%, #c99b4e 100%);
+  box-shadow: 0 1px 2px rgba(16, 27, 49, 0.25),
+    0 10px 22px -10px rgba(201, 155, 78, 0.65),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 

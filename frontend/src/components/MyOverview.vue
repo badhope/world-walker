@@ -154,11 +154,11 @@ export default {
 }
 
 .ov-action:hover {
-  background: #f8faff;
+  background: #fbf7ee;
 }
 
 .ov-action:focus-visible {
-  outline: 2px solid rgba(43, 85, 230, 0.35);
+  outline: 2px solid rgba(31, 63, 110, 0.35);
   outline-offset: -2px;
 }
 

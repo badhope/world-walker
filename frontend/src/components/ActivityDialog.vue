@@ -10,7 +10,7 @@
     <template #header>
       <div class="dialog-head">
         <div>
-          <span class="dialog-kicker">MY MUTUAL AID</span>
+          <span class="dialog-kicker">互助手记</span>
           <h2 class="dialog-title">我的互助记录</h2>
         </div>
         <button
@@ -218,10 +218,10 @@ export default {
 }
 
 .activity-tab.active {
-  border-color: rgba(43, 85, 230, 0.16);
+  border-color: rgba(31, 63, 110, 0.16);
   background: var(--sb-surface);
   color: var(--sb-primary);
-  box-shadow: 0 2px 8px rgba(11, 22, 52, 0.06);
+  box-shadow: 0 2px 8px rgba(16, 27, 49, 0.06);
 }
 
 .activity-count {
@@ -231,7 +231,7 @@ export default {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: rgba(43, 85, 230, 0.08);
+  background: rgba(31, 63, 110, 0.08);
   color: inherit;
   font-family: var(--sb-mono);
   font-size: 10.5px;
@@ -275,7 +275,7 @@ export default {
   padding: 28px 18px 26px;
   border: 1px dashed var(--sb-line);
   border-radius: 16px;
-  background: linear-gradient(180deg, #fbfcff 0%, #f7f9ff 100%);
+  background: linear-gradient(180deg, #fbf7ee 0%, #fbf6ec 100%);
   text-align: center;
 }
 
@@ -332,7 +332,7 @@ export default {
   height: 36px;
   flex-shrink: 0;
   border-radius: 11px;
-  background: linear-gradient(155deg, #edf2ff 0%, #f8faff 100%);
+  background: linear-gradient(155deg, #e8edf3 0%, #fbf7ee 100%);
   color: var(--sb-primary);
   font-family: var(--sb-mono);
   font-size: 14px;

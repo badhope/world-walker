@@ -134,10 +134,10 @@ export default {
   position: sticky;
   top: 0;
   z-index: 40;
-  border-bottom: 1px solid rgba(231, 234, 243, 0.9);
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: saturate(180%) blur(18px);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border-bottom: 1px solid rgba(226, 219, 204, 0.92);
+  background: rgba(253, 251, 245, 0.9);
+  backdrop-filter: saturate(140%) blur(16px);
+  -webkit-backdrop-filter: saturate(140%) blur(16px);
 }
 
 .site-header::before {
@@ -150,9 +150,9 @@ export default {
   background: linear-gradient(
     90deg,
     transparent 4%,
-    rgba(43, 85, 230, 0.55) 24%,
-    rgba(43, 85, 230, 0.2) 52%,
-    rgba(242, 184, 75, 0.8) 78%,
+    rgba(31, 63, 110, 0.42) 26%,
+    rgba(31, 63, 110, 0.14) 52%,
+    rgba(201, 155, 78, 0.72) 76%,
     transparent 96%
   );
   pointer-events: none;
@@ -171,8 +171,9 @@ export default {
   gap: 3px;
   margin: 0 auto;
   padding: 4px;
-  border-radius: 13px;
-  background: #eef1f8;
+  border: 1px solid rgba(20, 33, 58, 0.06);
+  border-radius: 10px;
+  background: #ece6d9;
 }
 
 .nav-tab {
@@ -182,7 +183,7 @@ export default {
   height: 36px;
   padding: 0 15px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 7px;
   background: transparent;
   color: var(--sb-muted);
   font-size: 14px;
@@ -196,10 +197,10 @@ export default {
 }
 
 .nav-tab.active {
-  color: #ffffff;
-  background: linear-gradient(180deg, #182a58 0%, var(--sb-navy) 100%);
-  box-shadow: 0 1px 2px rgba(11, 22, 52, 0.25),
-    0 6px 14px -6px rgba(11, 22, 52, 0.5);
+  color: #fbf7ee;
+  background: var(--sb-navy);
+  box-shadow: inset 0 0 0 1px rgba(240, 223, 189, 0.14),
+    0 6px 14px -8px rgba(16, 27, 49, 0.55);
 }
 
 .nav-tab.active .app-icon {

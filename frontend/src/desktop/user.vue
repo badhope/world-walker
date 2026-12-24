@@ -16,6 +16,7 @@
             :src="userIcon"
             alt=""
             referrerpolicy="no-referrer"
+            @error="userIcon = ''"
           />
           <span v-else class="user-avatar user-avatar-fallback">{{ initial }}</span>
           <span class="user-name">{{ userName }}</span>
@@ -29,6 +30,7 @@
               :src="userIcon"
               alt=""
               referrerpolicy="no-referrer"
+              @error="userIcon = ''"
             />
             <span v-else class="user-summary-avatar user-avatar-fallback">{{ initial }}</span>
             <div class="user-summary-text">
@@ -62,6 +64,7 @@ import { getUserType, getUser } from '@/api/login.js'
 import Login from '@/desktop/button/login.vue'
 import { userLogout } from '@/api/api.js'
 import { logoutConfirm } from '@/lib/confirm.js'
+import { avatarUrl } from '@/lib/avatar.js'
 
 export default {
   components: { Login },
@@ -69,7 +72,7 @@ export default {
     return {
       type: getUserType(),
       userName: getUser().name,
-      userIcon: getUser().avatar,
+      userIcon: avatarUrl(getUser().avatar),
     }
   },
   computed: {
@@ -87,7 +90,7 @@ export default {
     fetchData() {
       this.type = getUserType()
       this.userName = getUser().name
-      this.userIcon = getUser().avatar
+      this.userIcon = avatarUrl(getUser().avatar)
     },
     handleCommand(command) {
       if (command === 'myrepo') {

@@ -108,14 +108,14 @@ export default {
   margin-bottom: 18px;
   padding: 16px 18px 13px;
   overflow: hidden;
-  border: 1px solid #dfe6fb;
-  border-radius: 18px;
+  border: 1px solid #e2d6c2;
+  border-radius: 14px;
   background: radial-gradient(
-      260px 160px at 94% 0%,
-      rgba(74, 118, 255, 0.12),
+      260px 150px at 96% 0%,
+      rgba(201, 155, 78, 0.14),
       transparent 72%
     ),
-    linear-gradient(180deg, #fbfcff 0%, #f5f8ff 100%);
+    linear-gradient(180deg, #fbf7ee 0%, #f5efe3 100%);
   box-shadow: var(--sb-shadow-sm);
 }
 
@@ -135,18 +135,20 @@ export default {
   align-items: center;
   gap: 5px;
   margin-bottom: 6px;
-  color: var(--sb-primary);
+  color: var(--sb-star-ink);
   font-family: var(--sb-mono);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
 }
 
 .guide-intro strong {
   display: block;
   color: var(--sb-ink);
-  font-size: 13.5px;
-  font-weight: 700;
+  font-family: var(--sb-font-serif-cn);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   line-height: 1.5;
 }
 
@@ -167,9 +169,9 @@ export default {
   gap: 7px;
   min-width: 0;
   padding: 8px 9px;
-  border: 1px solid rgba(223, 230, 251, 0.9);
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(226, 216, 198, 0.9);
+  border-radius: 9px;
+  background: rgba(253, 251, 245, 0.74);
 }
 
 .guide-step-no {
@@ -178,7 +180,7 @@ export default {
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: 6px;
   background: var(--sb-navy);
   color: var(--sb-gold);
   font-family: var(--sb-mono);
@@ -209,7 +211,7 @@ export default {
   gap: 12px;
   margin-top: 11px;
   padding-top: 10px;
-  border-top: 1px dashed rgba(190, 201, 232, 0.7);
+  border-top: 1px dashed rgba(201, 191, 172, 0.7);
 }
 
 .guide-foot > span {
@@ -270,7 +272,7 @@ export default {
 
 .guide-dismiss:hover {
   color: var(--sb-ink);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(253, 251, 245, 0.9);
   border-color: var(--sb-line);
 }
 
@@ -290,7 +292,7 @@ export default {
   .guide-banner {
     margin-bottom: 12px;
     padding: 13px 14px 12px;
-    border-radius: 16px;
+    border-radius: 12px;
   }
 
   .guide-banner.is-collapsed {
@@ -326,7 +328,7 @@ export default {
     flex-shrink: 0;
     height: 30px;
     padding: 0 10px;
-    border: 1px solid #dfe6fb;
+    border: 1px solid #e7dcc9;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.86);
     color: var(--sb-primary);

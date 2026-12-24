@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: starbridge
+          POSTGRES_PASSWORD: starbridge
+          POSTGRES_DB: starbridge
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U starbridge -d starbridge"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      BASE_URL: http://127.0.0.1:3050
+      API_PORT: '3050'
+      NODE_ENV: test
+      POSTGRES_DATABASE_URL: postgresql://starbridge:starbridge@127.0.0.1:5432/starbridge
+      COOKIE_SECRET: starbridge-ci-cookie-secret
+      GITHUB_CLIENT_ID: ci-placeholder
+      GITHUB_CLIENT_SECRET: ci-placeholder
+      GITHUB_CALLBACK_PATH: http://127.0.0.1:3050/oauth/github/callback
+      GITHUB_REDIRECT_PATH: http://127.0.0.1:5173
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install and build backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Install and build frontend
+        working-directory: frontend
+        env:
+          VITE_REPO_URL: https://github.com/badhope/starbridge
+        run: |
+          npm ci
+          npm run build
+
+      - name: Start backend for smoke test
+        working-directory: backend
+        run: |
+          node dist/app.js > /tmp/starbridge-backend.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS "${BASE_URL}/api/health"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/starbridge-backend.log
+          exit 1
+
+      - name: Run backend smoke test
+        working-directory: backend
+        run: npm run test:smoke
+
+      - name: Upload backend log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-log
+          path: /tmp/starbridge-backend.log
+          if-no-files-found: ignore

@@ -10,7 +10,7 @@
     <template #header>
       <div class="dialog-head">
         <div>
-          <span class="dialog-kicker">HOW STARBRIDGE WORKS</span>
+          <span class="dialog-kicker">观星指南</span>
           <h2 class="dialog-title">怎么在星桥互相点亮</h2>
         </div>
         <button
@@ -152,7 +152,7 @@ export default {
         },
         {
           q: '项目详情里能看到什么？',
-          a: '点卡片上的项目标题即可打开站内详情：完整推荐语与仓库简介、主语言、平台与本站 Star / Fork、主题标签、项目主页、最近帮点 / Fork 的伙伴，以及同作者的其他项目。详情里可以直接帮点 Star、Fork、查看仓库或分享；点击作者的其他项目会在原地切换，不用离开页面。',
+          a: '点卡片上的项目标题即可打开站内详情：完整推荐语与仓库简介、主语言、平台与本站 Star / Fork、主题标签、项目主页、最近帮点 / Fork 的伙伴，以及同作者的其他项目。详情里可以直接帮点 Star、Fork、查看仓库或分享，作者本人还能在里面直接编辑或删除仓库；点击作者的其他项目会在原地切换，不用离开页面。',
         },
         {
           q: 'Star 和 Fork 有什么区别？',
@@ -168,7 +168,7 @@ export default {
         },
         {
           q: '分享链接给朋友后会发生什么？',
-          a: '朋友打开链接会直接看到你的项目，登录后可以点「帮点 Star」或「Fork 仓库」；你不需要再教对方从哪里找入口。',
+          a: '现在分享出去的是 /s/ 项目链接，微信、QQ 转发时会带项目名和简介预览；朋友点开后直接进入星桥的项目页，登录后可以点「帮点 Star」或「Fork 仓库」，不用再教对方从哪里找入口。',
         },
         {
           q: '在哪里查看我帮过谁、谁帮过我？',
@@ -238,7 +238,7 @@ export default {
   padding: 13px 13px 12px;
   border: 1px solid var(--sb-line);
   border-radius: 14px;
-  background: linear-gradient(180deg, #fbfcff 0%, #f6f8fd 100%);
+  background: linear-gradient(180deg, #fbf7ee 0%, #fbf6ec 100%);
 }
 
 .help-step-no {
@@ -281,12 +281,12 @@ export default {
   padding: 14px 15px;
   border: 1px solid var(--sb-line);
   border-radius: 15px;
-  background: #fbfcff;
+  background: #fbf7ee;
 }
 
 .help-rules {
-  border-color: #e6ebfb;
-  background: linear-gradient(180deg, #f8faff 0%, #f3f6ff 100%);
+  border-color: #eee4d3;
+  background: linear-gradient(180deg, #fbf7ee 0%, #f8f1e5 100%);
 }
 
 .help-rules h3,
@@ -319,7 +319,7 @@ export default {
   margin-top: 6px;
   border-radius: 50%;
   background: var(--sb-gold);
-  box-shadow: 0 0 0 3px rgba(242, 184, 75, 0.16);
+  box-shadow: 0 0 0 3px rgba(201, 155, 78, 0.16);
 }
 
 .help-rules p {
@@ -393,8 +393,8 @@ export default {
   gap: 14px;
   padding: 15px 16px;
   border-radius: 16px;
-  background: linear-gradient(155deg, #152b60 0%, #0b1634 68%, #09122b 100%);
-  box-shadow: 0 16px 32px -20px rgba(8, 18, 46, 0.55);
+  background: linear-gradient(155deg, #1b2c48 0%, #101b31 68%, #0d1729 100%);
+  box-shadow: 0 16px 32px -20px rgba(16, 27, 49, 0.55);
 }
 
 .help-cta-copy {
@@ -411,7 +411,7 @@ export default {
 }
 
 .help-cta-copy span {
-  color: rgba(221, 230, 255, 0.72);
+  color: rgba(243, 236, 221, 0.72);
   font-size: 12px;
   line-height: 1.6;
 }

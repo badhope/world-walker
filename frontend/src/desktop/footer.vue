@@ -6,7 +6,7 @@
         <span class="footer-name">StarBridge</span>
         <span class="footer-cn">星桥</span>
         <span class="footer-rule" aria-hidden="true"></span>
-        <span class="footer-slogan">星点成桥，让每一个开源项目都被看见</span>
+        <span class="footer-slogan">星点成桥，互相点亮认真做的项目</span>
       </div>
       <div class="footer-meta">
         <span>Based on EachStar · GPL-3.0</span>
@@ -52,11 +52,11 @@ export default {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: radial-gradient(
       560px 220px at 86% 0%,
-      rgba(43, 85, 230, 0.24),
+      rgba(31, 63, 110, 0.24),
       transparent 72%
     ),
-    linear-gradient(135deg, #0b1634 0%, #0d1b3f 55%, #09132d 100%);
-  color: rgba(227, 235, 255, 0.65);
+    linear-gradient(135deg, #101b31 0%, #132139 55%, #0d1729 100%);
+  color: rgba(243, 236, 221, 0.65);
 }
 
 .site-footer::before {
@@ -84,8 +84,8 @@ export default {
   background: linear-gradient(
     90deg,
     transparent 4%,
-    rgba(43, 85, 230, 0.7) 26%,
-    rgba(242, 184, 75, 0.7) 74%,
+    rgba(31, 63, 110, 0.7) 26%,
+    rgba(201, 155, 78, 0.7) 74%,
     transparent 96%
   );
   pointer-events: none;
@@ -116,10 +116,11 @@ export default {
 }
 
 .footer-name {
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 750;
-  letter-spacing: -0.015em;
+  color: #fbf7ee;
+  font-family: var(--sb-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .footer-cn {
@@ -133,12 +134,14 @@ export default {
   width: 1px;
   height: 12px;
   margin: 0 3px;
-  background: rgba(242, 184, 75, 0.45);
+  background: rgba(201, 155, 78, 0.45);
 }
 
 .footer-slogan {
   overflow: hidden;
-  color: rgba(227, 235, 255, 0.68);
+  font-family: var(--sb-font-serif-cn);
+  letter-spacing: 0.04em;
+  color: rgba(243, 236, 221, 0.7);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -148,7 +151,7 @@ export default {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  color: rgba(214, 225, 255, 0.48);
+  color: rgba(243, 236, 221, 0.48);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -167,7 +170,7 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: rgba(227, 235, 255, 0.76);
+  color: rgba(243, 236, 221, 0.76);
   font-weight: 600;
   transition: color 0.18s ease;
 }

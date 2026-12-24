@@ -19,23 +19,25 @@ export function getRepoFullName(title) {
 export function getCardShareUrl(card) {
   const origin =
     typeof window === 'undefined' ? 'https://starbridge.badhope.top' : window.location.origin
-  const type = card?.type && card.type !== 'GitHub' ? '&type=' + encodeURIComponent(card.type) : ''
-  return `${origin}/#/?card=${encodeURIComponent(card?.id ?? '')}${type}`
+  const id = card?.id
+  if (id === undefined || id === null || id === '') return `${origin}/`
+  const type = card?.type && card.type !== 'GitHub' ? '?type=' + encodeURIComponent(card.type) : ''
+  return `${origin}/s/${encodeURIComponent(id)}${type}`
 }
 
 export function getSiteShareMeta() {
   const url = getSiteShareUrl()
   return {
     isSite: true,
-    kicker: 'INVITE FRIENDS',
+    kicker: '星图邀约',
     title: '邀请朋友来星桥',
     desc:
-      '把 StarBridge 分享给做开源的朋友：你帮别人点亮 Star，对方也会回到提醒里帮你点一次。',
+      '把星桥分享给也在做开源的朋友。你替别人点一颗星，对方也能在回赞提醒里找到你。',
     mark: 'S',
     name: 'StarBridge · 星桥',
-    sub: '星点成桥，让认真做的开源项目被看见',
+    sub: '星点成桥，互相点亮认真做的项目',
     url,
-    shareText: 'StarBridge 星桥：开源项目互助社区，你帮我点 Star，我回帮你点。',
+    shareText: '我在 StarBridge 星桥放了自己的开源仓库，你帮我点个 Star，我也回你。',
   }
 }
 
@@ -44,15 +46,15 @@ export function getCardShareMeta(card) {
   const type = card?.type || 'GitHub'
   return {
     isSite: false,
-    kicker: 'SHARE PROJECT',
+    kicker: '递一个项目',
     title: '把这个项目递给朋友',
     desc:
-      '朋友打开链接、登录 GitHub 就能帮点 Star；等你帮过对方时，也会出现在对方的回赞提醒里。',
+      '朋友打开链接会先看到项目介绍和仓库，登录 GitHub 就能帮点 Star；对方发项目时，你也可以回点。',
     mark: (type === 'Gitee' ? 'G' : 'GitHub').slice(0, 1),
     name,
     sub: card?.context || `${type} 开源项目 · 来星桥互相点亮`,
     url: getCardShareUrl(card),
-    shareText: `我在 StarBridge 星桥分享了「${name}」，帮我点个 Star 吧，你发项目我也会回你。`,
+    shareText: `我在 StarBridge 星桥分享了「${name}」，帮我点个 Star 吧；你发项目我也会回你。`,
   }
 }
 

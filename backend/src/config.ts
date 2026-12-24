@@ -39,6 +39,7 @@ const serviceConfig = {
     'postgresql://starbridge:starbridge@localhost:5432/starbridge',
   cookieSecret: getCookieSecret(),
   corsOrigins: parseOrigins(process.env.CORS_ORIGIN),
+  publicSiteUrl: (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, ''),
   auth: {
     githubClientId: process.env.GITHUB_CLIENT_ID || '',
     githubClientSecret: process.env.GITHUB_CLIENT_SECRET || '',

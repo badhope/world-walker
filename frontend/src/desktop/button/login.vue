@@ -17,7 +17,7 @@
           <div class="auth-head">
             <BrandMark :size="36" class="auth-mark" />
             <div>
-              <span class="dialog-kicker">Welcome to StarBridge</span>
+              <span class="dialog-kicker">星桥 · 入口</span>
               <h2 class="dialog-title">登录星桥</h2>
             </div>
           </div>
@@ -34,7 +34,7 @@
 
       <div class="auth-body">
         <p class="auth-desc">
-          选择一个代码托管平台，一键登录。无需单独注册，也不会有繁琐的账号密码。
+          选一个代码托管平台，点一下就能登录，不用另设账号密码。
         </p>
 
         <div class="auth-options">
@@ -126,7 +126,7 @@ export default {
 }
 
 .auth-mark {
-  filter: drop-shadow(0 4px 8px rgba(11, 22, 52, 0.22));
+  filter: drop-shadow(0 4px 8px rgba(16, 27, 49, 0.22));
 }
 
 .auth-desc {
@@ -164,7 +164,7 @@ export default {
 .auth-option.active {
   border-color: var(--sb-primary);
   background: var(--sb-primary-soft);
-  box-shadow: 0 0 0 3px rgba(43, 85, 230, 0.12);
+  box-shadow: 0 0 0 3px rgba(31, 63, 110, 0.12);
 }
 
 .auth-option-icon {

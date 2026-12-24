@@ -7,23 +7,23 @@
         <svg class="head-orbit" viewBox="0 0 460 160" fill="none" aria-hidden="true">
           <path
             d="M10 142C92 52 180 18 246 16c78-2 150 34 204 118"
-            stroke="#2b55e6"
+            stroke="#1f3f6e"
             stroke-opacity="0.14"
             stroke-width="1.2"
           />
           <path
             d="M72 140c50-47 108-68 166-70 62-2 116 20 160 66"
-            stroke="#e99a12"
+            stroke="#b9791e"
             stroke-opacity="0.42"
             stroke-width="1.1"
             stroke-dasharray="1 7"
             stroke-linecap="round"
           />
-          <circle cx="246" cy="30" r="2.4" fill="#e99a12" fill-opacity="0.72" />
-          <circle cx="163" cy="57" r="1.7" fill="#2b55e6" fill-opacity="0.4" />
-          <circle cx="330" cy="55" r="1.7" fill="#2b55e6" fill-opacity="0.4" />
-          <circle cx="392" cy="101" r="1.5" fill="#e99a12" fill-opacity="0.6" />
-          <circle cx="101" cy="100" r="1.4" fill="#2b55e6" fill-opacity="0.35" />
+          <circle cx="246" cy="30" r="2.4" fill="#b9791e" fill-opacity="0.72" />
+          <circle cx="163" cy="57" r="1.7" fill="#1f3f6e" fill-opacity="0.4" />
+          <circle cx="330" cy="55" r="1.7" fill="#1f3f6e" fill-opacity="0.4" />
+          <circle cx="392" cy="101" r="1.5" fill="#b9791e" fill-opacity="0.6" />
+          <circle cx="101" cy="100" r="1.4" fill="#1f3f6e" fill-opacity="0.35" />
         </svg>
         <div class="page-head-copy">
           <div class="eyebrow">
@@ -34,8 +34,8 @@
           <p>
             {{
               myrepo
-                ? '管理你发布的仓库，随时补充简介，看看有多少人帮过你。'
-                : '同一作者的项目归在一起；帮喜欢的项目点亮 Star，也别忘了回 Star。'
+                ? '把仓库放在这里，也看看谁替你点亮过。'
+                : '同一作者的项目放在一起。帮别人的仓库点一颗星，自己的项目也会被看见。'
             }}
           </p>
         </div>
@@ -422,15 +422,15 @@ export default {
   min-height: 100vh;
   background: radial-gradient(
       960px 400px at 14% -160px,
-      rgba(43, 85, 230, 0.1),
+      rgba(31, 63, 110, 0.11),
       transparent 65%
     ),
     radial-gradient(
       560px 260px at 92% -110px,
-      rgba(233, 154, 18, 0.075),
+      rgba(185, 121, 30, 0.09),
       transparent 70%
     ),
-    var(--sb-bg);
+    transparent;
 }
 
 .main-content {
@@ -445,12 +445,25 @@ export default {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 28px;
+  margin-bottom: 26px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--sb-line);
+}
+
+.page-head::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 56px;
+  height: 2px;
+  background: var(--sb-star);
+  opacity: 0.78;
 }
 
 .head-orbit {
   position: absolute;
-  top: -40px;
+  top: -44px;
   right: 120px;
   width: 460px;
   height: 160px;
@@ -467,10 +480,11 @@ export default {
 .page-head h1 {
   margin: 0;
   color: var(--sb-ink);
+  font-family: var(--sb-font-serif-cn);
   font-size: 38px;
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  line-height: 1.16;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 1.22;
 }
 
 .page-head p {
@@ -495,14 +509,15 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px;
+  height: 30px;
+  padding: 0 10px;
   border: 1px solid var(--sb-line);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: var(--sb-shadow-sm);
+  border-radius: 6px;
+  background: rgba(253, 251, 245, 0.82);
   color: var(--sb-muted);
-  font-size: 12.5px;
+  font-family: var(--sb-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
@@ -520,7 +535,7 @@ export default {
 }
 
 .platform-dot.gitee {
-  background: #c71d23;
+  background: #b23a33;
 }
 
 .content-grid {

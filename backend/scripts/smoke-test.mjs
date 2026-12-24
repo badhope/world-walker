@@ -830,6 +830,47 @@ async function main() {
   assert.equal(res.json.code, 'CARD_NOT_FOUND')
   ok('分享详情拒绝非法 cardId 并为失效分享返回明确 404')
 
+  // ---------- 分享预览页 / 头像代理 / 限流 ----------
+  res = await api('GET', '/s/2')
+  assert.equal(res.status, 200)
+  assert.match(res.headers.get('content-type') || '', /text\/html/)
+  assert.match(res.text, /<meta property="og:title" content="bob\/demo · StarBridge 星桥">/)
+  assert.match(res.text, /<meta name="description" content="[^"]+">/)
+  assert.match(res.text, /<link rel="canonical" href="[^"]+\/s\/2">/)
+  assert.match(res.text, /<meta property="og:image" content="[^"]+\/og-cover\.png">/)
+  assert.match(res.text, /location\.replace\("\/#\/\?card=2"\)/)
+  ok('分享页 /s/:id 输出项目级标题、简介、封面与 OG 元信息，并跳回站内项目页')
+
+  res = await api('GET', '/s/99999')
+  assert.equal(res.status, 404)
+  assert.match(res.text, /这个项目不在这里了/)
+  res = await api('GET', '/s/abc')
+  assert.equal(res.status, 404)
+  ok('失效或非法分享地址返回 404 预览页而不跳转')
+
+  res = await api('GET', '/api/avatar?src=' + encodeURIComponent('https://evil.example/a.png'))
+  assert.equal(res.status, 400)
+  assert.equal(res.json.code, 'INVALID_AVATAR_URL')
+  res = await api('GET', '/api/avatar?src=' + encodeURIComponent('http://avatars.githubusercontent.com/u/1'))
+  assert.equal(res.status, 400)
+  ok('头像代理只接受官方域名的 HTTPS 地址')
+
+  for (let i = 0; i < 30; i += 1) {
+    res = await api('POST', '/api/card/quickstar', {
+      headers: { 'X-Forwarded-For': '203.0.113.77' },
+      body: { type: 'GitHub', cardId: '2' },
+    })
+    assert.equal(res.status, 401)
+  }
+  res = await api('POST', '/api/card/quickstar', {
+    headers: { 'X-Forwarded-For': '203.0.113.77' },
+    body: { type: 'GitHub', cardId: '2' },
+  })
+  assert.equal(res.status, 429)
+  assert.equal(res.json.code, 'RATE_LIMITED')
+  assert.equal(res.headers.get('retry-after') !== null, true)
+  ok('写接口超过频率阈值后返回 429 与 Retry-After')
+
   console.log(`\n全部通过：${passed} 项检查 ✅`)
 }
 

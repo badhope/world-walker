@@ -7,9 +7,9 @@
 国内访问采用「香港 443 入口 → SSH 反向隧道 → 北京源站」结构。`badhope.top` 未备案，大陆服务器直接暴露 443 存在按 SNI 拦截的风险，因此由香港节点承接标准 443，源站和数据仍留在北京。
 
 - **域名**：`starbridge.badhope.top` 的 A 记录指向香港入口 `83.229.127.54`（TTL 600）。`_acme-challenge.starbridge` 的 acme-dns CNAME 保留给北京源站的 DNS-01 续期。
-- **香港入口**：Nginx 监听 `80` / `443`。`80` 将 HTTP 跳转到 HTTPS，并保留 `/.well-known/acme-challenge/`（webroot `/var/www/certbot`）给 HTTP-01 续期；`443` 终结 TLS 后反代到 `https://127.0.0.1:18444`（`proxy_ssl_name starbridge.badhope.top`）。
-- **反向隧道**：北京源站 `ubuntu` 用户的 `starbridge-hk-tunnel.service`（`systemd --user`）使用 `/home/ubuntu/.ssh/id_ed25519_starbridge_hk` 连接香港 `root@83.229.127.54:53631`，通过 `-R 127.0.0.1:18444:127.0.0.1:443` 把香港回环 `18444` 转发到北京源站 Nginx `443`；`Restart=always` 断线自动重连。
-- **北京源站**：`152.136.227.85`（Ubuntu 24.04，2GB）。Nginx 仍监听 `80` / `443`，`443` 提供静态前端，并把 `/api`、`/oauth` 反代到 `127.0.0.1:3051`。它同时作为香港入口的回源和 DNS 缓存过渡期的直连后备；同机 `8080` 端口的 `vehicle-management` 站点保持不变。
+- **香港入口**：Nginx 监听 `80` / `443`。`80` 将 HTTP 跳转到 HTTPS，并保留 `/.well-known/acme-challenge/`（webroot `/var/www/certbot`）给 HTTP-01 续期；`443` 终结 TLS 后，普通请求反代到 `https://127.0.0.1:18444`（`proxy_ssl_name starbridge.badhope.top`），`/s/` 分享预览经 `127.0.0.1:18445` 直连北京后端 `3051`，`/index.html` 在入口覆盖 `Cache-Control: no-cache, must-revalidate`。
+- **反向隧道**：北京源站 `ubuntu` 用户的 `starbridge-hk-tunnel.service`（`systemd --user`）使用 `/home/ubuntu/.ssh/id_ed25519_starbridge_hk` 连接香港 `root@83.229.127.54:53631`，同时建立 `-R 127.0.0.1:18444:127.0.0.1:443`（香港回环 `18444` → 北京 Nginx `443`）与 `-R 127.0.0.1:18445:127.0.0.1:3051`（香港回环 `18445` → 北京后端 `3051`）；`Restart=always` 断线自动重连。
+- **北京源站**：`152.136.227.85`（Ubuntu 24.04，2GB）。Nginx 仍监听 `80` / `443`，`443` 提供静态前端，并把 `/api`、`/oauth`、`/s/` 反代到 `127.0.0.1:3051`，`index.html` 使用 `Cache-Control: no-cache, must-revalidate`；它同时作为香港入口普通请求的回源和 DNS 缓存过渡期的直连后备。同机 `8080` 端口的 `vehicle-management` 站点保持不变。
 - **后端**：`/home/ubuntu/starbridge-public/backend`，`starbridge-public-backend.service`（ubuntu `systemd --user`），监听 `3051`，连接本机 PostgreSQL `127.0.0.1:5432`。
 - **前端静态文件**：`/home/ubuntu/starbridge-public/frontend`。
 - **证书**：
@@ -38,11 +38,13 @@
 ```bash
 # 公共入口（应解析到 83.229.127.54 并返回 200）
 curl -sS https://starbridge.badhope.top/api/health
+curl -sSI https://starbridge.badhope.top/s/7 | head -8
+curl -sSI https://starbridge.badhope.top/index.html | grep -i cache-control
 curl -sS 'https://starbridge.badhope.top/api/card?type=GitHub&start=0' | head -c 300
 
 # 香港入口（root）
 nginx -t && systemctl is-active nginx certbot.timer
-ss -lntp | grep 18444
+ss -lntp | grep -E "1844[45]"
 tail -n 30 /var/log/nginx/starbridge-hk.err
 
 # 北京源站（ubuntu）

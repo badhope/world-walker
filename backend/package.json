@@ -1,6 +1,6 @@
 {
   "name": "starbridge-backend",
-  "version": "2.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "StarBridge (星桥) 开源项目互助社区后端",
   "license": "GPL-3.0",

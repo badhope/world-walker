@@ -3,12 +3,12 @@
     <div class="login-card-top">
       <div class="login-brand">
         <BrandMark :size="34" class="login-mark" />
-        <span class="eyebrow login-eyebrow">JOIN STARBRIDGE</span>
+        <span class="eyebrow login-eyebrow">OBSERVATORY · 夜间开放</span>
       </div>
       <span class="login-badge">星点成桥</span>
     </div>
-    <h2>登录后，开始互相点亮</h2>
-    <p>使用 {{ giteeEnabled ? 'GitHub 或 Gitee' : 'GitHub' }} 账号一键登录。发布仓库完全免费；为别人点亮 Star，对方帮过你时也会收到回赞提醒。</p>
+    <h2>登录后，把仓库递到广场</h2>
+    <p>用 {{ giteeEnabled ? 'GitHub 或 Gitee' : 'GitHub' }} 一键登录，不用另记密码。把公开仓库放上来，也顺手帮别人的项目点一颗星。</p>
     <div class="login-actions">
       <button
         class="sb-btn sb-btn-block login-btn login-btn-star"
@@ -71,19 +71,19 @@ export default {
   padding: 20px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 22px;
+  border-radius: 16px;
   background: radial-gradient(
       230px 170px at 92% 0%,
-      rgba(74, 118, 255, 0.35),
+      rgba(73, 104, 143, 0.24),
       transparent 72%
     ),
     radial-gradient(
       220px 160px at 0% 100%,
-      rgba(242, 184, 75, 0.13),
+      rgba(201, 155, 78, 0.13),
       transparent 70%
     ),
-    linear-gradient(155deg, #152b60 0%, #0b1634 58%, #09122b 100%);
-  box-shadow: 0 20px 38px -20px rgba(8, 18, 46, 0.55),
+    linear-gradient(155deg, #1b2c48 0%, #101b31 58%, #0d1729 100%);
+  box-shadow: 0 20px 38px -20px rgba(16, 27, 49, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
@@ -131,14 +131,16 @@ export default {
 .login-eyebrow {
   margin-bottom: 0;
   color: var(--sb-gold);
+  font-size: 10px;
+  letter-spacing: 0.14em;
 }
 
 .login-badge {
   flex-shrink: 0;
   padding: 4px 8px;
-  border: 1px solid rgba(242, 184, 75, 0.28);
+  border: 1px solid rgba(201, 155, 78, 0.28);
   border-radius: 999px;
-  background: rgba(242, 184, 75, 0.1);
+  background: rgba(201, 155, 78, 0.1);
   color: var(--sb-gold-soft);
   font-size: 10px;
   font-weight: 600;
@@ -148,16 +150,17 @@ export default {
 
 .login-card h2 {
   margin: 0;
-  color: #f8faff;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.35;
+  color: #fbf7ee;
+  font-family: var(--sb-font-serif-cn);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.4;
 }
 
 .login-card p {
   margin: 8px 0 16px;
-  color: rgba(221, 230, 255, 0.72);
+  color: rgba(243, 236, 221, 0.72);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -175,10 +178,10 @@ export default {
 }
 
 .login-btn-star {
-  color: #1a223b;
-  background: linear-gradient(180deg, #ffd47d 0%, #f2b84b 100%);
-  box-shadow: 0 1px 2px rgba(11, 22, 52, 0.25),
-    0 10px 22px -10px rgba(242, 184, 75, 0.65),
+  color: #1a1d26;
+  background: linear-gradient(180deg, #dfc08a 0%, #c99b4e 100%);
+  box-shadow: 0 1px 2px rgba(16, 27, 49, 0.25),
+    0 10px 22px -10px rgba(201, 155, 78, 0.65),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
@@ -189,7 +192,7 @@ export default {
 .login-btn-glass {
   border-color: rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.06);
-  color: #f0f4ff;
+  color: #f7efe2;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 

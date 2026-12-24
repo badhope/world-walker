@@ -71,7 +71,7 @@
       </div>
 
       <p class="share-tip">
-        好友打开链接、登录 GitHub 就能帮点 Star。若在微信内打不开登录页，点右上角「在浏览器打开」后再试。
+        好友打开链接会先看到项目介绍，点进星桥登录 GitHub 就能帮点 Star。微信内若打不开登录页，用右上角「在浏览器打开」再试。
       </p>
     </div>
   </el-dialog>
@@ -160,7 +160,7 @@ export default {
   padding: 13px 14px;
   border: 1px solid var(--sb-line);
   border-radius: 16px;
-  background: linear-gradient(180deg, #fbfcff 0%, #f5f7fd 100%);
+  background: linear-gradient(180deg, #fbf7ee 0%, #fbf6ec 100%);
 }
 
 .share-dialog .share-preview-mark {
@@ -170,9 +170,9 @@ export default {
   height: 44px;
   flex-shrink: 0;
   border-radius: 13px;
-  background: linear-gradient(155deg, #1a2f68 0%, var(--sb-navy) 100%);
+  background: linear-gradient(155deg, #1b2d4a 0%, var(--sb-navy) 100%);
   color: var(--sb-gold-soft);
-  box-shadow: 0 8px 18px rgba(11, 22, 52, 0.18);
+  box-shadow: 0 8px 18px rgba(16, 27, 49, 0.18);
 }
 
 .share-dialog .share-preview-mark.is-site {
@@ -232,7 +232,7 @@ export default {
 
 .share-dialog .share-link-row:focus-within {
   border-color: var(--sb-primary);
-  box-shadow: 0 0 0 3px rgba(43, 85, 230, 0.13);
+  box-shadow: 0 0 0 3px rgba(31, 63, 110, 0.13);
 }
 
 .share-dialog .share-link-text {
@@ -263,7 +263,7 @@ export default {
 }
 
 .share-dialog .share-copy-inline:hover {
-  background: #dfe8ff;
+  background: #eadfcd;
 }
 
 .share-dialog .share-actions {

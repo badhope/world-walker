@@ -3,23 +3,23 @@
     <svg class="shared-orbit" viewBox="0 0 420 180" fill="none" aria-hidden="true">
       <path
         d="M4 156C82 66 168 30 236 32c72 2 132 38 178 120"
-        stroke="#7c98ff"
+        stroke="#c99b4e"
         stroke-opacity="0.32"
         stroke-width="1.2"
       />
       <path
         d="M58 154c48-50 102-74 158-76 58-2 108 20 148 68"
-        stroke="#f2b84b"
+        stroke="#c99b4e"
         stroke-opacity="0.5"
         stroke-width="1.1"
         stroke-dasharray="1 7"
         stroke-linecap="round"
       />
-      <circle cx="236" cy="42" r="2.6" fill="#ffe3a3" />
-      <circle cx="150" cy="72" r="1.8" fill="#9eb6ff" fill-opacity="0.75" />
-      <circle cx="330" cy="70" r="1.8" fill="#9eb6ff" fill-opacity="0.6" />
-      <circle cx="382" cy="116" r="1.6" fill="#f2b84b" fill-opacity="0.8" />
-      <circle cx="88" cy="112" r="1.4" fill="#9eb6ff" fill-opacity="0.5" />
+      <circle cx="236" cy="42" r="2.6" fill="#ead2a4" />
+      <circle cx="150" cy="72" r="1.8" fill="#d8c091" fill-opacity="0.75" />
+      <circle cx="330" cy="70" r="1.8" fill="#d8c091" fill-opacity="0.6" />
+      <circle cx="382" cy="116" r="1.6" fill="#c99b4e" fill-opacity="0.8" />
+      <circle cx="88" cy="112" r="1.4" fill="#d8c091" fill-opacity="0.5" />
     </svg>
 
     <div v-if="loading" class="shared-loading">
@@ -180,12 +180,12 @@ export default {
   border-radius: 22px;
   background: radial-gradient(
       520px 220px at 88% -40%,
-      rgba(242, 184, 75, 0.24),
+      rgba(201, 155, 78, 0.24),
       transparent 65%
     ),
-    linear-gradient(135deg, #0b1634 0%, #13275a 55%, #1b336f 100%);
+    linear-gradient(135deg, #101b31 0%, #14233d 55%, #1d304e 100%);
   color: #ffffff;
-  box-shadow: 0 18px 44px rgba(11, 22, 52, 0.22);
+  box-shadow: 0 18px 44px rgba(16, 27, 49, 0.22);
 }
 
 .shared-orbit {
@@ -219,7 +219,7 @@ export default {
   height: 6px;
   border-radius: 50%;
   background: var(--sb-gold);
-  box-shadow: 0 0 0 4px rgba(242, 184, 75, 0.16);
+  box-shadow: 0 0 0 4px rgba(201, 155, 78, 0.16);
 }
 
 .shared-heading {
@@ -270,7 +270,7 @@ export default {
   align-items: center;
   gap: 5px 12px;
   margin-top: 4px;
-  color: rgba(226, 235, 255, 0.68);
+  color: rgba(243, 236, 221, 0.68);
   font-size: 12px;
 }
 
@@ -312,7 +312,7 @@ export default {
   max-width: 640px;
   margin: 12px 0 0;
   overflow: hidden;
-  color: rgba(234, 240, 255, 0.82);
+  color: rgba(243, 236, 221, 0.82);
   font-size: 13.5px;
   line-height: 1.68;
   -webkit-box-orient: vertical;
@@ -324,7 +324,7 @@ export default {
   max-width: 640px;
   margin: 6px 0 0;
   overflow: hidden;
-  color: rgba(214, 225, 255, 0.58);
+  color: rgba(243, 236, 221, 0.58);
   font-size: 12px;
   line-height: 1.6;
   -webkit-box-orient: vertical;
@@ -333,7 +333,7 @@ export default {
 
 .shared-invite {
   margin: 6px 0 0;
-  color: rgba(214, 225, 255, 0.55);
+  color: rgba(243, 236, 221, 0.55);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -365,14 +365,14 @@ export default {
 
 .shared-actions :deep(.sb-btn-primary) {
   border-color: transparent;
-  background: linear-gradient(180deg, #ffd57d 0%, var(--sb-gold) 100%);
+  background: linear-gradient(180deg, #dfc08a 0%, var(--sb-gold) 100%);
   color: #172341;
-  box-shadow: 0 8px 20px rgba(242, 184, 75, 0.24);
+  box-shadow: 0 8px 20px rgba(201, 155, 78, 0.24);
 }
 
 .shared-actions :deep(.sb-btn-primary:hover) {
-  background: linear-gradient(180deg, #ffdd93 0%, #f6c25c 100%);
-  color: #121c35;
+  background: linear-gradient(180deg, #ead1a1 0%, #c99b4e 100%);
+  color: #101b31;
 }
 
 .shared-actions :deep(.sb-btn-primary .app-icon) {
@@ -383,7 +383,7 @@ export default {
   height: 40px;
   border-color: rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.1);
-  color: #e8eeff;
+  color: #f2eadb;
   opacity: 1;
 }
 
@@ -391,7 +391,7 @@ export default {
   min-width: 82px;
   border-color: rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.08);
-  color: #e8eeff;
+  color: #f2eadb;
 }
 
 .shared-actions :deep(.share-trigger:hover) {
@@ -403,7 +403,7 @@ export default {
   min-width: 96px;
   border-color: rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.08);
-  color: #e8eeff;
+  color: #f2eadb;
   text-decoration: none;
 }
 
@@ -422,10 +422,10 @@ export default {
   justify-content: center;
   height: 40px;
   padding: 0 13px;
-  border: 1px solid rgba(242, 184, 75, 0.3);
+  border: 1px solid rgba(201, 155, 78, 0.3);
   border-radius: 11px;
-  background: rgba(242, 184, 75, 0.14);
-  color: #ffe3a3;
+  background: rgba(201, 155, 78, 0.14);
+  color: #ead2a4;
   font-size: 12.5px;
   font-weight: 650;
   white-space: nowrap;
@@ -435,7 +435,7 @@ export default {
   padding: 3px 2px;
   border: 0;
   background: transparent;
-  color: rgba(214, 225, 255, 0.55);
+  color: rgba(243, 236, 221, 0.55);
   font-size: 12px;
   cursor: pointer;
   transition: color 0.18s ease;
@@ -472,7 +472,7 @@ export default {
 
 .shared-error-desc {
   margin: 6px 0 0;
-  color: rgba(226, 235, 255, 0.72);
+  color: rgba(243, 236, 221, 0.72);
   font-size: 13px;
   line-height: 1.65;
 }

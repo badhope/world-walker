@@ -5,7 +5,7 @@
       <span class="m-footer-name">StarBridge</span>
       <span class="m-footer-cn">星桥</span>
     </div>
-    <p class="m-footer-slogan">星点成桥，让每一个开源项目都被看见</p>
+    <p class="m-footer-slogan">星点成桥，互相点亮认真做的项目</p>
     <p class="m-footer-meta">Based on EachStar · GPL-3.0 · v{{ version }}</p>
     <div class="m-footer-actions">
       <a
@@ -50,10 +50,10 @@ export default {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: radial-gradient(
       360px 180px at 78% 0%,
-      rgba(43, 85, 230, 0.26),
+      rgba(31, 63, 110, 0.26),
       transparent 72%
     ),
-    linear-gradient(145deg, #0b1634 0%, #0d1b3f 58%, #09132d 100%);
+    linear-gradient(145deg, #101b31 0%, #132139 58%, #0d1729 100%);
   text-align: center;
 }
 
@@ -85,8 +85,8 @@ export default {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(43, 85, 230, 0.65) 30%,
-    rgba(242, 184, 75, 0.72) 72%,
+    rgba(31, 63, 110, 0.65) 30%,
+    rgba(201, 155, 78, 0.72) 72%,
     transparent
   );
 }
@@ -97,8 +97,11 @@ export default {
   gap: 8px;
   color: #ffffff;
   font-size: 14px;
-  font-weight: 750;
-  letter-spacing: -0.015em;
+  font-family: var(--sb-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fbf7ee;
 }
 
 .m-footer-mark {
@@ -114,13 +117,15 @@ export default {
 
 .m-footer-slogan {
   margin: 8px 0 0;
-  color: rgba(227, 235, 255, 0.7);
+  color: rgba(243, 236, 221, 0.72);
+  font-family: var(--sb-font-serif-cn);
   font-size: 12px;
+  letter-spacing: 0.04em;
 }
 
 .m-footer-meta {
   margin: 4px 0 0;
-  color: rgba(214, 225, 255, 0.48);
+  color: rgba(243, 236, 221, 0.48);
   font-size: 11px;
 }
 

@@ -116,10 +116,10 @@ export default {
   position: sticky;
   top: 0;
   z-index: 40;
-  border-bottom: 1px solid rgba(231, 234, 243, 0.9);
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: saturate(180%) blur(18px);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border-bottom: 1px solid rgba(226, 219, 204, 0.92);
+  background: rgba(253, 251, 245, 0.92);
+  backdrop-filter: saturate(140%) blur(16px);
+  -webkit-backdrop-filter: saturate(140%) blur(16px);
 }
 
 .m-header::before {
@@ -132,8 +132,8 @@ export default {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(43, 85, 230, 0.55) 24%,
-    rgba(242, 184, 75, 0.78) 76%,
+    rgba(31, 63, 110, 0.55) 24%,
+    rgba(201, 155, 78, 0.78) 76%,
     transparent
   );
   pointer-events: none;
@@ -174,6 +174,6 @@ export default {
 
 .m-help-btn:active {
   color: var(--sb-ink);
-  background: #f2f4f7;
+  background: #f2ede3;
 }
 </style>

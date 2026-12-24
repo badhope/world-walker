@@ -1,7 +1,7 @@
 <div align="center">
   <img src="imgs/logo.png" alt="StarBridge logo" width="140" />
   <h1>StarBridge · 星桥</h1>
-  <p><b>星点成桥，让每一个开源项目都被看见。</b></p>
+  <p><b>星点成桥，互相点亮认真做的项目。</b></p>
   <p>开发者互相发现开源项目、你帮我点 Star、我帮你点回去的开源互助社区。</p>
   <p>
     <img src="https://img.shields.io/badge/license-GPL--3.0-orange?style=flat-square" alt="license" />
@@ -28,7 +28,7 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - 发现页按作者把同一个人的仓库收进同一组，并在组头显示作者、仓库数量与「你已帮点 X / Y」，同组卡片只显示仓库名，谁帮过谁一目了然；
 - 按 **1:1 对等** 计算：别人帮过我几次，我就回 Star 几次；没有货币、没有悬赏价格，只有「你帮我点，我帮你点回去」；
 - 每个仓库卡片和整站都带分享入口：支持手机系统分享与一键复制链接，好友打开分享链接会看到专门的落地卡片，登录后即可直接帮点 Star，登录回跳也不会丢失该仓库；
-- 支持 GitHub / Gitee 两套账号体系、桌面端与移动端自适应，以及统一的浅色现代界面与「星夜蓝 × 星光金」品牌视觉。
+- 支持 GitHub / Gitee 两套账号体系、桌面端与移动端自适应，以及统一的「星图手记」品牌视觉：暖纸、墨蓝与黄铜星光。
 
 > 本项目以 [FTLIKON/EachStar](https://github.com/FTLIKON/EachStar) 为蓝本重构并更名，遵循 **GPL-3.0** 许可证。原项目最后更新停在 2022 年，这次把依赖、构建、安全、数据一致性都修到了 2026 年能直接部署的状态。
 
@@ -104,7 +104,7 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 
 ### 6. 品牌重塑
 
-- 全新名字 **StarBridge · 星桥**（星点连成桥，让好项目与愿意点 Star 的人相遇），品牌口号「星点成桥，让每一个开源项目都被看见」。
+- 全新名字 **StarBridge · 星桥**（星点连成桥，让好项目与愿意点 Star 的人相遇），当前品牌口号「星点成桥，互相点亮认真做的项目」。
 - 自绘矢量品牌标：深蓝圆角夜空 + 蓝星光晕 + 金色拱桥与四角星节点，内联 SVG 组件 `BrandMark` 贯穿页头、登录弹窗、页脚与移动抽屉；favicon 同步为 SVG + 多尺寸 ICO。
 - 全站 UI、标题、包名、目录名去掉 EachStar 痕迹；删除了原站长的 ICP 备案号、QQ 群、QQ 二维码、个人邮箱等不属于本项目的对外信息。
 - 「本站已开源」链接改为 `VITE_REPO_URL` 可配置，没填时自动隐藏。
@@ -118,7 +118,7 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - **移动端**：`60px` 粘性顶栏、独立圆角仓库卡片与全宽「帮点 Star」按钮、右侧账户抽屉（互助提示 + 导航 + 退出登录）、右下角「+ 发布仓库」悬浮按钮；发布与编辑使用全屏表单，和桌面端共用同一套表单与互助说明。
 - **细节修复**：补齐事件总线 `bus.off` 清理，避免组件重复挂载后重复刷新；发布成功后重置表单；平台切换增加冷却时间与加载态；所有按钮补齐可读文案与状态（登录 / 已帮点 / 保存中 / 冷却中）。
 
-### 8. 品牌视觉打磨（星点成桥）
+### 8. 品牌视觉打磨（星点成桥，历史阶段）
 
 - **品牌标识**：新增 `components/BrandMark.vue` 内联矢量标与 `assets/images/starbridge-mark.svg` 静态矢量文件——深蓝圆角夜空、蓝星光晕、金色拱桥与四角星节点；`BrandLogo.vue` 改用矢量标并重排字标，`imgs/logo.png` 与 favicon 全部替换。
 - **品牌色板**：确立「星夜蓝 `#0b1634` × 星光蓝 `#2b55e6` × 星光金 `#f2b84b`」体系，保留浅灰白阅读基底；蓝色承担主操作，金色承担星点、发布与回 Star 标识。重写 `app.scss` 设计 token，并同步 Element Plus 主色、输入框、弹窗、遮罩与文字选中样式。
@@ -151,14 +151,23 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - **兼容升级**：后端启动时执行幂等 `ensureSchema()`，自动为 `cards` 增加 `repo_meta` / `repo_meta_at`，并创建 `user_fork` 表与索引；`backend/createTables.sql` 已同步，不需要手工停机迁移。
 - **验证边界**：线上已验证 GitHub 元数据抓取、按作者分组、自有项目置灰态、访客态 Star / Fork 按钮与手机端 360 / 390px 布局；Fork 真实上游写入与登录态按钮交互通过接口实现与本地 mock 验证，未使用第二账号对真实第三方仓库做端到端 Fork。
 
+### 11. 星图手记品牌与体验完善（0.0.1，当前线上版本）
+
+- **品牌重塑**：从高饱和蓝白渐变模板转向更克制的「星图手记 / 夜间天文台」气质——暖纸底 `#f3efe5`、墨蓝主色 `#1f3f6e`、黄铜星光 `#b9791e`，标题使用中文衬线，正文保持清晰无衬线，辅以等宽小标签、细线、星图点阵与桥形弧线；重绘 `BrandMark` 与 favicon，新增 1200×630 分享封面 `frontend/public/og-cover.png`，页头、导航、登录卡、页脚与弹窗文案同步改为更自然具体的人话。
+- **分享预览**：项目分享链接改为 `/s/:id`（Gitee 带 `?type=Gitee`），服务端输出项目级 `<title>`、描述、Canonical、Open Graph / Twitter Card 与封面，并自动跳转到站内 `/#/?card=id`（兼容原有 hash 分享链接）；失效或非法链接显示带品牌样式的 404 预览页。站点 `index.html` 同步补齐站点级 OG / Twitter 元信息。
+- **国内头像加速**：新增 `GET /api/avatar?src=`，只代理 `avatars.githubusercontent.com` 与 `portrait.gitee.com` 的 HTTPS 头像，不跟随重定向，限制类型与 1MB 大小，带 12 小时内存缓存与并发合并；前端统一走 `lib/avatar.js`，代理失败时无缝回退首字母头像。
+- **作者在详情内管理项目**：自己的项目打开站内详情后可直接「编辑」「删除」，无需回到「我的仓库」；编辑保存后详情原地刷新，删除后弹窗关闭并同步刷新列表。
+- **写接口限流**：按登录用户计数（未登录按 IP），Star 30 次/分钟、Fork 20 次/分钟、发布/编辑 20 次/10 分钟、删除 15 次/10 分钟，超限返回 429 `{ code: 'RATE_LIMITED' }` 与 `Retry-After`；头像代理 300 次/分钟、分享预览 180 次/分钟。
+- **工程收尾**：版本统一为 `0.0.1`；新增 GitHub Actions CI（PostgreSQL 服务 + 前后端构建 + 后端 74 项冒烟断言）；北京源站 Nginx 为 `/s/` 增加反代并为 `index.html` 设置 `Cache-Control: no-cache, must-revalidate`；冒烟脚本补充分享预览、头像代理白名单与限流断言。
+
 ## 技术栈
 
 - 前端：Vue 3 + Vite 8 + Element Plus + Vue Router（hash 模式）+ axios；按 UA 自动进入桌面版 / 移动版。
 - 后端：Koa 3 + @koa/router + koa-body + TypeScript 5.9 + pg；Node 22+ 运行。
 - 数据库：PostgreSQL（初始化脚本 `backend/createTables.sql`）。
-- 部署：Docker Compose 编排 **PostgreSQL + 后端 + Caddy（静态站点 + 反代 + 自动 HTTPS）**。
+- 部署：线上采用 **香港 443 入口 → SSH 反向隧道 → 北京源站（Nginx 标准 HTTPS + 用户态 Node 后端 + PostgreSQL）**；仓库同时保留 Docker Compose（PostgreSQL + 后端 + Caddy）供自托管选用，详见 [`deploy/production/README.md`](deploy/production/README.md)。
 
-## 一键部署（推荐）
+## Docker Compose 自托管（可选）
 
 前提：一台装了 Docker 与 `docker compose` 插件的服务器，一个已把 A 记录解析到服务器的域名，防火墙放行 80 / 443。
 
@@ -205,6 +214,7 @@ docker compose logs -f web # 看 Caddy 是否成功签发证书
 | `GITHUB_REDIRECT_PATH` | 登录成功后跳回的前端地址，如 `https://你的域名/` |
 | `GITEE_*` | 同上，Gitee 可选 |
 | `CORS_ORIGIN` | 额外允许跨域的前端地址，逗号分隔；同域部署留空 |
+| `PUBLIC_SITE_URL` | 分享页与 OG 里的公开站点地址，如 `https://starbridge.badhope.top`；留空时按请求 Host 推断 |
 | `VITE_SITE_NAME` | 站点名，默认 `StarBridge` |
 | `VITE_REPO_URL` | 页脚/公告“本站已开源”链接，填你的仓库地址；留空则隐藏图标 |
 
@@ -214,9 +224,9 @@ docker compose logs -f web # 看 Caddy 是否成功签发证书
 
 - 线上地址：**https://starbridge.badhope.top**
 - 域名：A 记录指向香港入口 `83.229.127.54`，避开未备案域名直连大陆 443 的 SNI 拦截；业务与数据仍只在北京源站 `152.136.227.85`
-- 香港入口：Nginx 监听 `80` / `443`，HTTP 跳转 HTTPS、HTTP-01 自动续期证书，`443` 反代到 SSH 反向隧道的 `127.0.0.1:18444`
-- 反向隧道：北京 `starbridge-hk-tunnel.service`（ubuntu `systemd --user`）断线自动重连，把香港回环 `18444` 转发到北京源站 Nginx `443`
-- 北京源站：Nginx 提供静态前端 + `/api`、`/oauth` 反代到 `127.0.0.1:3051`；后端 `starbridge-public-backend.service`（ubuntu `systemd --user`），前端在 `/home/ubuntu/starbridge-public/frontend`
+- 香港入口：Nginx 监听 `80` / `443`，HTTP 跳转 HTTPS、HTTP-01 自动续期证书；`443` 普通请求反代到 SSH 反向隧道的 `127.0.0.1:18444`，`/s/` 分享预览经 `127.0.0.1:18445` 直连北京后端，`/index.html` 在入口设置 `Cache-Control: no-cache, must-revalidate`
+- 反向隧道：北京 `starbridge-hk-tunnel.service`（ubuntu `systemd --user`）断线自动重连，把香港回环 `18444` 转发到北京源站 Nginx `443`、`18445` 转发到北京后端 `3051`
+- 北京源站：Nginx 提供静态前端 + `/api`、`/oauth`、`/s/` 反代到 `127.0.0.1:3051`，并为 `index.html` 设置 `Cache-Control: no-cache, must-revalidate`（作为直连后备）；后端 `starbridge-public-backend.service`（ubuntu `systemd --user`），前端在 `/home/ubuntu/starbridge-public/frontend`
 - 证书：香港入口 Let's Encrypt HTTP-01（`certbot.timer` 自动续期）；北京源站 Let's Encrypt DNS-01（`starbridge-cert-renew.timer` 自动续期并重载 Nginx）
 
 完整架构、配置文件和运维命令见 [`deploy/production/README.md`](deploy/production/README.md)。
@@ -268,7 +278,9 @@ npm run build          # 输出 dist/，可直接交给任意静态服务器
 npm run preview        # 本地预览构建产物（带 /api 代理）
 ```
 
-`backend/scripts/smoke-test.mjs` 覆盖 70 项检查：数据库已移除货币字段、Cookie 签名与伪造防护、账号类型越权、免费发布、改卡 / 删卡归属校验与历史互助保留、帮点 Star、多人帮点、重复帮点与并发重复约束、按作者分组列表（不泄漏 userId、`isOwner` / `starred` 状态）、按作者分组搜索与排序、仓库元数据与 Fork、我的互助总览与互助记录、项目详情（帮点伙伴与同作者其他项目且不泄漏 userId）、CORS 白名单，以及按次数 1:1 对等的回 Star 提醒（含对方暂无可回仓库、新发布仓库后立刻可回等边界）。**真实 GitHub / Gitee 一键 Star 需要配置你自己的 OAuth App 并用真实账号登录测试**；冒烟测试里对「外部 Star 失败」路径做了验证（返回 502 且不写 `user_star`）。
+仓库内置 GitHub Actions（`.github/workflows/ci.yml`）：在带 PostgreSQL 16 服务的 Ubuntu runner 上安装并构建前后端，启动后端执行完整冒烟测试。
+
+`backend/scripts/smoke-test.mjs` 覆盖 74 项检查：数据库已移除货币字段、Cookie 签名与伪造防护、账号类型越权、免费发布、改卡 / 删卡归属校验与历史互助保留、帮点 Star、多人帮点、重复帮点与并发重复约束、按作者分组列表（不泄漏 userId、`isOwner` / `starred` 状态）、按作者分组搜索与排序、仓库元数据与 Fork、我的互助总览与互助记录、项目详情（帮点伙伴与同作者其他项目且不泄漏 userId）、CORS 白名单、分享预览页 `/s/:id` 的 OG 元信息与 404 处理、头像代理域名/协议白名单、写接口限流 429，以及按次数 1:1 对等的回 Star 提醒（含对方暂无可回仓库、新发布仓库后立刻可回等边界）。**真实 GitHub / Gitee 一键 Star 需要配置你自己的 OAuth App 并用真实账号登录测试**；冒烟测试里对「外部 Star 失败」路径做了验证（返回 502 且不写 `user_star`）。
 
 ## 接口一览
 
@@ -284,10 +296,14 @@ npm run preview        # 本地预览构建产物（带 /api 代理）
 | GET | `/api/card/activity?type=GitHub` | 我的互助记录：我帮点过的 Star 与我 Fork 过的仓库（最近 50 条） |
 | GET | `/api/card/detail?type=GitHub&cardId=1` | 项目详情：完整项目信息、最近帮点 / Fork 伙伴（各最多 8 位）、同作者其他项目（最多 12 个）与当前登录者操作状态 |
 | POST | `/api/card` | 发布 / 修改卡片（`cardId` 存在即修改），只需要 `title` 与选填 `context`，需要登录 |
+| GET | `/s/:id?type=GitHub` | 项目分享预览页：输出项目级 OG / Twitter 元信息并跳转站内 `/#/?card=id`；失效链接返回品牌 404 页 |
+| GET | `/api/avatar?src=<url>` | 头像代理：只允许官方头像域名的 HTTPS 图片，带回退与内存缓存 |
 | DELETE | `/api/card?type=GitHub&cardId=1` | 删除卡片，保留历史 `user_star` 互助记录 |
 | POST | `/api/card/quickstar` | 用当前用户 OAuth 授权帮对方 Star，并记录一次互助 |
 | GET | `/api/user/@me?type=GitHub` | 当前用户信息（不再含余额） |
 | GET | `/api/health` | 健康检查（含数据库探测） |
+
+写接口（发布/编辑、删除、帮点 Star、Fork）带进程内限流，超限返回 HTTP 429 `{ "code": "RATE_LIMITED" }` 与 `Retry-After`。
 
 纯互 Star 规则：发布仓库免费；每个用户对同一卡片只能帮点一次，但同一卡片可以被任意多人帮点；卡片上的 `starCount` 是帮点人数；回 Star 提醒按 1:1 对等计数，对方帮过我 N 次，我帮回去 N 次才标记为已回。
 
@@ -300,9 +316,9 @@ npm run preview        # 本地预览构建产物（带 /api 代理）
 ├── backend/                 后端（Koa 3 + TypeScript）
 │   ├── src/
 │   │   ├── auth/session.ts  签名会话 / OAuth state Cookie
-│   │   ├── controller/      OAuth、卡片、用户控制器
-│   │   ├── middleware/      鉴权中间件
-│   │   ├── routers/         路由
+│   │   ├── controller/      OAuth、卡片、用户、分享预览与头像代理控制器
+│   │   ├── middleware/      鉴权、写接口限流中间件
+│   │   ├── routers/         路由（含 /s/:id 与 /api/avatar）
 │   │   ├── stores/          PostgreSQL 仓储（单例连接池 + 事务）
 │   │   ├── app.ts           入口、CORS、错误处理、健康检查
 │   │   ├── config.ts        环境变量加载
@@ -318,15 +334,18 @@ npm run preview        # 本地预览构建产物（带 /api 代理）
 │   │   ├── views/           两个入口页
 │   │   ├── components/      品牌矢量标 BrandMark、品牌组合 BrandLogo、线性图标 AppIcon
 │   │   ├── api/             接口与登录态封装
-│   │   ├── lib/             工具（cookie、url、bus、消息提示）
+│   │   ├── lib/             工具（cookie、url、bus、消息提示、头像代理 avatar.js）
 │   │   ├── assets/          设计 token / 全局样式（styles/app.scss）、图片与基础文案
+│   ├── public/              静态资源（og-cover.png 分享封面）
 │   │   ├── config.js        运行时配置（VITE_*）
 │   │   └── main.js
 │   ├── Caddyfile            静态站点 + /api /oauth 反代 + 自动 HTTPS
 │   ├── Dockerfile
 │   └── .env.example
 ├── imgs/                    品牌图与界面预览
-├── docker-compose.yml       postgres + backend + web 一键编排
+├── deploy/production/       香港入口 + 北京源站生产配置与运维说明
+├── .github/workflows/ci.yml PostgreSQL 服务 + 构建 + 冒烟测试
+├── docker-compose.yml       postgres + backend + web 一键编排（可选自托管）
 ├── .env.example             部署配置模板
 ├── LICENSE                  GPL-3.0
 └── README.md

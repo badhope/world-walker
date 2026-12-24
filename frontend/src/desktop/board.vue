@@ -9,6 +9,13 @@
         <li>
           <span class="notice-dot"></span>
           <div>
+            <p>换了新版「星图手记」界面；分享链接可带项目名和简介预览，GitHub 头像改走本站代理，自己的项目详情里可直接编辑或删除</p>
+            <time>2026.12.25</time>
+          </div>
+        </li>
+        <li>
+          <span class="notice-dot"></span>
+          <div>
             <p>点项目标题可打开站内项目详情：完整介绍、主题与项目主页、最近帮点 / Fork 的伙伴，以及同作者其他项目都在一处</p>
             <time>2026.12.25</time>
           </div>
@@ -117,7 +124,7 @@ export default {
   align-items: center;
   height: 22px;
   padding: 0 8px;
-  border: 1px solid #d7e2ff;
+  border: 1px solid #dfd3bb;
   border-radius: 999px;
   background: var(--sb-primary-soft);
   color: var(--sb-primary-ink);
@@ -148,12 +155,12 @@ export default {
   margin-top: 6px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #cbd5f5;
+  background: #d8c9ae;
 }
 
 .notice-list li:first-child .notice-dot {
   background: var(--sb-star);
-  box-shadow: 0 0 0 3px rgba(233, 154, 18, 0.16);
+  box-shadow: 0 0 0 3px rgba(185, 121, 30, 0.16);
 }
 
 .notice-list p {
@@ -186,9 +193,9 @@ export default {
   height: 38px;
   flex-shrink: 0;
   border-radius: 11px;
-  background: linear-gradient(160deg, #1b336f 0%, var(--sb-navy) 100%);
+  background: linear-gradient(160deg, #213858 0%, var(--sb-navy) 100%);
   color: #ffffff;
-  box-shadow: 0 8px 16px -10px rgba(11, 22, 52, 0.55);
+  box-shadow: 0 8px 16px -10px rgba(16, 27, 49, 0.55);
 }
 
 .repo-card-text {

@@ -58,13 +58,13 @@ export default {
   padding: 0 18px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ffd47d 0%, #f2b84b 100%);
-  color: #1a223b;
+  background: linear-gradient(180deg, #e3bd7c 0%, #c99b4e 100%);
+  color: #1a1d26;
   font-size: 14.5px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  box-shadow: 0 12px 26px -8px rgba(242, 184, 75, 0.7),
-    0 3px 8px rgba(11, 22, 52, 0.18),
+  box-shadow: 0 12px 26px -8px rgba(201, 155, 78, 0.7),
+    0 3px 8px rgba(16, 27, 49, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.42);
   transition: transform 0.16s ease, filter 0.18s ease;
 }

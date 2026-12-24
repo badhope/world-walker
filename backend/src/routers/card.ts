@@ -1,5 +1,6 @@
 import Router from '@koa/router'
 import CardController from '../controller/card'
+import { rateLimit } from '../middleware/rate_limit'
 
 const controller = new CardController()
 
@@ -11,9 +12,29 @@ export const getCardMiddleware = () => {
   router.get('/@me', controller.getSelfCards)
   router.get('/activity', controller.getActivity)
   router.get('/return-favorites', controller.getReturnFavorites)
-  router.post('/', controller.createOrUpdateCard)
-  router.delete('/', controller.deleteCard)
-  router.post('/quickstar', controller.starCard)
-  router.post('/fork', controller.forkCard)
+  const publishLimit = rateLimit({
+    name: 'card-publish',
+    windowMs: 10 * 60_000,
+    max: 20,
+  })
+  const deleteLimit = rateLimit({
+    name: 'card-delete',
+    windowMs: 10 * 60_000,
+    max: 15,
+  })
+  const starLimit = rateLimit({
+    name: 'card-star',
+    windowMs: 60_000,
+    max: 30,
+  })
+  const forkLimit = rateLimit({
+    name: 'card-fork',
+    windowMs: 60_000,
+    max: 20,
+  })
+  router.post('/', publishLimit, controller.createOrUpdateCard)
+  router.delete('/', deleteLimit, controller.deleteCard)
+  router.post('/quickstar', starLimit, controller.starCard)
+  router.post('/fork', forkLimit, controller.forkCard)
   return router.routes()
 }

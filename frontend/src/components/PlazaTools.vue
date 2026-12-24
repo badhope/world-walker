@@ -142,7 +142,7 @@ export default {
 
 .search-field:focus-within {
   border-color: var(--sb-primary);
-  box-shadow: 0 0 0 3px rgba(43, 85, 230, 0.1);
+  box-shadow: 0 0 0 3px rgba(31, 63, 110, 0.1);
 }
 
 .search-icon {
@@ -180,14 +180,14 @@ export default {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #eef1f8;
+  background: #ece6d9;
   color: var(--sb-muted);
   cursor: pointer;
 }
 
 .search-clear:hover {
   color: var(--sb-ink);
-  background: #e4e9f5;
+  background: #ebe3d4;
 }
 
 .sort-switch {
@@ -197,7 +197,7 @@ export default {
   flex-shrink: 0;
   padding: 4px;
   border-radius: 13px;
-  background: #eef1f8;
+  background: #ece6d9;
 }
 
 .sort-option {
@@ -222,7 +222,7 @@ export default {
 .sort-option.active {
   color: var(--sb-ink);
   background: var(--sb-surface);
-  box-shadow: 0 1px 2px rgba(11, 22, 52, 0.1), 0 4px 10px -6px rgba(11, 22, 52, 0.35);
+  box-shadow: 0 1px 2px rgba(16, 27, 49, 0.1), 0 4px 10px -6px rgba(16, 27, 49, 0.35);
 }
 
 @media (max-width: 720px) {

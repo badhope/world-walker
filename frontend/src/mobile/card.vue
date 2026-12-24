@@ -78,8 +78,8 @@
             <div class="m-owner-avatar" aria-hidden="true">
               <span class="m-owner-avatar-fallback">{{ ownerInitial(group.owner.name) }}</span>
               <img
-                v-if="group.owner.avatar"
-                :src="group.owner.avatar"
+                v-if="avatarUrl(group.owner.avatar)"
+                :src="avatarUrl(group.owner.avatar)"
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -200,6 +200,7 @@
 
 <script>
 import bus from '@/lib/bus.js'
+import { avatarUrl } from '@/lib/avatar.js'
 import { isLogin } from '@/api/login'
 import { getPastTimeString } from '@/utils/time'
 
@@ -355,6 +356,7 @@ export default {
       }
       return '还没帮 TA 点过，挑一个仓库开始吧。'
     },
+    avatarUrl,
     hideAvatar(event) {
       if (event && event.target) {
         event.target.style.display = 'none'
@@ -379,8 +381,8 @@ export default {
   border: 1px solid var(--sb-line);
   border-radius: 20px;
   background: var(--sb-surface);
-  box-shadow: 0 1px 2px rgba(12, 23, 52, 0.04),
-    0 10px 26px -14px rgba(12, 23, 52, 0.14);
+  box-shadow: 0 1px 2px rgba(20, 33, 58, 0.04),
+    0 10px 26px -14px rgba(20, 33, 58, 0.14);
 }
 
 .m-owner-group.is-flat {
@@ -396,8 +398,8 @@ export default {
   border-bottom: 1px solid var(--sb-line);
   background: linear-gradient(
     180deg,
-    rgba(237, 242, 255, 0.92) 0%,
-    rgba(248, 249, 253, 0.78) 100%
+    rgba(236, 230, 217, 0.86) 0%,
+    rgba(247, 243, 233, 0.52) 100%
   );
 }
 
@@ -416,13 +418,13 @@ export default {
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 50%;
-  background: linear-gradient(155deg, #1b336f 0%, var(--sb-navy) 100%);
+  background: linear-gradient(155deg, #213858 0%, var(--sb-navy) 100%);
   color: #ffffff;
   font-family: var(--sb-mono);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(43, 85, 230, 0.14);
+  box-shadow: 0 0 0 2px var(--sb-surface), 0 0 0 3px rgba(31, 63, 110, 0.14);
 }
 
 .m-owner-avatar-fallback {
@@ -490,28 +492,29 @@ export default {
   padding: 0 7px;
   flex-shrink: 0;
   border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
+  border-radius: 6px;
+  font-family: var(--sb-mono);
+  font-size: 10.5px;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
 }
 
 .m-owner-badge.active {
-  border-color: #d4defc;
+  border-color: #c8d2df;
   background: var(--sb-primary-soft);
   color: var(--sb-primary-ink);
 }
 
 .m-owner-badge.done {
-  border-color: #c7ebdd;
-  background: #e9f8f2;
-  color: #0f6b4f;
+  border-color: #bdd8cc;
+  background: #e7f0ea;
+  color: #2c6e57;
 }
 
 .m-owner-badge.quiet {
   border-color: var(--sb-line);
-  background: #f5f7fb;
+  background: #f5f0e6;
   color: var(--sb-faint);
 }
 
@@ -542,8 +545,8 @@ export default {
   border: 1px solid var(--sb-line);
   border-radius: 20px;
   background: var(--sb-surface);
-  box-shadow: 0 1px 2px rgba(12, 23, 52, 0.04),
-    0 10px 26px -14px rgba(12, 23, 52, 0.14);
+  box-shadow: 0 1px 2px rgba(20, 33, 58, 0.04),
+    0 10px 26px -14px rgba(20, 33, 58, 0.14);
 }
 
 .m-owner-group:not(.is-flat) .m-card {
@@ -641,7 +644,7 @@ export default {
   margin-right: 6px;
   padding: 0 6px;
   border-radius: 6px;
-  background: #eef1f8;
+  background: #ece6d9;
   color: var(--sb-muted);
   font-size: 10.5px;
   font-weight: 700;

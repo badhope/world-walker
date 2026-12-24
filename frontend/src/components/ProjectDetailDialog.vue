@@ -11,7 +11,7 @@
     <template #header>
       <div class="dialog-head">
         <div>
-          <span class="dialog-kicker">PROJECT DETAIL</span>
+          <span class="dialog-kicker">项目档案</span>
           <h2 class="dialog-title">项目详情</h2>
         </div>
         <button
@@ -167,6 +167,14 @@
               <AppIcon name="arrow-up-right" :size="15" />
               查看仓库
             </a>
+            <component
+              :is="editComponent"
+              :card="card"
+            />
+            <component
+              :is="deleteComponent"
+              :card="card"
+            />
             <ShareButton :card="card" label="分享给朋友" />
           </template>
           <template v-else-if="loggedIn">
@@ -242,8 +250,8 @@
                   <span class="helper-avatar">
                     <span class="helper-avatar-fallback">{{ nameInitial(helper.name) }}</span>
                     <img
-                      v-if="helper.avatar && !isAvatarBroken('star', helper, index)"
-                      :src="helper.avatar"
+                      v-if="helperAvatar(helper) && !isAvatarBroken('star', helper, index)"
+                      :src="helperAvatar(helper)"
                       alt=""
                       loading="lazy"
                       referrerpolicy="no-referrer"
@@ -270,8 +278,8 @@
                   <span class="helper-avatar">
                     <span class="helper-avatar-fallback">{{ nameInitial(helper.name) }}</span>
                     <img
-                      v-if="helper.avatar && !isAvatarBroken('fork', helper, index)"
-                      :src="helper.avatar"
+                      v-if="helperAvatar(helper) && !isAvatarBroken('fork', helper, index)"
+                      :src="helperAvatar(helper)"
                       alt=""
                       loading="lazy"
                       referrerpolicy="no-referrer"
@@ -327,10 +335,15 @@ import DesktopStar from '@/desktop/button/star.vue'
 import MobileStar from '@/mobile/button/star.vue'
 import DesktopFork from '@/desktop/button/fork.vue'
 import MobileFork from '@/mobile/button/fork.vue'
+import DesktopEdit from '@/desktop/button/edit.vue'
+import MobileEdit from '@/mobile/button/edit.vue'
+import DesktopDelete from '@/desktop/button/delete.vue'
+import MobileDelete from '@/mobile/button/delete.vue'
 import { getSharedCard } from '@/api/api'
 import { goLogin, isLogin, getUserType } from '@/api/login'
 import { getRepoFullName } from '@/lib/share.js'
 import { getPastTimeString } from '@/utils/time'
+import { avatarUrl } from '@/lib/avatar.js'
 
 export default {
   name: 'ProjectDetailDialog',
@@ -341,6 +354,10 @@ export default {
     MobileStar,
     DesktopFork,
     MobileFork,
+    DesktopEdit,
+    MobileEdit,
+    DesktopDelete,
+    MobileDelete,
   },
   props: {
     variant: {
@@ -371,6 +388,12 @@ export default {
     forkComponent() {
       return this.variant === 'mobile' ? 'MobileFork' : 'DesktopFork'
     },
+    editComponent() {
+      return this.variant === 'mobile' ? 'MobileEdit' : 'DesktopEdit'
+    },
+    deleteComponent() {
+      return this.variant === 'mobile' ? 'MobileDelete' : 'DesktopDelete'
+    },
     repoName() {
       return this.card ? getRepoFullName(this.card.title) : ''
     },
@@ -378,7 +401,7 @@ export default {
       return String(this.card?.owner?.name || '').trim() || '匿名作者'
     },
     ownerAvatar() {
-      return String(this.card?.owner?.avatar || '').trim()
+      return avatarUrl(this.card?.owner?.avatar)
     },
     ownerInitial() {
       return this.nameInitial(this.ownerName)
@@ -454,10 +477,14 @@ export default {
   mounted() {
     bus.on('cardStarChanged', this.handleCardChanged)
     bus.on('cardForkChanged', this.handleCardChanged)
+    bus.on('cardUpdated', this.handleCardUpdated)
+    bus.on('cardDeleted', this.handleCardDeleted)
   },
   beforeUnmount() {
     bus.off('cardStarChanged', this.handleCardChanged)
     bus.off('cardForkChanged', this.handleCardChanged)
+    bus.off('cardUpdated', this.handleCardUpdated)
+    bus.off('cardDeleted', this.handleCardDeleted)
   },
   methods: {
     getPastTimeString,
@@ -539,6 +566,22 @@ export default {
       this.loadDetail(this.card.id, this.card.type || this.lastType, {
         quiet: true,
       })
+    },
+    handleCardUpdated(info = {}) {
+      if (!this.visible || !this.card) return
+      if (String(info.cardId) !== String(this.card.id)) return
+      this.loadDetail(this.card.id, this.card.type || this.lastType, {
+        quiet: true,
+      })
+    },
+    handleCardDeleted(info = {}) {
+      if (!this.visible || !this.card) return
+      if (String(info.cardId) !== String(this.card.id)) return
+      this.visible = false
+      this.card = null
+    },
+    helperAvatar(helper) {
+      return avatarUrl(helper?.avatar)
     },
     handleClosed() {
       this.requestSeq += 1
@@ -652,14 +695,14 @@ export default {
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: #fff4e5;
-  color: #b76a0f;
+  background: #f8edda;
+  color: #865615;
 }
 
 .detail-skeleton {
   display: block;
   border-radius: 8px;
-  background: linear-gradient(90deg, #eef1f6 25%, #f7f8fb 50%, #eef1f6 75%);
+  background: linear-gradient(90deg, #f3ede2 25%, #f7f8fb 50%, #f3ede2 75%);
   background-size: 200% 100%;
   animation: detail-shimmer 1.2s linear infinite;
 }
@@ -701,8 +744,8 @@ export default {
 .detail-hero {
   padding: 16px 16px 15px;
   border: 1px solid var(--sb-line);
-  border-radius: 16px;
-  background: linear-gradient(180deg, #fbfcff 0%, #f7f9fd 100%);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fdfbf5 0%, #f8f3e9 100%);
 }
 
 .detail-heading {
@@ -792,7 +835,7 @@ export default {
 }
 
 .platform-dot.gitee {
-  background: #c71d23;
+  background: #b23a33;
 }
 
 .detail-author-row {
@@ -815,7 +858,7 @@ export default {
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 50%;
-  background: #e9eefc;
+  background: #f1e9dc;
   color: var(--sb-primary);
   font-size: 10px;
   font-weight: 700;
@@ -862,8 +905,8 @@ export default {
   margin-right: 6px;
   padding: 1px 6px;
   border-radius: 5px;
-  background: #eef2fb;
-  color: #4e5e83;
+  background: #f1e9dc;
+  color: #665f55;
   font-size: 10.5px;
   font-weight: 600;
   vertical-align: 1px;
@@ -905,7 +948,7 @@ export default {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #5b7cfa;
+  background: #49688f;
 }
 
 .detail-chip.reward {
@@ -923,7 +966,7 @@ export default {
 }
 
 .detail-chip.fork-stat .app-icon {
-  color: #5c6f9f;
+  color: #766e60;
 }
 
 .detail-meta-sep {
@@ -949,8 +992,8 @@ export default {
 .detail-topic {
   padding: 2px 7px;
   border-radius: 6px;
-  background: rgba(43, 85, 230, 0.07);
-  color: #3f55a8;
+  background: rgba(31, 63, 110, 0.07);
+  color: #1f3f6e;
   font-family: var(--sb-mono);
   font-size: 10.5px;
   line-height: 1.5;
@@ -1004,8 +1047,8 @@ export default {
   margin: 9px 0 0;
   padding: 8px 10px;
   border-radius: 9px;
-  background: #f4f7fd;
-  color: #5f6d8c;
+  background: #f9f4ea;
+  color: #6f6a62;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -1058,7 +1101,7 @@ export default {
 }
 
 .helper-group + .helper-group .helper-label .app-icon {
-  color: #5c6f9f;
+  color: #766e60;
 }
 
 .helper-list {
@@ -1093,7 +1136,7 @@ export default {
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 50%;
-  background: #e9eefc;
+  background: #f1e9dc;
   color: var(--sb-primary);
   font-size: 10px;
   font-weight: 700;
@@ -1159,8 +1202,8 @@ export default {
 }
 
 .other-btn:hover {
-  border-color: rgba(43, 85, 230, 0.32);
-  background: #f8faff;
+  border-color: rgba(31, 63, 110, 0.32);
+  background: #fbf7ee;
   transform: translateY(-1px);
 }
 

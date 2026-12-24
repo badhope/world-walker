@@ -22,11 +22,12 @@
           class="return-item"
         >
           <img
-            v-if="item.claimer.avatar"
+            v-if="avatarUrl(item.claimer.avatar)"
             class="return-avatar"
-            :src="item.claimer.avatar"
+            :src="avatarUrl(item.claimer.avatar)"
             alt=""
             referrerpolicy="no-referrer"
+            @error="item.claimer.avatar = ''"
           />
           <span v-else class="return-avatar fallback">
             {{ initial(item.claimer.name) }}
@@ -72,6 +73,7 @@ import { getReturnFavorites, starCard } from '@/api/api'
 import { getUserType, isLogin } from '@/api/login.js'
 import { getPastTimeString } from '@/utils/time'
 import { returnStarMessage, errorMessage } from '@/lib/msg'
+import { avatarUrl } from '@/lib/avatar.js'
 
 export default {
   data() {
@@ -109,6 +111,7 @@ export default {
   },
   methods: {
     getPastTimeString,
+    avatarUrl,
     initial(name) {
       return (name || 'S').trim().charAt(0).toUpperCase()
     },

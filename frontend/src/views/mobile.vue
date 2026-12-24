@@ -12,8 +12,8 @@
         <p>
           {{
             myrepo
-              ? '管理你发布的仓库，随时补充简介，看看有多少人帮过你。'
-              : '同一作者的项目归在一起，帮喜欢的点亮 Star，也把自己的项目递到社区面前。'
+              ? '把仓库放在这里，也看看谁替你点亮过。'
+              : '同一作者的项目放在一起。帮别人的仓库点一颗星，也把自己的递出来。'
           }}
         </p>
         <div v-if="!cardLoading && !cardError" class="m-meta">
@@ -420,15 +420,15 @@ export default {
   min-height: 100vh;
   background: radial-gradient(
       480px 240px at 22% -110px,
-      rgba(43, 85, 230, 0.1),
+      rgba(31, 63, 110, 0.11),
       transparent 70%
     ),
     radial-gradient(
       280px 180px at 96% -60px,
-      rgba(233, 154, 18, 0.08),
+      rgba(185, 121, 30, 0.09),
       transparent 72%
     ),
-    var(--sb-bg);
+    transparent;
 }
 
 .mobile-main {
@@ -446,15 +446,18 @@ export default {
 
 .m-head {
   margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--sb-line);
 }
 
 .m-head h1 {
   margin: 0;
   color: var(--sb-ink);
-  font-size: 28px;
-  font-weight: 750;
-  letter-spacing: -0.035em;
-  line-height: 1.18;
+  font-family: var(--sb-font-serif-cn);
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 1.24;
 }
 
 .m-head p {
@@ -476,11 +479,11 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 28px;
-  padding: 0 10px;
+  height: 27px;
+  padding: 0 9px;
   border: 1px solid var(--sb-line);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
+  border-radius: 6px;
+  background: rgba(253, 251, 245, 0.82);
   color: var(--sb-muted);
   font-size: 11.5px;
   white-space: nowrap;
@@ -499,7 +502,7 @@ export default {
 }
 
 .platform-dot.gitee {
-  background: #c71d23;
+  background: #b23a33;
 }
 
 .mobile-main :deep(.login-card) {
@@ -517,11 +520,11 @@ export default {
   border-radius: 16px;
   background: radial-gradient(
       190px 100px at 96% 0%,
-      rgba(242, 184, 75, 0.2),
+      rgba(201, 155, 78, 0.2),
       transparent 72%
     ),
-    linear-gradient(140deg, #0b1634 0%, #18306b 100%);
-  box-shadow: 0 12px 24px -16px rgba(8, 18, 46, 0.5);
+    linear-gradient(140deg, #101b31 0%, #213858 100%);
+  box-shadow: 0 12px 24px -16px rgba(16, 27, 49, 0.5);
 }
 
 .m-guest-copy {
@@ -530,7 +533,7 @@ export default {
 
 .m-guest-copy strong {
   display: block;
-  color: #f8faff;
+  color: #fbf7ee;
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1.4;
@@ -539,7 +542,7 @@ export default {
 .m-guest-copy span {
   display: block;
   margin-top: 2px;
-  color: rgba(221, 230, 255, 0.68);
+  color: rgba(243, 236, 221, 0.68);
   font-size: 11px;
   line-height: 1.45;
 }
@@ -549,11 +552,11 @@ export default {
   height: 32px;
   padding: 0 13px;
   border-color: transparent;
-  background: linear-gradient(180deg, #ffd47d 0%, #f2b84b 100%);
-  color: #1a223b;
+  background: linear-gradient(180deg, #e3bd7c 0%, #c99b4e 100%);
+  color: #1a1d26;
   font-size: 12.5px;
   font-weight: 700;
-  box-shadow: 0 6px 14px -8px rgba(242, 184, 75, 0.75);
+  box-shadow: 0 6px 14px -8px rgba(201, 155, 78, 0.75);
 }
 
 .repo-open-btn {

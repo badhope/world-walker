@@ -6,7 +6,7 @@
     aria-label="打开账户菜单"
     @click="open"
   >
-    <img v-if="avatar" :src="avatar" alt="" referrerpolicy="no-referrer" />
+    <img v-if="avatar" :src="avatar" alt="" referrerpolicy="no-referrer" @error="avatar = ''" />
     <span v-else>{{ initial }}</span>
   </button>
 </template>
@@ -15,6 +15,7 @@
 import bus from '@/lib/bus.js'
 import UserDialog from '@/mobile/dialog/user_dialog.vue'
 import { getUser } from '@/api/login.js'
+import { avatarUrl } from '@/lib/avatar.js'
 
 export default {
   props: {
@@ -26,7 +27,7 @@ export default {
   data() {
     return {
       userName: getUser().name,
-      avatar: getUser().avatar,
+      avatar: avatarUrl(getUser().avatar),
     }
   },
   computed: {
@@ -44,7 +45,7 @@ export default {
     fetchData() {
       const user = getUser()
       this.userName = user.name
-      this.avatar = user.avatar
+      this.avatar = avatarUrl(user.avatar)
     },
     open() {
       this.$refs.dialog.open()

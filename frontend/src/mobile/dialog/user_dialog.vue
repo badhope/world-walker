@@ -27,6 +27,7 @@
           :src="userIcon"
           alt=""
           referrerpolicy="no-referrer"
+          @error="userIcon = ''"
         />
         <span v-else class="drawer-avatar drawer-avatar-fallback">{{ initial }}</span>
         <div class="drawer-profile-text">
@@ -117,6 +118,7 @@ import { userLogout } from '@/api/api'
 import { logoutConfirm } from '@/lib/confirm.js'
 import { siteConfig } from '@/config.js'
 import { getSiteShareMeta } from '@/lib/share.js'
+import { avatarUrl } from '@/lib/avatar.js'
 
 export default {
   components: { BrandMark, ShareDialog },
@@ -131,7 +133,7 @@ export default {
       dialogVisible: false,
       type: getUserType(),
       userName: getUser().name,
-      userIcon: getUser().avatar,
+      userIcon: avatarUrl(getUser().avatar),
       repoUrl: siteConfig.repoUrl,
     }
   },
@@ -153,7 +155,7 @@ export default {
     fetchData() {
       this.type = getUserType()
       this.userName = getUser().name
-      this.userIcon = getUser().avatar
+      this.userIcon = avatarUrl(getUser().avatar)
     },
     async logout() {
       if (await logoutConfirm()) {
@@ -217,7 +219,7 @@ export default {
 }
 
 .drawer-close:active {
-  background: #f2f4f7;
+  background: #f2ede3;
 }
 
 .drawer-profile {
@@ -277,7 +279,7 @@ export default {
 }
 
 .drawer-platform-dot.gitee {
-  background: #c71d23;
+  background: #b23a33;
 }
 
 .drawer-mutual {
@@ -288,7 +290,7 @@ export default {
   padding: 12px 13px;
   border: 1px solid #f0dfc0;
   border-radius: 14px;
-  background: linear-gradient(135deg, #fffaf0 0%, #fff5df 100%);
+  background: linear-gradient(135deg, #fffaf0 0%, #f7ecd8 100%);
 }
 
 .drawer-mutual-icon {
@@ -352,9 +354,9 @@ export default {
 
 .drawer-link.active {
   border-color: transparent;
-  background: linear-gradient(180deg, #182a58 0%, var(--sb-navy) 100%);
+  background: linear-gradient(180deg, #172842 0%, var(--sb-navy) 100%);
   color: #ffffff;
-  box-shadow: 0 8px 18px -10px rgba(11, 22, 52, 0.55);
+  box-shadow: 0 8px 18px -10px rgba(16, 27, 49, 0.55);
 }
 
 .drawer-link-icon {
@@ -364,7 +366,7 @@ export default {
   height: 34px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: #eef1f8;
+  background: #ece6d9;
   color: var(--sb-text);
 }
 

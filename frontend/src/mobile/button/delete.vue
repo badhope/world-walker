@@ -36,6 +36,10 @@ export default {
         if (res.ok) {
           deleteMessage()
           bus.emit('updateCard', {})
+          bus.emit('cardDeleted', {
+            cardId: this.card.id,
+            type: getUserType(),
+          })
         } else {
           errorMessage(res.message)
         }

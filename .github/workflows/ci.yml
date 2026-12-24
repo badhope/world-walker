@@ -39,6 +39,7 @@ jobs:
       NODE_ENV: test
       POSTGRES_DATABASE_URL: postgresql://starbridge:starbridge@127.0.0.1:5432/starbridge
       COOKIE_SECRET: starbridge-ci-cookie-secret
+      CORS_ORIGIN: http://localhost:5173
       GITHUB_CLIENT_ID: ci-placeholder
       GITHUB_CLIENT_SECRET: ci-placeholder
       GITHUB_CALLBACK_PATH: http://127.0.0.1:3050/oauth/github/callback

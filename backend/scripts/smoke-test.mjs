@@ -522,10 +522,10 @@ async function main() {
 
   res = await api('GET', '/api/card/@me?type=GitHub&start=0', { cookie: bob })
   assert.equal(res.status, 200)
-  assert.equal(res.json.summary.cardCount, 0)
+  assert.equal(res.json.summary.cardCount, 1)
   assert.equal(res.json.summary.givenStars, 1)
   assert.equal(res.json.summary.givenForks, 1)
-  ok('没有发布仓库的用户也能看到自己帮过的数量')
+  ok('已发布仓库的用户也能同时看到自己的仓库数与帮过的数量')
 
   res = await api('GET', '/api/card/activity?type=GitHub')
   assert.equal(res.status, 401)

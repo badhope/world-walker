@@ -108,7 +108,7 @@ export default {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .footer-mark {
@@ -139,9 +139,10 @@ export default {
 
 .footer-slogan {
   overflow: hidden;
+  color: rgba(243, 236, 221, 0.78);
   font-family: var(--sb-font-serif-cn);
+  font-size: 13px;
   letter-spacing: 0.04em;
-  color: rgba(243, 236, 221, 0.7);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -151,7 +152,7 @@ export default {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  color: rgba(243, 236, 221, 0.48);
+  color: rgba(243, 236, 221, 0.64);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -162,7 +163,7 @@ export default {
 
 .footer-version {
   font-family: var(--sb-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   letter-spacing: 0.02em;
 }
 
@@ -170,7 +171,7 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: rgba(243, 236, 221, 0.76);
+  color: rgba(243, 236, 221, 0.84);
   font-weight: 600;
   transition: color 0.18s ease;
 }

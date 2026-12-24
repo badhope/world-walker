@@ -251,7 +251,7 @@ export default {
   background: var(--sb-navy);
   color: var(--sb-gold);
   font-family: var(--sb-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
 }

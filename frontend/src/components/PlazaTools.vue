@@ -122,27 +122,27 @@ export default {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 17px;
 }
 
 .search-field {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   flex: 1;
   min-width: 0;
-  height: 44px;
-  padding: 0 12px 0 13px;
+  height: 46px;
+  padding: 0 12px 0 14px;
   border: 1px solid var(--sb-line);
   border-radius: 14px;
-  background: var(--sb-surface);
+  background: linear-gradient(180deg, #fffdf8 0%, var(--sb-surface) 100%);
   box-shadow: var(--sb-shadow-sm);
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .search-field:focus-within {
-  border-color: var(--sb-primary);
-  box-shadow: 0 0 0 3px rgba(31, 63, 110, 0.1);
+  border-color: rgba(31, 63, 110, 0.78);
+  box-shadow: 0 0 0 3px rgba(31, 63, 110, 0.12);
 }
 
 .search-icon {
@@ -163,7 +163,7 @@ export default {
   outline: 0;
   background: transparent;
   color: var(--sb-ink);
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.4;
 }
 
@@ -175,8 +175,8 @@ export default {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -196,18 +196,19 @@ export default {
   gap: 2px;
   flex-shrink: 0;
   padding: 4px;
-  border-radius: 13px;
+  border: 1px solid rgba(226, 219, 204, 0.7);
+  border-radius: 14px;
   background: #ece6d9;
 }
 
 .sort-option {
-  height: 36px;
-  padding: 0 13px;
+  height: 38px;
+  padding: 0 14px;
   border: 0;
   border-radius: 10px;
   background: transparent;
   color: var(--sb-muted);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -221,8 +222,8 @@ export default {
 
 .sort-option.active {
   color: var(--sb-ink);
-  background: var(--sb-surface);
-  box-shadow: 0 1px 2px rgba(16, 27, 49, 0.1), 0 4px 10px -6px rgba(16, 27, 49, 0.35);
+  background: linear-gradient(180deg, #fffdf8 0%, var(--sb-surface) 100%);
+  box-shadow: 0 1px 2px rgba(16, 27, 49, 0.1), 0 5px 12px -7px rgba(16, 27, 49, 0.4);
 }
 
 @media (max-width: 720px) {
@@ -236,8 +237,8 @@ export default {
   .search-field {
     flex: none;
     width: 100%;
-    height: 42px;
-    border-radius: 12px;
+    height: 44px;
+    border-radius: 13px;
   }
 
   .search-input {
@@ -250,9 +251,9 @@ export default {
 
   .sort-option {
     flex: 1;
-    height: 34px;
+    height: 36px;
     padding: 0 8px;
-    font-size: 12.5px;
+    font-size: 13px;
   }
 }
 </style>

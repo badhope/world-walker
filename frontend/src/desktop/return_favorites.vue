@@ -201,18 +201,20 @@ export default {
 .return-title h3 {
   margin: 0;
   color: var(--sb-ink);
-  font-size: 13.5px;
-  font-weight: 700;
+  font-family: var(--sb-font-serif-cn);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
 }
 
 .return-badge {
   flex-shrink: 0;
-  padding: 3px 7px;
-  border: 1px solid #f5dfb5;
+  padding: 3px 8px;
+  border: 1px solid #ecd6af;
   border-radius: 999px;
   background: var(--sb-star-soft);
   color: var(--sb-star-ink);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -228,8 +230,8 @@ export default {
 .return-empty {
   margin: 0;
   color: var(--sb-muted);
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 12.5px;
+  line-height: 1.62;
 }
 
 .return-error {
@@ -293,7 +295,7 @@ export default {
 .return-line strong {
   overflow: hidden;
   color: var(--sb-ink);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -302,18 +304,18 @@ export default {
 .return-time {
   flex-shrink: 0;
   color: var(--sb-faint);
-  font-size: 10.5px;
+  font-size: 11.5px;
 }
 
 .return-repo {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 3px 0 7px;
+  margin: 4px 0 8px;
   min-width: 0;
   color: var(--sb-muted);
-  font-size: 11.5px;
-  line-height: 1.4;
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 .return-repo-name {
@@ -325,7 +327,7 @@ export default {
 .return-reward {
   flex-shrink: 0;
   color: var(--sb-star-ink);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
 }
 
@@ -334,20 +336,22 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid #f0c36a;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #fff7e6 0%, #ffedc5 100%);
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(185, 121, 30, 0.36);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fcf5e8 0%, #f4e7d0 100%);
   color: var(--sb-star-ink);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
-  transition: background 0.16s ease, transform 0.16s ease;
+  box-shadow: 0 1px 2px rgba(122, 79, 20, 0.06);
+  transition: background 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
 }
 
 .return-btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #fff1d2 0%, #ffe2a4 100%);
+  border-color: rgba(185, 121, 30, 0.55);
+  background: linear-gradient(180deg, #f8eedb 0%, #eedcbd 100%);
 }
 
 .return-btn:active:not(:disabled) {
@@ -360,11 +364,11 @@ export default {
 }
 
 .return-note {
-  margin: 10px 0 0;
-  padding-top: 9px;
+  margin: 11px 0 0;
+  padding-top: 10px;
   border-top: 1px solid var(--sb-line);
-  color: var(--sb-faint);
-  font-size: 11px;
-  line-height: 1.5;
+  color: var(--sb-muted);
+  font-size: 12px;
+  line-height: 1.55;
 }
 </style>

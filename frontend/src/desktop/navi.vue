@@ -134,10 +134,15 @@ export default {
   position: sticky;
   top: 0;
   z-index: 40;
-  border-bottom: 1px solid rgba(226, 219, 204, 0.92);
-  background: rgba(253, 251, 245, 0.9);
-  backdrop-filter: saturate(140%) blur(16px);
-  -webkit-backdrop-filter: saturate(140%) blur(16px);
+  border-bottom: 1px solid rgba(226, 219, 204, 0.96);
+  background: linear-gradient(
+    180deg,
+    rgba(253, 251, 245, 0.985) 0%,
+    rgba(250, 246, 238, 0.955) 100%
+  );
+  box-shadow: 0 10px 28px -26px rgba(20, 33, 58, 0.5);
+  backdrop-filter: saturate(150%) blur(18px);
+  -webkit-backdrop-filter: saturate(150%) blur(18px);
 }
 
 .site-header::before {
@@ -180,8 +185,8 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 15px;
+  height: 38px;
+  padding: 0 16px;
   border: 0;
   border-radius: 7px;
   background: transparent;

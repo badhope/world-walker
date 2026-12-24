@@ -88,8 +88,13 @@ export default {
   overflow: hidden;
   border: 1px solid var(--sb-line);
   border-radius: 18px;
-  background: var(--sb-surface);
-  box-shadow: var(--sb-shadow-sm);
+  background: radial-gradient(
+      320px 140px at 96% 0%,
+      rgba(201, 155, 78, 0.09),
+      transparent 72%
+    ),
+    var(--sb-surface);
+  box-shadow: var(--sb-shadow-card);
 }
 
 .ov-stat {
@@ -119,7 +124,7 @@ export default {
   gap: 5px;
   width: 100%;
   color: var(--sb-muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -141,9 +146,9 @@ export default {
 .ov-sub {
   max-width: 100%;
   overflow: hidden;
-  color: var(--sb-faint);
-  font-size: 11px;
-  line-height: 1.45;
+  color: var(--sb-muted);
+  font-size: 12.5px;
+  line-height: 1.48;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -168,7 +173,7 @@ export default {
   gap: 0;
   margin-left: auto;
   color: var(--sb-primary);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
 }

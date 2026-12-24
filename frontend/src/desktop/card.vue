@@ -111,7 +111,12 @@
         </header>
 
         <div class="repo-list">
-          <article v-for="item in group.cards" :key="item.id" class="repo-row">
+          <article
+            v-for="item in group.cards"
+            :key="item.id"
+            class="repo-row"
+            @click="handleCardClick($event, item)"
+          >
             <div class="repo-mark" :class="repoTone(item.title)" aria-hidden="true">
               {{ repoInitial(item.title) }}
             </div>
@@ -359,6 +364,15 @@ export default {
     handleChange(page) {
       bus.emit('updateCard', { page })
     },
+    handleCardClick(event, item) {
+      if (event && event.target && event.target.closest &&
+          event.target.closest('a, button, input, textarea, select, [role="button"]')) {
+        return
+      }
+      const selection = window.getSelection ? String(window.getSelection()).trim() : ''
+      if (selection) return
+      this.$emit('open-detail', item)
+    },
   },
 }
 </script>
@@ -390,22 +404,27 @@ export default {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 15px 22px;
+  padding: 16px 22px;
   border-bottom: 1px solid var(--sb-line);
-  background: linear-gradient(
-    90deg,
-    rgba(236, 230, 217, 0.86) 0%,
-    rgba(247, 243, 233, 0.58) 58%,
-    rgba(253, 251, 245, 0.92) 100%
-  );
+  background: radial-gradient(
+      240px 110px at 96% 0%,
+      rgba(201, 155, 78, 0.1),
+      transparent 72%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(236, 230, 217, 0.9) 0%,
+      rgba(247, 243, 233, 0.62) 58%,
+      rgba(253, 251, 245, 0.94) 100%
+    );
 }
 
 .owner-avatar {
   position: relative;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 50%;
@@ -448,9 +467,9 @@ export default {
 .owner-name {
   margin: 0;
   color: var(--sb-ink);
-  font-size: 15.5px;
-  font-weight: 750;
-  letter-spacing: -0.01em;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -458,13 +477,13 @@ export default {
 .owner-count {
   display: inline-flex;
   align-items: center;
-  height: 22px;
-  padding: 0 8px;
+  height: 24px;
+  padding: 0 9px;
   border: 1px solid var(--sb-line);
   border-radius: 999px;
-  background: rgba(253, 251, 245, 0.78);
+  background: rgba(253, 251, 245, 0.86);
   color: var(--sb-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -474,12 +493,12 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 22px;
-  padding: 0 8px;
+  height: 24px;
+  padding: 0 9px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 7px;
   font-family: var(--sb-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -510,10 +529,10 @@ export default {
 }
 
 .owner-note {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   color: var(--sb-muted);
-  font-size: 12.5px;
-  line-height: 1.55;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .repo-row {
@@ -521,8 +540,13 @@ export default {
   grid-template-columns: 44px minmax(0, 1fr);
   align-items: start;
   gap: 14px;
-  padding: 20px 22px;
+  padding: 21px 22px;
+  cursor: pointer;
   transition: background 0.18s ease;
+}
+
+.repo-row:active {
+  background: var(--sb-surface-muted);
 }
 
 .repo-row + .repo-row {
@@ -532,10 +556,15 @@ export default {
 .repo-row:hover {
   background: linear-gradient(
     90deg,
-    rgba(31, 63, 110, 0.045) 0%,
-    rgba(31, 63, 110, 0.012) 55%,
+    rgba(31, 63, 110, 0.052) 0%,
+    rgba(31, 63, 110, 0.016) 55%,
     rgba(31, 63, 110, 0) 100%
   );
+}
+
+.repo-row:hover .repo-mark {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -10px rgba(20, 33, 58, 0.35);
 }
 
 .repo-body {
@@ -555,10 +584,10 @@ export default {
   gap: 4px;
   min-width: 0;
   color: var(--sb-ink);
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 650;
-  letter-spacing: -0.01em;
-  line-height: 1.4;
+  letter-spacing: -0.005em;
+  line-height: 1.42;
   transition: color 0.18s ease;
 }
 
@@ -588,18 +617,18 @@ export default {
   flex-shrink: 0;
   color: var(--sb-faint);
   font-family: var(--sb-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
 .repo-desc {
   display: -webkit-box;
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   overflow: hidden;
   color: var(--sb-text);
-  font-size: 13.8px;
-  line-height: 1.68;
+  font-size: 14.2px;
+  line-height: 1.7;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
@@ -610,10 +639,10 @@ export default {
 
 .repo-official-desc {
   display: -webkit-box;
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   overflow: hidden;
   color: var(--sb-muted);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.65;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -622,13 +651,13 @@ export default {
 .official-tag {
   display: inline-flex;
   align-items: center;
-  height: 19px;
+  height: 21px;
   margin-right: 6px;
-  padding: 0 6px;
+  padding: 0 7px;
   border-radius: 6px;
-  background: #ece6d9;
-  color: var(--sb-muted);
-  font-size: 10.5px;
+  background: #ede7db;
+  color: var(--sb-text);
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -672,7 +701,7 @@ export default {
 }
 
 .repo-actions :deep(.sb-btn) {
-  height: 38px;
+  height: 40px;
 }
 
 .pager-row {
@@ -681,7 +710,8 @@ export default {
   padding: 8px 16px;
   border: 1px solid var(--sb-line);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(253, 251, 245, 0.86);
+  box-shadow: var(--sb-shadow-sm);
 }
 
 .empty-state {
@@ -711,12 +741,16 @@ export default {
   font-weight: 700;
 }
 
+.empty-state h3 {
+  font-size: 17px;
+}
+
 .empty-state p {
-  max-width: 340px;
-  margin: 6px 0 0;
+  max-width: 360px;
+  margin: 7px 0 0;
   color: var(--sb-muted);
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: 13.5px;
+  line-height: 1.7;
 }
 
 .error-icon {

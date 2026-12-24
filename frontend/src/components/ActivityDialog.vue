@@ -234,7 +234,7 @@ export default {
   background: rgba(31, 63, 110, 0.08);
   color: inherit;
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
 }
 
@@ -376,7 +376,7 @@ export default {
   flex-shrink: 0;
   padding-top: 2px;
   color: var(--sb-faint);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -397,7 +397,7 @@ export default {
   gap: 4px 12px;
   margin-top: 7px;
   color: var(--sb-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 @media (max-width: 560px) {
@@ -412,7 +412,7 @@ export default {
   }
 
   .activity-time {
-    font-size: 10.5px;
+    font-size: 11.5px;
   }
 
   .activity-row {

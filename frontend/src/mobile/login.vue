@@ -130,19 +130,19 @@ export default {
 
 .login-eyebrow {
   margin-bottom: 0;
-  color: var(--sb-gold);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  color: var(--sb-gold-soft);
+  font-size: 11px;
+  letter-spacing: 0.13em;
 }
 
 .login-badge {
   flex-shrink: 0;
-  padding: 4px 8px;
-  border: 1px solid rgba(201, 155, 78, 0.28);
+  padding: 5px 9px;
+  border: 1px solid rgba(201, 155, 78, 0.3);
   border-radius: 999px;
   background: rgba(201, 155, 78, 0.1);
   color: var(--sb-gold-soft);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   line-height: 1;
@@ -159,10 +159,10 @@ export default {
 }
 
 .login-card p {
-  margin: 8px 0 16px;
-  color: rgba(243, 236, 221, 0.72);
-  font-size: 13px;
-  line-height: 1.7;
+  margin: 9px 0 17px;
+  color: rgba(243, 236, 221, 0.78);
+  font-size: 13.5px;
+  line-height: 1.72;
 }
 
 .login-actions {
@@ -179,14 +179,14 @@ export default {
 
 .login-btn-star {
   color: #1a1d26;
-  background: linear-gradient(180deg, #dfc08a 0%, #c99b4e 100%);
+  background: linear-gradient(180deg, #e3bd7c 0%, #c99b4e 100%);
   box-shadow: 0 1px 2px rgba(16, 27, 49, 0.25),
     0 10px 22px -10px rgba(201, 155, 78, 0.65),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .login-btn-star:hover:not(:disabled) {
-  background: linear-gradient(180deg, #ffe19c 0%, #f6c35e 100%);
+  background: linear-gradient(180deg, #e8c893 0%, #d3a85d 100%);
 }
 
 .login-btn-glass {

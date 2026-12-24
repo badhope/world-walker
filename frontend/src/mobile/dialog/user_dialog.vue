@@ -199,8 +199,8 @@ export default {
 }
 
 .drawer-caption {
-  color: var(--sb-faint);
-  font-size: 11px;
+  color: var(--sb-muted);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -300,7 +300,7 @@ export default {
   height: 32px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: #fff;
+  background: #fffdf8;
   color: var(--sb-star);
   box-shadow: 0 1px 3px rgba(158, 104, 8, 0.12);
 }
@@ -314,14 +314,14 @@ export default {
 
 .drawer-mutual strong {
   color: var(--sb-star-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .drawer-mutual span:not(.drawer-mutual-icon) {
-  color: #8a6b32;
-  font-size: 11px;
-  line-height: 1.45;
+  color: #7a5a24;
+  font-size: 12px;
+  line-height: 1.48;
 }
 
 .drawer-nav {
@@ -349,7 +349,7 @@ export default {
 }
 
 .drawer-link:active {
-  background: #f4f6f8;
+  background: #f2ede3;
 }
 
 .drawer-link.active {
@@ -402,7 +402,7 @@ export default {
   gap: 7px;
   padding: 0 4px 2px;
   color: var(--sb-text);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -414,8 +414,8 @@ export default {
   gap: 7px;
   padding: 0 4px;
   color: var(--sb-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 .drawer-repo-link span {
@@ -430,9 +430,9 @@ export default {
   width: 100%;
   height: 44px;
   padding: 0 14px;
-  border: 1px solid #fecdca;
+  border: 1px solid #e6c3b9;
   border-radius: 12px;
-  background: #fffafa;
+  background: #fbf2ee;
   color: var(--sb-danger);
   font-size: 13.5px;
   font-weight: 600;

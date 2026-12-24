@@ -117,7 +117,12 @@
         </header>
 
         <div class="m-group-list">
-          <article v-for="item in group.cards" :key="item.id" class="m-card">
+          <article
+            v-for="item in group.cards"
+            :key="item.id"
+            class="m-card"
+            @click="handleCardClick($event, item)"
+          >
             <div class="m-card-head">
               <div class="repo-mark" :class="repoTone(item.title)" aria-hidden="true">
                 {{ repoInitial(item.title) }}
@@ -365,6 +370,15 @@ export default {
     handleChange(page) {
       bus.emit('updateCard', { page })
     },
+    handleCardClick(event, item) {
+      if (event && event.target && event.target.closest &&
+          event.target.closest('a, button, input, textarea, select, [role="button"]')) {
+        return
+      }
+      const selection = window.getSelection ? String(window.getSelection()).trim() : ''
+      if (selection) return
+      this.$emit('open-detail', item)
+    },
   },
 }
 </script>
@@ -413,8 +427,8 @@ export default {
   position: relative;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 50%;
@@ -460,9 +474,9 @@ export default {
   min-width: 0;
   overflow: hidden;
   color: var(--sb-ink);
-  font-size: 15px;
-  font-weight: 750;
-  letter-spacing: -0.01em;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -471,14 +485,14 @@ export default {
 .m-owner-count {
   display: inline-flex;
   align-items: center;
-  height: 20px;
-  padding: 0 7px;
+  height: 22px;
+  padding: 0 8px;
   flex-shrink: 0;
   border: 1px solid var(--sb-line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(253, 251, 245, 0.88);
   color: var(--sb-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -488,13 +502,13 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  height: 22px;
-  padding: 0 7px;
+  height: 24px;
+  padding: 0 8px;
   flex-shrink: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 7px;
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -527,8 +541,8 @@ export default {
 .m-owner-note {
   margin: 7px 0 0;
   color: var(--sb-muted);
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 
 .m-group-list {
@@ -547,6 +561,12 @@ export default {
   background: var(--sb-surface);
   box-shadow: 0 1px 2px rgba(20, 33, 58, 0.04),
     0 10px 26px -14px rgba(20, 33, 58, 0.14);
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.m-card:active {
+  background: var(--sb-surface-muted);
 }
 
 .m-owner-group:not(.is-flat) .m-card {
@@ -586,10 +606,10 @@ export default {
   gap: 3px;
   min-width: 0;
   color: var(--sb-ink);
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 650;
-  letter-spacing: -0.01em;
-  line-height: 1.4;
+  letter-spacing: -0.005em;
+  line-height: 1.42;
 }
 
 .m-card-title span {
@@ -605,19 +625,19 @@ export default {
 
 .m-card-time {
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--sb-faint);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
 .m-card-desc {
   display: -webkit-box;
-  margin: 11px 0 0;
+  margin: 12px 0 0;
   overflow: hidden;
   color: var(--sb-text);
-  font-size: 13.8px;
-  line-height: 1.68;
+  font-size: 14.2px;
+  line-height: 1.7;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
 }
@@ -628,10 +648,10 @@ export default {
 
 .m-card-official-desc {
   display: -webkit-box;
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   overflow: hidden;
   color: var(--sb-muted);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.65;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -640,13 +660,13 @@ export default {
 .official-tag {
   display: inline-flex;
   align-items: center;
-  height: 19px;
+  height: 21px;
   margin-right: 6px;
-  padding: 0 6px;
+  padding: 0 7px;
   border-radius: 6px;
-  background: #ece6d9;
-  color: var(--sb-muted);
-  font-size: 10.5px;
+  background: #ede7db;
+  color: var(--sb-text);
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -662,9 +682,9 @@ export default {
 }
 
 .m-card-meta .meta-chip {
-  height: 25px;
-  padding: 0 8px;
-  font-size: 11.5px;
+  height: 27px;
+  padding: 0 9px;
+  font-size: 12px;
 }
 
 .lang-dot {
@@ -697,9 +717,9 @@ export default {
 .m-card-actions :deep(.sb-btn) {
   width: 100%;
   min-width: 0;
-  height: 42px;
+  height: 44px;
   border-radius: 12px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .m-pager {
@@ -737,11 +757,11 @@ export default {
 }
 
 .m-empty p {
-  margin: 6px auto 0;
-  max-width: 260px;
+  margin: 7px auto 0;
+  max-width: 280px;
   color: var(--sb-muted);
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: 13.5px;
+  line-height: 1.7;
 }
 
 .retry-btn {

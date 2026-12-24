@@ -116,10 +116,16 @@ export default {
   position: sticky;
   top: 0;
   z-index: 40;
-  border-bottom: 1px solid rgba(226, 219, 204, 0.92);
-  background: rgba(253, 251, 245, 0.92);
-  backdrop-filter: saturate(140%) blur(16px);
-  -webkit-backdrop-filter: saturate(140%) blur(16px);
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid rgba(226, 219, 204, 0.96);
+  background: linear-gradient(
+    180deg,
+    rgba(253, 251, 245, 0.995) 0%,
+    rgba(250, 246, 238, 0.985) 100%
+  );
+  box-shadow: 0 8px 22px -22px rgba(20, 33, 58, 0.45);
+  backdrop-filter: saturate(150%) blur(18px);
+  -webkit-backdrop-filter: saturate(150%) blur(18px);
 }
 
 .m-header::before {
@@ -151,29 +157,48 @@ export default {
 .m-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-shrink: 0;
 }
 
 .m-login-btn {
-  padding: 0 13px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13.5px;
 }
 
 .m-help-btn {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 1px solid var(--sb-line);
   border-radius: 50%;
-  background: var(--sb-surface);
+  background: linear-gradient(180deg, #fffdf8 0%, var(--sb-surface) 100%);
   color: var(--sb-muted);
   box-shadow: var(--sb-shadow-sm);
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
 .m-help-btn:active {
   color: var(--sb-ink);
+  border-color: var(--sb-line-strong);
   background: #f2ede3;
+}
+
+@media (max-width: 380px) {
+  .m-header-inner {
+    gap: 6px;
+    padding: 0 12px;
+  }
+
+  .m-actions {
+    gap: 5px;
+  }
+
+  .m-login-btn {
+    padding: 0 11px;
+  }
 }
 </style>

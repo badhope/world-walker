@@ -158,7 +158,7 @@ export default {
 
 .auth-option:hover {
   border-color: var(--sb-line-strong);
-  background: #fcfcfd;
+  background: #fbf7ee;
 }
 
 .auth-option.active {

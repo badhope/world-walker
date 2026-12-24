@@ -149,18 +149,23 @@ export default {
 .share-dialog .share-lead {
   margin: 0;
   color: var(--sb-muted);
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 13.5px;
+  line-height: 1.72;
 }
 
 .share-dialog .share-preview {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 14px;
+  padding: 14px 15px;
   border: 1px solid var(--sb-line);
   border-radius: 16px;
-  background: linear-gradient(180deg, #fbf7ee 0%, #fbf6ec 100%);
+  background: radial-gradient(
+      180px 100px at 94% 0%,
+      rgba(201, 155, 78, 0.11),
+      transparent 72%
+    ),
+    linear-gradient(180deg, #fcf8f0 0%, #f7f1e5 100%);
 }
 
 .share-dialog .share-preview-mark {
@@ -190,9 +195,9 @@ export default {
 .share-dialog .share-preview-copy strong {
   overflow: hidden;
   color: var(--sb-ink);
-  font-size: 14.5px;
-  font-weight: 750;
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -201,8 +206,8 @@ export default {
   display: -webkit-box;
   overflow: hidden;
   color: var(--sb-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1.52;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -215,7 +220,7 @@ export default {
 
 .share-dialog .share-field-label {
   color: var(--sb-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -241,7 +246,7 @@ export default {
   padding: 4px 0;
   color: var(--sb-ink);
   font-family: var(--sb-mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.55;
   overflow-wrap: anywhere;
   user-select: all;
@@ -249,14 +254,14 @@ export default {
 }
 
 .share-dialog .share-copy-inline {
-  height: 34px;
+  height: 36px;
   flex-shrink: 0;
-  padding: 0 12px;
+  padding: 0 13px;
   border: 0;
   border-radius: 9px;
   background: var(--sb-primary-soft);
   color: var(--sb-primary-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.18s ease;
@@ -281,11 +286,12 @@ export default {
   display: flex;
   gap: 7px;
   margin: 0;
-  padding: 10px 12px;
+  padding: 11px 12px;
+  border: 1px solid rgba(220, 196, 155, 0.5);
   border-radius: 11px;
-  background: #fff9ec;
-  color: #7a5a17;
-  font-size: 12px;
+  background: var(--sb-star-soft);
+  color: var(--sb-star-ink);
+  font-size: 12.5px;
   line-height: 1.65;
 }
 

@@ -702,7 +702,7 @@ export default {
 .detail-skeleton {
   display: block;
   border-radius: 8px;
-  background: linear-gradient(90deg, #f3ede2 25%, #f7f8fb 50%, #f3ede2 75%);
+  background: linear-gradient(90deg, #efe9dc 25%, #fbf8f1 50%, #efe9dc 75%);
   background-size: 200% 100%;
   animation: detail-shimmer 1.2s linear infinite;
 }
@@ -809,22 +809,22 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 23px;
-  padding: 0 8px;
+  height: 24px;
+  padding: 0 9px;
   border: 1px solid var(--sb-line);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--sb-surface);
   color: var(--sb-muted);
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .detail-archived-chip {
-  border-color: #f0d7ad;
-  background: #fff8ea;
-  color: #8a5a12;
+  border-color: #e7d1ac;
+  background: var(--sb-star-soft);
+  color: var(--sb-star-ink);
 }
 
 .platform-dot {
@@ -907,7 +907,7 @@ export default {
   border-radius: 5px;
   background: #f1e9dc;
   color: #665f55;
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
   vertical-align: 1px;
 }
@@ -923,14 +923,14 @@ export default {
 .detail-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 26px;
-  padding: 3px 8px;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 9px;
   border: 1px solid var(--sb-line);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--sb-surface);
   color: var(--sb-muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 
@@ -952,13 +952,13 @@ export default {
 }
 
 .detail-chip.reward {
-  border-color: #f0dfbf;
-  background: #fffaf0;
-  color: #80602b;
+  border-color: #e7d3af;
+  background: var(--sb-star-soft);
+  color: var(--sb-star-ink);
 }
 
 .detail-chip.reward strong {
-  color: #6d4b12;
+  color: var(--sb-star-ink);
 }
 
 .detail-chip.reward .app-icon {
@@ -995,7 +995,7 @@ export default {
   background: rgba(31, 63, 110, 0.07);
   color: #1f3f6e;
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.5;
 }
 
@@ -1078,7 +1078,7 @@ export default {
 .detail-section-sub {
   color: var(--sb-faint);
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
   white-space: nowrap;
 }
 
@@ -1118,12 +1118,12 @@ export default {
   align-items: center;
   gap: 5px;
   max-width: 100%;
-  padding: 3px 9px 3px 4px;
+  padding: 3px 10px 3px 5px;
   border: 1px solid var(--sb-line);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--sb-surface);
   color: var(--sb-text);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 
@@ -1171,7 +1171,7 @@ export default {
   padding: 10px 11px;
   border: 1px dashed var(--sb-line);
   border-radius: 10px;
-  background: #fafbfd;
+  background: var(--sb-surface-muted);
   color: var(--sb-muted);
   font-size: 12.5px;
 }
@@ -1193,7 +1193,7 @@ export default {
   padding: 9px 10px;
   border: 1px solid var(--sb-line);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--sb-surface);
   color: inherit;
   font-family: inherit;
   text-align: left;
@@ -1239,7 +1239,7 @@ export default {
 .other-main small {
   overflow: hidden;
   color: var(--sb-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1252,7 +1252,7 @@ export default {
   flex-shrink: 0;
   color: var(--sb-faint);
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
 }
 
 .other-stats span {
@@ -1347,8 +1347,8 @@ export default {
   }
 
   .other-stats {
-    gap: 5px;
-    font-size: 10px;
+    gap: 6px;
+    font-size: 11.5px;
   }
 
   .helper-name {

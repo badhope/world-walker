@@ -209,7 +209,7 @@ export default {
   gap: 7px;
   color: var(--sb-gold-soft);
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -253,10 +253,10 @@ export default {
   align-items: center;
   gap: 5px;
   color: #ffffff;
-  font-size: 20px;
-  font-weight: 750;
-  letter-spacing: -0.025em;
-  line-height: 1.25;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
   transition: color 0.18s ease;
 }
 
@@ -269,9 +269,9 @@ export default {
   flex-wrap: wrap;
   align-items: center;
   gap: 5px 12px;
-  margin-top: 4px;
-  color: rgba(243, 236, 221, 0.68);
-  font-size: 12px;
+  margin-top: 5px;
+  color: rgba(243, 236, 221, 0.76);
+  font-size: 12.5px;
 }
 
 .shared-meta strong {
@@ -298,7 +298,7 @@ export default {
   gap: 3px;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 650;
 }
 
@@ -310,11 +310,11 @@ export default {
 .shared-desc {
   display: -webkit-box;
   max-width: 640px;
-  margin: 12px 0 0;
+  margin: 13px 0 0;
   overflow: hidden;
-  color: rgba(243, 236, 221, 0.82);
-  font-size: 13.5px;
-  line-height: 1.68;
+  color: rgba(243, 236, 221, 0.86);
+  font-size: 14.2px;
+  line-height: 1.7;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -322,20 +322,20 @@ export default {
 .shared-official-desc {
   display: -webkit-box;
   max-width: 640px;
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   overflow: hidden;
-  color: rgba(243, 236, 221, 0.58);
-  font-size: 12px;
-  line-height: 1.6;
+  color: rgba(243, 236, 221, 0.7);
+  font-size: 12.5px;
+  line-height: 1.65;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .shared-invite {
-  margin: 6px 0 0;
-  color: rgba(243, 236, 221, 0.55);
-  font-size: 12px;
-  line-height: 1.6;
+  margin: 7px 0 0;
+  color: rgba(243, 236, 221, 0.68);
+  font-size: 12.5px;
+  line-height: 1.65;
 }
 
 .shared-side {
@@ -371,7 +371,7 @@ export default {
 }
 
 .shared-actions :deep(.sb-btn-primary:hover) {
-  background: linear-gradient(180deg, #ead1a1 0%, #c99b4e 100%);
+  background: linear-gradient(180deg, #e8c893 0%, #d3a85d 100%);
   color: #101b31;
 }
 
@@ -432,16 +432,22 @@ export default {
 }
 
 .shared-dismiss {
-  padding: 3px 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 8px;
   border: 0;
+  border-radius: 9px;
   background: transparent;
-  color: rgba(243, 236, 221, 0.55);
-  font-size: 12px;
+  color: rgba(243, 236, 221, 0.72);
+  font-size: 12.5px;
   cursor: pointer;
-  transition: color 0.18s ease;
+  transition: color 0.18s ease, background 0.18s ease;
 }
 
 .shared-dismiss:hover {
+  background: rgba(255, 255, 255, 0.06);
   color: #ffffff;
 }
 
@@ -558,12 +564,14 @@ export default {
   }
 
   .shared-desc {
-    margin-top: 10px;
-    font-size: 13px;
+    margin-top: 11px;
+    font-size: 13.8px;
+    line-height: 1.68;
   }
 
   .shared-invite {
-    font-size: 11.5px;
+    font-size: 12.5px;
+    line-height: 1.62;
   }
 
   .shared-side {
@@ -572,7 +580,7 @@ export default {
   }
 
   .shared-actions {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: stretch;
     gap: 8px;
   }
@@ -580,23 +588,30 @@ export default {
   .shared-actions :deep(.sb-btn) {
     height: 44px;
     min-width: 0;
-    flex: 1;
+    flex: 1 1 0;
+    padding: 0 10px;
     font-size: 13.5px;
   }
 
+  .shared-actions :deep(.sb-btn-primary) {
+    flex: 1 1 100%;
+  }
+
   .shared-actions :deep(.share-trigger) {
-    flex: 0 0 86px;
-    width: 86px;
+    flex: 1 1 0;
+    width: auto;
   }
 
   .shared-actions :slotted(.shared-owner-chip) {
     height: 44px;
-    flex: 1;
+    flex: 1 1 100%;
     font-size: 13px;
   }
 
   .shared-dismiss {
     align-self: center;
+    min-height: 40px;
+    padding: 0 12px;
   }
 
   .shared-error-copy {
@@ -610,14 +625,9 @@ export default {
 }
 
 @media (max-width: 360px) {
-  .shared-actions {
-    flex-wrap: wrap;
-  }
-
-  .shared-actions :deep(.sb-btn),
-  .shared-actions :deep(.share-trigger) {
-    flex: 1 1 100%;
-    width: 100%;
+  .shared-actions :deep(.sb-btn) {
+    padding: 0 8px;
+    font-size: 13px;
   }
 }
 </style>

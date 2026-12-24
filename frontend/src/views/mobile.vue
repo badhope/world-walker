@@ -194,7 +194,7 @@
       <Login v-if="!myrepo" />
     </main>
 
-    <Footer v-if="!cardLoading" />
+    <Footer />
     <Public />
     <HelpGuide ref="helpGuide" />
     <ProjectDetailDialog ref="projectDetail" variant="mobile" />
@@ -418,6 +418,8 @@ export default {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
   background: radial-gradient(
       480px 240px at 22% -110px,
       rgba(31, 63, 110, 0.11),
@@ -433,7 +435,7 @@ export default {
 
 .mobile-main {
   flex: 1;
-  padding: 20px 16px 130px;
+  padding: 22px 16px 132px;
 }
 
 .mobile-shell.is-guest .mobile-main {
@@ -445,26 +447,38 @@ export default {
 }
 
 .m-head {
+  position: relative;
   margin-bottom: 16px;
-  padding-bottom: 14px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--sb-line);
+}
+
+.m-head::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 42px;
+  height: 2px;
+  background: var(--sb-star);
+  opacity: 0.78;
 }
 
 .m-head h1 {
   margin: 0;
   color: var(--sb-ink);
   font-family: var(--sb-font-serif-cn);
-  font-size: 29px;
+  font-size: 30px;
   font-weight: 600;
-  letter-spacing: 0.025em;
-  line-height: 1.24;
+  letter-spacing: 0.03em;
+  line-height: 1.22;
 }
 
 .m-head p {
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   color: var(--sb-muted);
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 14px;
+  line-height: 1.68;
 }
 
 .m-meta {
@@ -479,13 +493,13 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 27px;
-  padding: 0 9px;
+  height: 29px;
+  padding: 0 10px;
   border: 1px solid var(--sb-line);
-  border-radius: 6px;
-  background: rgba(253, 251, 245, 0.82);
+  border-radius: 7px;
+  background: rgba(253, 251, 245, 0.88);
   color: var(--sb-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -515,7 +529,7 @@ export default {
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 12px;
-  padding: 11px 12px 11px 14px;
+  padding: 12px 12px 12px 14px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   background: radial-gradient(
@@ -534,37 +548,50 @@ export default {
 .m-guest-copy strong {
   display: block;
   color: #fbf7ee;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.42;
 }
 
 .m-guest-copy span {
   display: block;
-  margin-top: 2px;
-  color: rgba(243, 236, 221, 0.68);
-  font-size: 11px;
-  line-height: 1.45;
+  margin-top: 3px;
+  color: rgba(243, 236, 221, 0.76);
+  font-size: 12px;
+  line-height: 1.48;
 }
 
 .m-guest-btn {
   flex-shrink: 0;
-  height: 32px;
-  padding: 0 13px;
+  height: 36px;
+  padding: 0 14px;
   border-color: transparent;
   background: linear-gradient(180deg, #e3bd7c 0%, #c99b4e 100%);
   color: #1a1d26;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   box-shadow: 0 6px 14px -8px rgba(201, 155, 78, 0.75);
 }
 
-.repo-open-btn {
+.repo-open-btn.sb-btn-ghost {
+  height: 40px;
+  border-color: rgba(31, 63, 110, 0.24);
+  color: var(--sb-primary-ink);
   text-decoration: none;
 }
 
-.own-disabled-btn {
-  opacity: 0.55;
+.repo-open-btn.sb-btn-ghost:hover:not(:disabled),
+.repo-open-btn.sb-btn-ghost:active:not(:disabled) {
+  border-color: rgba(31, 63, 110, 0.42);
+  background: var(--sb-primary-soft);
+  color: var(--sb-primary-ink);
+}
+
+.own-disabled-btn.sb-btn-ghost:disabled {
+  border-color: var(--sb-line);
+  background: var(--sb-surface-muted);
+  box-shadow: none;
+  opacity: 0.62;
   cursor: not-allowed;
 }
 </style>

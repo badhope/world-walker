@@ -59,8 +59,8 @@ export default {
 .avatar-btn {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--sb-line);

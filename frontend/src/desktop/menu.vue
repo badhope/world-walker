@@ -21,7 +21,7 @@
       <circle cx="262" cy="154" r="1.3" fill="#ead2a4" fill-opacity="0.55" />
     </svg>
     <div class="publish-kicker">
-      <span>加入这场互助</span>
+      <span>星图手记 · 递出项目</span>
       <span class="publish-icon"><AppIcon name="star-filled" :size="16" /></span>
     </div>
     <h2>把你正在做的项目，<br />递给懂它的人。</h2>
@@ -123,6 +123,23 @@ export default {
   color: #ffffff;
 }
 
+.publish-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(201, 155, 78, 0.86) 0%,
+    rgba(223, 192, 138, 0.42) 46%,
+    rgba(31, 63, 110, 0.3) 100%
+  );
+  opacity: 0.9;
+  pointer-events: none;
+}
+
 .publish-card::before {
   content: "";
   position: absolute;
@@ -158,10 +175,10 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 13px;
   color: var(--sb-gold);
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -182,31 +199,32 @@ export default {
 .publish-card h2 {
   margin: 0;
   color: #fbf7ee;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.42;
+  font-family: var(--sb-font-serif-cn);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.52;
   text-wrap: balance;
 }
 
 .publish-desc {
-  margin: 8px 0 16px;
-  color: rgba(243, 236, 221, 0.72);
-  font-size: 13px;
-  line-height: 1.65;
+  margin: 9px 0 16px;
+  color: rgba(243, 236, 221, 0.76);
+  font-size: 13.5px;
+  line-height: 1.72;
 }
 
 .publish-free {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-bottom: 10px;
+  margin-bottom: 11px;
   padding: 7px 11px;
-  border: 1px solid rgba(201, 155, 78, 0.24);
+  border: 1px solid rgba(201, 155, 78, 0.26);
   border-radius: 999px;
-  background: rgba(201, 155, 78, 0.09);
-  color: #ffe3a6;
-  font-size: 12px;
+  background: rgba(201, 155, 78, 0.1);
+  color: #f4ddb2;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -230,14 +248,14 @@ export default {
 
 .publish-card .publish-login:hover:not(:disabled),
 .publish-card :deep(.public-button:hover:not(:disabled)) {
-  background: linear-gradient(180deg, #ffe19c 0%, #f6c35e 100%);
+  background: linear-gradient(180deg, #e8c893 0%, #d3a85d 100%);
 }
 
 .publish-hint {
-  margin: 9px 0 0;
-  color: rgba(220, 230, 255, 0.52);
-  font-size: 11.5px;
-  line-height: 1.5;
+  margin: 10px 0 0;
+  color: rgba(243, 236, 221, 0.66);
+  font-size: 12px;
+  line-height: 1.55;
   text-align: center;
 }
 
@@ -254,15 +272,15 @@ export default {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: rgba(233, 239, 255, 0.78);
-  font-size: 12.5px;
-  line-height: 1.4;
+  color: rgba(247, 241, 230, 0.82);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .how-num {
   color: var(--sb-gold);
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }

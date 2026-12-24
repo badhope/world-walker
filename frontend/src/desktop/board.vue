@@ -115,21 +115,23 @@ export default {
 .side-head h3 {
   margin: 0;
   color: var(--sb-ink);
-  font-size: 14px;
-  font-weight: 700;
+  font-family: var(--sb-font-serif-cn);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
 }
 
 .notice-badge {
   display: inline-flex;
   align-items: center;
-  height: 22px;
+  height: 23px;
   padding: 0 8px;
-  border: 1px solid #dfd3bb;
+  border: 1px solid #d8d0c2;
   border-radius: 999px;
   background: var(--sb-primary-soft);
   color: var(--sb-primary-ink);
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1;
 }
@@ -166,16 +168,16 @@ export default {
 .notice-list p {
   margin: 0;
   color: var(--sb-text);
-  font-size: 12.5px;
-  line-height: 1.55;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .notice-list time {
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--sb-faint);
   font-family: var(--sb-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.02em;
 }
 
@@ -205,15 +207,15 @@ export default {
 .repo-card-text h3 {
   margin: 0;
   color: var(--sb-ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .repo-card-text p {
   margin: 2px 0 0;
-  color: var(--sb-faint);
-  font-size: 11.5px;
-  line-height: 1.4;
+  color: var(--sb-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 .repo-card-link {
@@ -231,7 +233,7 @@ export default {
 
 .repo-card-link:hover {
   border-color: var(--sb-line-strong);
-  background: #f9fafb;
+  background: #f2ede3;
   color: var(--sb-ink);
 }
 </style>

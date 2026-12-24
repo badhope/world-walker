@@ -95,13 +95,11 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #ffffff;
-  font-size: 14px;
+  color: #fbf7ee;
   font-family: var(--sb-font-display);
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: #fbf7ee;
 }
 
 .m-footer-mark {
@@ -110,23 +108,24 @@ export default {
 
 .m-footer-cn {
   color: var(--sb-gold-soft);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.14em;
 }
 
 .m-footer-slogan {
-  margin: 8px 0 0;
-  color: rgba(243, 236, 221, 0.72);
+  margin: 9px 0 0;
+  color: rgba(243, 236, 221, 0.8);
   font-family: var(--sb-font-serif-cn);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.04em;
+  line-height: 1.6;
 }
 
 .m-footer-meta {
-  margin: 4px 0 0;
-  color: rgba(243, 236, 221, 0.48);
-  font-size: 11px;
+  margin: 5px 0 0;
+  color: rgba(243, 236, 221, 0.64);
+  font-size: 11.5px;
 }
 
 .m-footer-actions {
@@ -135,31 +134,37 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .m-footer-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 0 11px;
-  height: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
-  color: rgba(236, 242, 255, 0.86);
-  font-size: 11.5px;
+  color: rgba(248, 241, 229, 0.9);
+  font-size: 12.5px;
   font-weight: 600;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.m-footer-link:active {
+  background: rgba(255, 255, 255, 0.13);
+  color: #ffffff;
 }
 
 .m-footer :deep(.share-trigger) {
-  height: 30px;
-  padding: 0 11px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
-  color: rgba(236, 242, 255, 0.86);
-  font-size: 11.5px;
+  color: rgba(248, 241, 229, 0.9);
+  font-size: 12.5px;
   font-weight: 600;
 }
 

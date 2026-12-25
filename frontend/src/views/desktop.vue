@@ -725,7 +725,13 @@ export default {
     radial-gradient(1.2px 1.2px at 36% 22%, rgba(95, 214, 197, 0.44) 50%, transparent 52%);
   background-size: 560px 540px;
   opacity: 0.85;
-  animation: sb-sky-twinkle 8.5s ease-in-out infinite alternate;
+  animation: sb-sky-twinkle 8.5s ease-in-out infinite alternate,
+    sb-sky-drift 80s linear infinite;
+}
+
+@keyframes sb-sky-drift {
+  from { background-position: 0 0; }
+  to { background-position: 560px 540px; }
 }
 
 .desktop-shell::after {

@@ -4,6 +4,25 @@
 
     <main class="mobile-main">
       <section class="m-head">
+        <svg class="m-head-orbit" viewBox="0 0 320 190" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="m-chart-line" x1="150" y1="160" x2="320" y2="90" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#5fd6c5" stop-opacity="0" />
+              <stop offset="0.45" stop-color="#5fd6c5" stop-opacity="0.46" />
+              <stop offset="1" stop-color="#f3b54a" stop-opacity="0.8" />
+            </linearGradient>
+          </defs>
+          <circle cx="258" cy="58" r="42" stroke="#f3b54a" stroke-opacity="0.34" stroke-width="1" />
+          <circle cx="258" cy="58" r="70" stroke="#9bc6e8" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="1 6" stroke-linecap="round" />
+          <path d="M154 157c44-42 98-66 158-60" stroke="url(#m-chart-line)" stroke-width="1.5" />
+          <path d="M154 157 214 92l92-12 19 58" stroke="#9bc6e8" stroke-opacity="0.2" stroke-width="1" />
+          <circle cx="214" cy="92" r="2.4" fill="#fff0c5" />
+          <circle cx="306" cy="80" r="2" fill="#f3b54a" />
+          <circle cx="258" cy="58" r="4.5" fill="#fff0c5" />
+          <circle cx="258" cy="58" r="12" stroke="#f3b54a" stroke-opacity="0.55" />
+          <path d="M258 45l2.8 8 8 2.8-8 2.8-2.8 8-2.8-8-8-2.8 8-2.8 2.8-8Z" fill="#fff3cf" />
+          <path d="M302 126l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8 1.8-5Z" fill="#f3b54a" fill-opacity="0.82" />
+        </svg>
         <div class="eyebrow">
           <span class="eyebrow-dot"></span>
           {{ myrepo ? 'MY REPOSITORIES' : 'EXPLORE PROJECTS' }}
@@ -629,7 +648,13 @@ export default {
     radial-gradient(1.3px 1.3px at 78% 78%, rgba(95, 214, 197, 0.38) 50%, transparent 52%);
   background-size: 390px 420px;
   opacity: 0.8;
-  animation: sb-m-sky-twinkle 8.5s ease-in-out infinite alternate;
+  animation: sb-m-sky-twinkle 8.5s ease-in-out infinite alternate,
+    sb-m-sky-drift 64s linear infinite;
+}
+
+@keyframes sb-m-sky-drift {
+  from { background-position: 0 0; }
+  to { background-position: 390px 420px; }
 }
 
 .mobile-shell::after {
@@ -772,7 +797,58 @@ export default {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mobile-shell::before {
+  .mobile-shell::before,
+  .m-head-orbit {
+    animation: none !important;
+  }
+}
+
+/* ===== 手机端星轨主视觉与层次 ===== */
+.m-head {
+  isolation: isolate;
+}
+
+.m-head::before {
+  z-index: 0;
+}
+
+.m-head::after {
+  z-index: 1;
+}
+
+.m-head > .eyebrow,
+.m-head > h1,
+.m-head > p,
+.m-head > .m-meta {
+  position: relative;
+  z-index: 1;
+}
+
+.m-head-orbit {
+  position: absolute;
+  top: -38px;
+  right: -34px;
+  z-index: 0;
+  width: 300px;
+  height: 178px;
+  pointer-events: none;
+  opacity: 0.84;
+  filter: drop-shadow(0 0 12px rgba(243, 181, 74, 0.16));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .m-head-orbit {
+    animation: sb-m-orbit-in 0.8s 0.05s cubic-bezier(0.2, 0.72, 0.2, 1) both;
+  }
+}
+
+@keyframes sb-m-orbit-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 0.84; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-head-orbit {
     animation: none !important;
   }
 }

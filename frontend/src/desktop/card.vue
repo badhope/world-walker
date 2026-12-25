@@ -1027,4 +1027,21 @@ export default {
     transform: none;
   }
 }
+
+/* 纸面顶部细高光：让星笺像有一层薄蜡 */
+.owner-group {
+  position: relative;
+}
+
+.owner-group::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 24px;
+  left: 24px;
+  z-index: 2;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95) 30%, rgba(255, 239, 202, 0.85) 52%, rgba(255, 255, 255, 0.9) 72%, transparent);
+  pointer-events: none;
+}
 </style>

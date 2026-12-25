@@ -387,4 +387,31 @@ export default {
     padding: 0 12px;
   }
 }
+
+/* 阅读进度：支持的浏览器在导航底部显示金青进度线 */
+@supports (animation-timeline: scroll()) {
+  .site-header::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    z-index: 3;
+    height: 2px;
+    background: linear-gradient(90deg, var(--sb-aurora), var(--sb-gold));
+    box-shadow: 0 0 10px rgba(243, 181, 74, 0.5);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation-name: sb-header-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes sb-header-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 </style>

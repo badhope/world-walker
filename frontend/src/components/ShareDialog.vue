@@ -379,12 +379,8 @@ export default {
 }
 
 .share-dialog .share-badge-code .share-link-text {
-  display: -webkit-box;
-  overflow: hidden;
   font-size: 11.5px;
   line-height: 1.55;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
 }
 
 @media (max-width: 640px) {

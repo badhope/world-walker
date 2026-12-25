@@ -23,6 +23,12 @@
   <img src="imgs/preview-mobile.png" alt="StarBridge 移动端界面" width="260" />
 </p>
 
+> 想把星桥挂回你的仓库？点一下徽章就能来到这个项目的公开页：
+>
+> <a href="https://starbridge.badhope.top/p/badhope/starbridge"><img src="https://starbridge.badhope.top/badge/7.svg" alt="StarBridge 星桥 · 本站帮点" height="32" /></a>
+>
+> 在项目分享弹窗里也能一键复制 README 徽章的 Markdown。
+
 ## 这是什么
 
 StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目互助社区：

@@ -10,7 +10,7 @@ import {
   verifyOAuthState,
 } from '../auth/session'
 import serviceConfig from '../config'
-import { AppError, badRequest } from '../errors'
+import { AppError } from '../errors'
 import { safeErrorSummary } from '../services/platform_http'
 import { repository } from '../stores'
 
@@ -49,7 +49,8 @@ export class GiteeAuthController {
     const state = getQueryString(ctx.query.state)
 
     if (!code || !state || !verifyOAuthState(ctx, state)) {
-      throw badRequest('INVALID_OAUTH_STATE', '登录请求已失效，请返回重试')
+      ctx.redirect(auth.giteeRedirectPath)
+      return
     }
     if (!auth.giteeClientId || !auth.giteeClientSecret) {
       throw new AppError(503, 'OAUTH_NOT_CONFIGURED', 'Gitee 登录尚未配置')

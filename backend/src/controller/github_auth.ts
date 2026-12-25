@@ -9,7 +9,7 @@ import {
   verifyOAuthState,
 } from '../auth/session'
 import serviceConfig from '../config'
-import { AppError, badRequest } from '../errors'
+import { AppError } from '../errors'
 import {
   requestGithub,
   safeErrorSummary,
@@ -51,7 +51,9 @@ export class GitHubAuthController {
     const state = getQueryString(ctx.query.state)
 
     if (!code || !state || !verifyOAuthState(ctx, state)) {
-      throw badRequest('INVALID_OAUTH_STATE', '登录请求已失效，请返回重试')
+      // 浏览器后退/刷新旧回调或授权取消时，不把用户留在 400 JSON 页；回到首页（已登录则保持登录）
+      ctx.redirect(auth.githubRedirectPath)
+      return
     }
     if (!auth.githubClientId || !auth.githubClientSecret) {
       throw new AppError(503, 'OAUTH_NOT_CONFIGURED', 'GitHub 登录尚未配置')

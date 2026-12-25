@@ -36,12 +36,12 @@
 StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目互助社区：
 
 - 发布自己的公开仓库卡片，**完全免费**，不需要星币、押金或悬赏；
-- 在发现页点击「帮点 Star」，后端用他登录的 GitHub / Gitee 授权替他点亮 Star，并记录这次互助；
+- 在发现页点击「帮点 Star」，后端用登录用户的 GitHub 授权替他点亮 Star，并记录这次互助（Gitee 登录代码保留，配置应用凭据后可开启）；
 - 谁帮过你，就会出现在「回 Star 提醒」里；你点「一键回 Star」帮回去，对方也会收到你的帮助会给他的提醒；
 - 发现页按作者把同一个人的仓库收进同一组，并在组头显示作者、仓库数量与「你已帮点 X / Y」，同组卡片只显示仓库名，谁帮过谁一目了然；
 - 按 **1:1 对等** 计算：别人帮过我几次，我就回 Star 几次；没有货币、没有悬赏价格，只有「你帮我点，我帮你点回去」；
 - 每个仓库卡片和整站都带分享入口：支持手机系统分享与一键复制链接，好友打开分享链接会看到专门的落地卡片，登录后即可直接帮点 Star，登录回跳也不会丢失该仓库；
-- 支持 GitHub / Gitee 两套账号体系、桌面端与移动端自适应，以及统一的「星图手记」品牌视觉：暖纸、墨蓝与黄铜星光。
+- 默认支持 GitHub 一键登录（Gitee 配置后可开启），适配桌面端、移动端、PWA、Android 与 Windows 外壳，以及统一的「子夜星图」品牌视觉：深靛夜空、暖纸星笺与琥珀星光。
 
 > 本项目以 [FTLIKON/EachStar](https://github.com/FTLIKON/EachStar) 为蓝本重构并更名，遵循 **GPL-3.0** 许可证。原项目最后更新停在 2022 年，这次把依赖、构建、安全、数据一致性都修到了 2026 年能直接部署的状态。
 
@@ -207,6 +207,12 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - **Windows 客户端**：`desktop/` 是 Electron 桌面壳，提供 NSIS 安装包、单文件便携版与免安装 zip；记住窗口大小和位置、单实例运行、`F5` / `Ctrl+R` 刷新、`Alt+←/→` 后退前进、右键菜单，GitHub / Gitee 登录留在窗口内，其他链接用系统浏览器打开；连不上站点时显示「网络暂时走远了」离线页，网络恢复后自动回来。客户端加载线上站点，前端更新无需重装。
 - **PWA 与安装入口**：新增 `manifest.json`、只缓存静态外壳的 Service Worker（断网时显示品牌离线页「星桥暂时没有连上」，不碰 `/api`、`/oauth`、`/s/`、`/p/`、`/badge/` 与动态地图）、192 / 512 / maskable 图标与 apple-touch-icon；页脚新增「下载 App」入口，帮助 FAQ 增加客户端与 PWA 说明。`frontend/public/.well-known/assetlinks.json` 托管 Android 包名与签名指纹，用于 App Links 校验。
 - **版本与校验**：版本号统一升至 `0.0.4`（Android `versionCode=4`、`versionName=0.0.4`，包名 `top.badhope.starbridge`，minSdk 24 / targetSdk 34）。APK 使用本地私有 keystore 签名，`apksigner verify`（v2 / v3 签名）与 `aapt2 dump badging` 通过；Windows 安装包 / 便携版由 electron-builder 与 @electron/packager 产出，内嵌 `main.cjs`、`offline.html`、`assets/icon.ico` 与 `app.asar`，asar 内版本 `0.0.4`；Electron 客户端在 Linux 虚拟显示中实测加载线上项目广场并渲染 6 个项目卡片。当前环境没有安卓真机 / 模拟器与 Windows 实机，端到端真机登录流程留待安装后验证。
+
+### 15. 子夜星图视觉与 PWA 品牌统一（2026-12-26）
+
+- **视觉重做**：从暖纸浅底整体切换到「深靛夜空 × 暖纸星笺 × 琥珀星光」。深色夜空底叠加缓慢漂移的星点层，桌面端首页为 66px 衬线标题 + 星图轨道 + 桥形连线；导航、搜索、排序与新手引导统一为深色玻璃；主按钮、激活态与回 Star 按钮使用琥珀金渐变；项目卡改成暖纸星笺，带五色渐变徽记、顶部细高光、悬停抬升与更浓的星蓝阴影；发布卡加入极光、漂浮轨道与脉冲星标；手机端同步暗色导航、星轨页头与暖纸卡片。支持 `prefers-reduced-motion`，关键文字对比度均达到 AA。
+- **交互细节**：支持 `animation-timeline: scroll()` 的浏览器会在吸顶导航底部显示青→金阅读进度线；侧栏「更新公告」补入最近动态并默认收起为最新 4 条，可展开全部 12 条；登录弹窗 GitHub 图标换成矢量图标。
+- **品牌与 PWA 物料**：重绘 180 / 192 / 512 / maskable 图标为深靛夜空底 + 金色星桥（`imgs/logo.png` 与 favicon 同步）；分享封面 `frontend/public/og-cover.png` 换成 1200×630 子夜星图版；`manifest.json` 的 `background_color` / `theme_color` 与 `index.html` 的主题色、iOS 状态栏样式同步为深色；Service Worker 离线页改成同一套星夜视觉，缓存名切到 `starbridge-shell-night`。
 
 ## 下载客户端（Android / Windows / PWA）
 

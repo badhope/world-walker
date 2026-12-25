@@ -8,9 +8,12 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f3efe5",
-  "theme_color": "#f3efe5",
-  "categories": ["developer", "productivity"],
+  "background_color": "#061320",
+  "theme_color": "#061320",
+  "categories": [
+    "developer",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",

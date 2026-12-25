@@ -9,6 +9,13 @@
         <li>
           <span class="notice-dot"></span>
           <div>
+            <p>新增项目公开页 /p/作者/仓库、robots.txt 与动态 sitemap，搜索引擎也能找到广场里的项目；分享弹窗可一键复制 README 徽章，把星桥挂回自己的仓库</p>
+            <time>2026.12.25</time>
+          </div>
+        </li>
+        <li>
+          <span class="notice-dot"></span>
+          <div>
             <p>换了新版「星图手记」界面；分享链接可带项目名和简介预览，GitHub 头像改走本站代理，自己的项目详情里可直接编辑或删除</p>
             <time>2026.12.25</time>
           </div>

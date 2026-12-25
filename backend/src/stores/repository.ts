@@ -352,6 +352,55 @@ export class RepositoryPostgres {
   }
 
   /**
+   * 按 owner/repo 查找公开卡片，用于可读项目页 /p/:owner/:repo。
+   */
+  async getCardByRepoFullName(
+    type: AuthType,
+    fullName: string,
+  ): Promise<Card | undefined> {
+    const host = type === 'Gitee' ? 'https://gitee.com' : 'https://github.com'
+    const title = `${host}/${fullName}`
+    const result = await this.pool.query(
+      `SELECT cards.*,
+         COALESCE(owners.name, '') AS owner_name,
+         COALESCE(owners.avatar, '') AS owner_avatar,
+         (SELECT COUNT(*)::int FROM user_star us
+          WHERE us.type = cards.type AND us.card_id = cards.id) AS star_count,
+         (SELECT COUNT(*)::int FROM user_fork uf
+          WHERE uf.type = cards.type AND uf.card_id = cards.id) AS fork_count
+       FROM cards
+       LEFT JOIN users owners
+         ON owners.type = cards.type AND owners.id = cards.user_id
+       WHERE cards.type = $1 AND LOWER(cards.title) = LOWER($2)
+       LIMIT 1`,
+      [type, title],
+    )
+    return result.rows[0] ? toCard(result.rows[0] as CardRow) : undefined
+  }
+
+  /**
+   * 站点地图索引：只取公开项目的最小字段。
+   */
+  async getPublicCardIndex(): Promise<
+    Pick<Card, 'id' | 'type' | 'title' | 'updatedAt'>[]
+  > {
+    const result = await this.pool.query(
+      `SELECT id, type, title, updated_at
+       FROM cards
+       ORDER BY updated_at DESC, id DESC
+       LIMIT 5000`,
+    )
+    return (
+      result.rows as Pick<CardRow, 'id' | 'type' | 'title' | 'updated_at'>[]
+    ).map((row) => ({
+      id: BigInt(row.id),
+      type: row.type,
+      title: row.title,
+      updatedAt: new Date(row.updated_at),
+    }))
+  }
+
+  /**
    * 发布互助仓库：免费发布，不再涉及任何货币或悬赏。
    */
   async createCard(

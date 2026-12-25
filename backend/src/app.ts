@@ -8,6 +8,7 @@ import { authorization } from './middleware/authorization'
 import { getAvatarMiddleware } from './routers/avatar'
 import { getCardMiddleware } from './routers/card'
 import { getOAuthMiddleware } from './routers/oauth'
+import { getPublicMiddleware } from './routers/public'
 import { getShareMiddleware } from './routers/share'
 import { getUserApiMiddleware } from './routers/user'
 import { repository } from './stores'
@@ -100,6 +101,7 @@ app.use(async (ctx, next) => {
 app.use(authorization)
 app.use(getOAuthMiddleware())
 app.use(getShareMiddleware())
+app.use(getPublicMiddleware())
 app.use(getAvatarMiddleware())
 app.use(getCardMiddleware())
 app.use(getUserApiMiddleware())

@@ -1,41 +1,14 @@
 import type { Context } from 'koa'
-import serviceConfig from '../config'
-import { isAuthType, type AuthType, type Card } from '../types'
+import type { AuthType, Card } from '../types'
 import { repository } from '../stores'
-
-const ESCAPE_MAP: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
-
-function escapeHtml(value: unknown): string {
-  return String(value ?? '').replace(/[&<>"']/g, (ch) => ESCAPE_MAP[ch] || ch)
-}
-
-function truncateText(value: unknown, max = 120): string {
-  const chars = Array.from(String(value ?? '').replace(/\s+/g, ' ').trim())
-  if (chars.length <= max) return chars.join('')
-  return chars.slice(0, max).join('') + '…'
-}
-
-function repoFullName(title: string): string {
-  const raw = String(title || '').trim()
-  const matched = /(?:github\.com|gitee\.com)\/([^/]+\/[^/?#]+?)(?:\.git)?\/?$/i.exec(raw)
-  return matched ? matched[1] : raw.replace(/^https?:\/\//i, '')
-}
-
-function siteBase(ctx: Context): string {
-  if (serviceConfig.publicSiteUrl) return serviceConfig.publicSiteUrl
-  const forwardedProto = String(ctx.get('x-forwarded-proto') || '').split(',')[0].trim()
-  const forwardedHost = String(ctx.get('x-forwarded-host') || '').split(',')[0].trim()
-  const proto = forwardedProto || ctx.protocol || 'https'
-  const host = forwardedHost || ctx.host || String(ctx.get('host') || '')
-  if (!host) return ''
-  return `${proto}://${host}`.replace(/\/+$/, '')
-}
+import {
+  escapeHtml,
+  parsePublicType,
+  repoFullName,
+  shareTarget,
+  siteBase,
+  truncateText,
+} from '../utils/public'
 
 function parseCardId(raw: unknown): bigint | null {
   const text = typeof raw === 'string' ? raw.trim() : ''
@@ -49,14 +22,6 @@ function parseCardId(raw: unknown): bigint | null {
   }
 }
 
-function parseType(raw: unknown): AuthType {
-  return raw === 'Gitee' ? 'Gitee' : 'GitHub'
-}
-
-function shareTarget(card: Card): string {
-  const typeParam = card.type === 'Gitee' ? '&type=Gitee' : ''
-  return `/#/?card=${encodeURIComponent(card.id.toString())}${typeParam}`
-}
 
 function pageShell(options: {
   title: string
@@ -164,7 +129,7 @@ function renderNotFoundPage(): string {
 export class ShareController {
   async getSharePage(ctx: Context) {
     const cardId = parseCardId(ctx.params.id)
-    const type = parseType(ctx.query.type)
+    const type = parsePublicType(ctx.query.type)
     const card = cardId ? await repository.getCardById(type, cardId) : undefined
     ctx.type = 'text/html; charset=utf-8'
     ctx.set('X-Content-Type-Options', 'nosniff')

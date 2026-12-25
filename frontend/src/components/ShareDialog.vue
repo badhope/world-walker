@@ -49,6 +49,31 @@
         </span>
       </label>
 
+      <div v-if="meta.badgeMarkdown" class="share-field">
+        <span class="share-field-label">
+          README 徽章
+          <small class="share-field-note">挂回仓库，读者点徽章就能来星桥</small>
+        </span>
+        <span class="share-badge-preview">
+          <img
+            v-if="!badgeBroken"
+            :src="meta.badgeUrl"
+            :alt="`${meta.name} 的 StarBridge 星桥徽章`"
+            width="236"
+            height="32"
+            loading="lazy"
+            @error="badgeBroken = true"
+          />
+          <span v-else class="share-badge-fallback">StarBridge 星桥 · 本站帮点</span>
+        </span>
+        <span class="share-link-row share-badge-code">
+          <span class="share-link-text">{{ meta.badgeMarkdown }}</span>
+          <button class="share-copy-inline" type="button" @click="copyBadge">
+            {{ badgeCopied ? '已复制' : '复制' }}
+          </button>
+        </span>
+      </div>
+
       <div class="share-actions">
         <button
           v-if="canNativeShare"
@@ -96,16 +121,22 @@ export default {
       canNativeShare: false,
       copied: false,
       copyTimer: null,
+      badgeCopied: false,
+      badgeTimer: null,
+      badgeBroken: false,
       meta: getSiteShareMeta(),
     }
   },
   beforeUnmount() {
     if (this.copyTimer) clearTimeout(this.copyTimer)
+    if (this.badgeTimer) clearTimeout(this.badgeTimer)
   },
   methods: {
     open(meta) {
       this.meta = meta || getSiteShareMeta()
       this.copied = false
+      this.badgeCopied = false
+      this.badgeBroken = false
       this.canNativeShare = canUseNativeShare()
       this.dialogVisible = true
     },
@@ -119,6 +150,19 @@ export default {
       if (this.copyTimer) clearTimeout(this.copyTimer)
       this.copyTimer = setTimeout(() => {
         this.copied = false
+      }, 2400)
+    },
+    async copyBadge() {
+      if (!this.meta.badgeMarkdown) return
+      const ok = await copyToClipboard(this.meta.badgeMarkdown)
+      if (!ok) {
+        errorMessage('复制失败，请长按或选中 Markdown 手动复制。')
+        return
+      }
+      this.badgeCopied = true
+      if (this.badgeTimer) clearTimeout(this.badgeTimer)
+      this.badgeTimer = setTimeout(() => {
+        this.badgeCopied = false
       }, 2400)
     },
     async handleNativeShare() {
@@ -305,6 +349,44 @@ export default {
   background: var(--sb-gold);
 }
 
+.share-dialog .share-field-note {
+  margin-left: 6px;
+  color: var(--sb-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.share-dialog .share-badge-preview {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--sb-line);
+  border-radius: 12px;
+  background: var(--sb-bg);
+}
+
+.share-dialog .share-badge-preview img {
+  display: block;
+  width: 236px;
+  max-width: 100%;
+  height: auto;
+}
+
+.share-dialog .share-badge-fallback {
+  color: var(--sb-star-ink);
+  font-size: 12.5px;
+}
+
+.share-dialog .share-badge-code .share-link-text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
 @media (max-width: 640px) {
   .el-dialog.share-dialog {
     width: calc(100vw - 24px) !important;
@@ -317,6 +399,9 @@ export default {
   }
 
   .share-dialog .el-dialog__body {
+    max-height: calc(100vh - 132px);
+    max-height: calc(100dvh - 132px);
+    overflow-y: auto;
     padding: 14px 20px 20px;
   }
 

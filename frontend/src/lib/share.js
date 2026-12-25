@@ -3,9 +3,21 @@
  * 项目分享使用哈希查询参数，移动端路由守卫会把 query 带到 /mobile。
  */
 
+function getSiteOrigin() {
+  if (typeof window === 'undefined') return 'https://starbridge.badhope.top'
+  return window.location.origin
+}
+
 export function getSiteShareUrl() {
-  if (typeof window === 'undefined') return 'https://starbridge.badhope.top/'
-  return window.location.origin + '/'
+  return getSiteOrigin() + '/'
+}
+
+export function getProjectPath(card) {
+  const fullName = getRepoFullName(card?.title)
+  const [owner, repo] = fullName.split('/')
+  if (!owner || !repo) return ''
+  const base = `/p/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
+  return card?.type === 'Gitee' ? `${base}?type=Gitee` : base
 }
 
 export function getRepoFullName(title) {
@@ -44,6 +56,19 @@ export function getSiteShareMeta() {
 export function getCardShareMeta(card) {
   const name = getRepoFullName(card?.title)
   const type = card?.type || 'GitHub'
+  const origin = getSiteOrigin()
+  const projectPath = getProjectPath(card)
+  const projectUrl = projectPath ? `${origin}${projectPath}` : ''
+  const id = card?.id
+  const typeQuery = type !== 'GitHub' ? `?type=${encodeURIComponent(type)}` : ''
+  const badgeUrl =
+    id !== undefined && id !== null && id !== ''
+      ? `${origin}/badge/${encodeURIComponent(id)}.svg${typeQuery}`
+      : ''
+  const badgeMarkdown =
+    projectUrl && badgeUrl
+      ? `[![StarBridge 星桥 · 本站帮点](${badgeUrl})](${projectUrl})`
+      : ''
   return {
     isSite: false,
     kicker: '递一个项目',
@@ -54,6 +79,9 @@ export function getCardShareMeta(card) {
     name,
     sub: card?.context || `${type} 开源项目 · 来星桥互相点亮`,
     url: getCardShareUrl(card),
+    projectUrl,
+    badgeUrl,
+    badgeMarkdown,
     shareText: `我在 StarBridge 星桥分享了「${name}」，帮我点个 Star 吧；你发项目我也会回你。`,
   }
 }

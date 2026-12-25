@@ -13,6 +13,8 @@
   <p>
     <a href="https://starbridge.badhope.top"><b>来星桥看看 →</b></a>
     &nbsp;·&nbsp;
+    <a href="https://github.com/badhope/starbridge/releases/latest"><b>下载 App（Android / Windows）</b></a>
+    &nbsp;·&nbsp;
     <a href="https://github.com/badhope/starbridge/issues/59">项目自荐帖</a>
   </p>
 </div>
@@ -189,13 +191,30 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - **新手引导与分享落地**：侧栏 kicker 改为「星图手记 · 递出项目」并加黄铜细线与衬线标题；引导条标题拆成「第一次来星桥？」与「四步看懂怎么互相点亮」两行，四步说明收紧到一行，展开后不再出现孤字换行；分享落地主卡提高标题、简介与邀请文案的字号对比度，手机端登录主按钮独占一行、两个次按钮等宽，修复窄屏按钮文字被挤压重叠的问题。
 - **验证**：本地 `vite preview` 代理线上只读接口，用 Chromium 实拍并检查 1360 桌面、390 / 360 手机、项目详情、帮助弹窗、新手引导展开态与分享落地页，页面无控制台报错、无横向溢出；后端 `npm run typecheck && npm run build` 与前端生产构建均通过。
 
-### 13. 公开项目页、站点地图与 README 徽章（0.0.3，当前线上版本）
+### 13. 公开项目页、站点地图与 README 徽章（0.0.3）
 
 - **搜索引擎入口三件套**：新增 `GET /robots.txt`（允许抓取公开页、屏蔽 `/api/` 与 `/oauth/`，并指向 sitemap）与动态 `GET /sitemap.xml`（首页 + 所有已发布项目的 `/p/:owner/:repo` 公开页，随项目列表实时更新，缓存 5 分钟）。`sitemap.xml` 不再落到首页 HTML。
 - **可被抓取的 `/p/:owner/:repo` 项目页**：服务端直接输出项目标题、简介、Canonical、Open Graph / Twitter Card、JSON-LD（`SoftwareSourceCode`，含仓库地址、主语言、作者、日期）、主语言与平台 / 本站 Star、Fork 数、主题标签、同作者其他项目，以及「在星桥打开并点亮」和「去 GitHub / Gitee 看仓库」入口；不存在的仓库返回带 `noindex, follow` 的品牌 404 页。Gitee 仓库使用 `?type=Gitee`。
 - **README 动态徽章**：新增 `GET /badge/:id.svg`（Gitee 支持 `?type=Gitee`），暖纸 × 墨蓝 × 黄铜品牌样式，实时显示「本站帮点 N · 来递项目」，缓存 2 分钟并允许过期后回源；不存在的卡片返回 404 占位徽章。项目分享弹窗新增「README 徽章」预览与一键复制 Markdown（`[![StarBridge 星桥 · 本站帮点](徽章地址)](项目公开页)`），可粘贴到仓库 README。
 - **路由与可访问性**：香港入口与北京源站 Nginx 都将 `/p/`、`/badge/`、`/robots.txt`、`/sitemap.xml` 反代到后端（公开页限流 600 次/分钟）；帮助弹窗新增「怎么把星桥徽章挂回我的仓库？」问答，更新公告记录 0.0.3 变化；README 徽章与项目公开页不改变原有 `/s/:id` 分享跳转行为。
 - **验证**：后端冒烟测试扩到 80 项（新增 robots、sitemap、项目公开页、404 与动态徽章断言），CI 用 PostgreSQL 16 全量跑通；线上验证 `/robots.txt`、`/sitemap.xml`、`/p/badhope/starbridge`、`/badge/:id.svg` 与桌面 / 手机项目分享弹窗。
+
+### 14. 安卓 / Windows 客户端与 PWA（0.0.4，当前线上版本）
+
+- **Android 客户端**：`android/` 是一个不依赖 Gradle / AndroidX 的原生 WebView 外壳，APK 约 65 KB；站内导航与 GitHub / Gitee OAuth 登录留在应用内，外部仓库链接交给系统浏览器；主页面加载失败时显示暖纸色离线页「星桥暂时没有连上」，返回键先退网页、再按一次退出；配置了 `https://starbridge.badhope.top/*` 的 App Links，朋友发来的 `/s/:id` 分享链接可直接在 App 里打开。
+- **Windows 客户端**：`desktop/` 是 Electron 桌面壳，提供 NSIS 安装包、单文件便携版与免安装 zip；记住窗口大小和位置、单实例运行、`F5` / `Ctrl+R` 刷新、`Alt+←/→` 后退前进、右键菜单，GitHub / Gitee 登录留在窗口内，其他链接用系统浏览器打开；连不上站点时显示「网络暂时走远了」离线页，网络恢复后自动回来。客户端加载线上站点，前端更新无需重装。
+- **PWA 与安装入口**：新增 `manifest.json`、只缓存静态外壳的 Service Worker（断网时显示品牌离线页「星桥暂时没有连上」，不碰 `/api`、`/oauth`、`/s/`、`/p/`、`/badge/` 与动态地图）、192 / 512 / maskable 图标与 apple-touch-icon；页脚新增「下载 App」入口，帮助 FAQ 增加客户端与 PWA 说明。`frontend/public/.well-known/assetlinks.json` 托管 Android 包名与签名指纹，用于 App Links 校验。
+- **版本与校验**：版本号统一升至 `0.0.4`（Android `versionCode=4`、`versionName=0.0.4`，包名 `top.badhope.starbridge`，minSdk 24 / targetSdk 34）。APK 使用本地私有 keystore 签名，`apksigner verify`（v2 / v3 签名）与 `aapt2 dump badging` 通过；Windows 安装包 / 便携版由 electron-builder 与 @electron/packager 产出，内嵌 `main.cjs`、`offline.html`、`assets/icon.ico` 与 `app.asar`，asar 内版本 `0.0.4`；Electron 客户端在 Linux 虚拟显示中实测加载线上项目广场并渲染 6 个项目卡片。当前环境没有安卓真机 / 模拟器与 Windows 实机，端到端真机登录流程留待安装后验证。
+
+## 下载客户端（Android / Windows / PWA）
+
+所有安装包发布在 [GitHub Releases](https://github.com/badhope/starbridge/releases/latest)：
+
+- **Windows**：`StarBridge-Setup-0.0.4-win-x64.exe`（安装版，可选目录、创建桌面和开始菜单快捷方式）；`StarBridge-0.0.4-win-x64-portable.exe`（单文件便携版）；`StarBridge-0.0.4-win-x64-portable.zip`（解压后运行 `StarBridge.exe`）。
+- **Android**：`StarBridge-0.0.4-android.apk`（Android 7.0 及以上；首次安装需在系统设置里允许「安装未知来源应用」）。
+- **网页版 / PWA**：直接打开 [starbridge.badhope.top](https://starbridge.badhope.top)；Chrome / Edge 地址栏可「安装 StarBridge」，Android Chrome 菜单可「添加到主屏幕」，图标与独立窗口由 manifest + Service Worker 提供。
+
+也可以自行构建：Android 见 [`android/README.md`](android/README.md)，Windows 见 [`desktop/README.md`](desktop/README.md)。客户端只是更顺手的入口，账号、项目与回赞记录仍与网页版实时同步；互 Star 本身需要联网，不能离线操作。
 
 ## 技术栈
 
@@ -378,12 +397,14 @@ npm run preview        # 本地预览构建产物（带 /api 代理）
 │   │   ├── api/             接口与登录态封装
 │   │   ├── lib/             工具（cookie、url、bus、消息提示、头像代理 avatar.js）
 │   │   ├── assets/          设计 token / 全局样式（styles/app.scss）、图片与基础文案
-│   ├── public/              静态资源（og-cover.png 分享封面）
+│   ├── public/              静态资源（og-cover.png、manifest.json、sw.js、icons/、.well-known/assetlinks.json）
 │   │   ├── config.js        运行时配置（VITE_*）
 │   │   └── main.js
 │   ├── Caddyfile            静态站点 + /api /oauth 反代 + 自动 HTTPS
 │   ├── Dockerfile
 │   └── .env.example
+├── android/                 Android WebView 客户端（aapt2 + javac + d8 构建，无 Gradle 依赖）
+├── desktop/                 Windows Electron 客户端（安装包 / 便携版 / zip 打包）
 ├── imgs/                    品牌图与界面预览
 ├── deploy/production/       香港入口 + 北京源站生产配置与运维说明
 ├── .github/workflows/ci.yml PostgreSQL 服务 + 构建 + 冒烟测试

@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "top.badhope.starbridge",
+      "sha256_cert_fingerprints": [
+        "DC:72:AD:FD:00:A7:36:BE:B8:75:BD:47:0F:B7:FA:BD:5C:85:77:FC:BB:7A:1D:F3:CD:86:AF:D1:40:2E:65:FF"
+      ]
+    }
+  }
+]

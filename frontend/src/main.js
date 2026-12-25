@@ -38,3 +38,10 @@ app.use(router)
   },
 )
 app.mount('#app')
+
+// 仅在生产环境注册 Service Worker：缓存静态外壳，不缓存登录、接口与动态公开页。
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}

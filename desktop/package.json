@@ -1,0 +1,60 @@
+{
+  "name": "starbridge-desktop",
+  "productName": "StarBridge",
+  "version": "0.0.4",
+  "description": "StarBridge 星桥 Windows 桌面客户端",
+  "main": "main.cjs",
+  "private": true,
+  "author": "badhope",
+  "license": "GPL-3.0",
+  "scripts": {
+    "start": "electron .",
+    "package:win": "node scripts/package-win.mjs",
+    "dist:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "top.badhope.starbridge",
+    "productName": "StarBridge",
+    "copyright": "Copyright © 2026 badhope",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "offline.html",
+      "assets/**",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "artifactName": "StarBridge-${version}-win-x64.${ext}",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "language": "2052",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "StarBridge 星桥",
+      "artifactName": "StarBridge-Setup-${version}-win-x64.${ext}"
+    },
+    "portable": {
+      "artifactName": "StarBridge-${version}-win-x64-portable.${ext}"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StarBridge 星桥 · 网络未连接</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f3efe5;
+        --ink: #1f3f6e;
+        --muted: #6f6a60;
+        --gold: #b9791e;
+        --line: rgba(31, 63, 110, 0.16);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        padding: 32px;
+        background: radial-gradient(640px 320px at 50% 20%, #fbf7ee 0%, transparent 70%),
+          var(--paper);
+        color: var(--ink);
+        font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      }
+      main {
+        width: min(440px, 100%);
+        text-align: center;
+      }
+      .mark {
+        display: inline-grid;
+        place-items: center;
+        width: 72px;
+        height: 72px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: #1b2c48;
+        color: #f7e3bd;
+        font-size: 34px;
+        line-height: 1;
+        box-shadow: 0 18px 34px -22px rgba(16, 27, 49, 0.65);
+      }
+      .kicker {
+        margin: 22px 0 8px;
+        color: var(--gold);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+      }
+      h1 {
+        margin: 0;
+        font-family: "Songti SC", "Noto Serif SC", "SimSun", serif;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: #1b2c48;
+      }
+      p {
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+      }
+      button {
+        margin-top: 26px;
+        height: 46px;
+        padding: 0 34px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--ink);
+        color: #fbf7ee;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        box-shadow: 0 14px 26px -16px rgba(31, 63, 110, 0.8);
+      }
+      button:hover {
+        background: #284c83;
+      }
+      small {
+        display: block;
+        margin-top: 18px;
+        color: #8a8478;
+        font-size: 12px;
+        line-height: 1.7;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true">✦</div>
+      <div class="kicker">STARBRIDGE · 离线</div>
+      <h1>网络暂时走远了</h1>
+      <p>星桥的广场还在线上等你。检查一下网络，连上以后按下面按钮回来。</p>
+      <button id="retry" type="button">重新连接</button>
+      <small>你的登录状态保存在本机，网络恢复后可以继续帮点与查看回赞提醒。</small>
+    </main>
+    <script>
+      const retry = () => {
+        window.location.href = 'https://starbridge.badhope.top/'
+      }
+      document.getElementById('retry').addEventListener('click', retry)
+      window.addEventListener('online', retry)
+    </script>
+  </body>
+</html>

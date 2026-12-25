@@ -19,6 +19,12 @@ yarn-error.log*
 ssl/
 *.pem
 *.key
+*.jks
+*.keystore
+
+# 客户端本地打包产物（发布包走 GitHub Releases）
+android/build/
+desktop/release/
 
 # 编辑器与系统文件
 .DS_Store

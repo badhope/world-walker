@@ -9,6 +9,13 @@
         <li>
           <span class="notice-dot"></span>
           <div>
+            <p>星桥有了安卓、Windows 客户端与 PWA：页脚「下载 App」可到 Releases 下载安装包，手机也能「添加到主屏幕」当本地应用用；账号、项目与回赞记录仍和网页版同步</p>
+            <time>2026.12.25</time>
+          </div>
+        </li>
+        <li>
+          <span class="notice-dot"></span>
+          <div>
             <p>新增项目公开页 /p/作者/仓库、robots.txt 与动态 sitemap，搜索引擎也能找到广场里的项目；分享弹窗可一键复制 README 徽章，把星桥挂回自己的仓库</p>
             <time>2026.12.25</time>
           </div>

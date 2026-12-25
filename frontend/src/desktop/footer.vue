@@ -23,6 +23,15 @@
             <AppIcon name="github" :size="14" />
             开源仓库
           </a>
+          <span class="footer-dot">·</span>
+          <a
+            class="footer-link"
+            :href="releaseUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            下载 App
+          </a>
         </template>
       </div>
     </div>
@@ -38,6 +47,9 @@ export default {
   data() {
     return {
       repoUrl: siteConfig.repoUrl,
+      releaseUrl: siteConfig.repoUrl
+        ? `${siteConfig.repoUrl.replace(/\/$/, '')}/releases/latest`
+        : '',
       version: siteConfig.version,
     }
   },
@@ -178,6 +190,13 @@ export default {
 
 .footer-link:hover {
   color: #ffffff;
+}
+
+@media (max-width: 1180px) {
+  .footer-inner {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
 }
 
 @media (max-width: 900px) {

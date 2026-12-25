@@ -11,6 +11,15 @@
       <a
         v-if="repoUrl"
         class="m-footer-link"
+        :href="releaseUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        下载 App · 安卓 / Windows
+      </a>
+      <a
+        v-if="repoUrl"
+        class="m-footer-link"
         :href="repoUrl"
         target="_blank"
         rel="noopener noreferrer"
@@ -33,6 +42,9 @@ export default {
   data() {
     return {
       repoUrl: siteConfig.repoUrl,
+      releaseUrl: siteConfig.repoUrl
+        ? `${siteConfig.repoUrl.replace(/\/$/, '')}/releases/latest`
+        : '',
       version: siteConfig.version,
     }
   },

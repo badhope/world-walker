@@ -2,6 +2,7 @@ import axios from 'axios'
 import { repository } from '../stores'
 import type { AuthType, Card, RepoMeta } from '../types'
 import { normalizeRepoMeta } from '../utils/repo_meta'
+import { requestGithub } from './platform_http'
 
 const SUCCESS_TTL_MS = 12 * 60 * 60 * 1000
 const FAILURE_RETRY_MS = 10 * 60 * 1000
@@ -37,10 +38,14 @@ async function requestGitHub(fullName: string, token?: string): Promise<unknown>
     'User-Agent': 'StarBridge',
   }
   if (token) headers.Authorization = `Bearer ${token}`
-  const res = await axios.get(`https://api.github.com/repos/${fullName}`, {
-    headers,
-    timeout: 8_000,
-  })
+  const res = await requestGithub(
+    (client) =>
+      client.get(`https://api.github.com/repos/${fullName}`, {
+        headers,
+        timeout: 10_000,
+      }),
+    { prefer: 'direct' },
+  )
   const data = res.data as Record<string, unknown>
   return {
     description: data.description,

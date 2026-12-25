@@ -10,6 +10,7 @@ import {
   unauthorized,
 } from '../errors'
 import { hydrateCardsMeta, refreshCardMeta } from '../services/repo_meta'
+import { requestGithub } from '../services/platform_http'
 import { repository } from '../stores'
 import { isAuthType, type AuthType, type Card } from '../types'
 
@@ -135,15 +136,15 @@ function logPlatformError(
 
 async function starOnGitHub(token: string, fullName: string): Promise<boolean> {
   try {
-    await axios.put(`https://api.github.com/user/starred/${fullName}`, null, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Length': '0',
-        'User-Agent': 'StarBridge',
-      },
-      timeout: 10_000,
-    })
+    await requestGithub((client) =>
+      client.put(`https://api.github.com/user/starred/${fullName}`, null, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Length': '0',
+        },
+        timeout: 15_000,
+      }),
+    )
     return true
   } catch (err) {
     logPlatformError('star', 'GitHub', err)
@@ -171,17 +172,17 @@ async function starOnGitee(token: string, fullName: string): Promise<boolean> {
 
 async function forkOnGitHub(token: string, fullName: string): Promise<boolean> {
   try {
-    await axios.post(
-      `https://api.github.com/repos/${fullName}/forks`,
-      {},
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-          'User-Agent': 'StarBridge',
+    await requestGithub((client) =>
+      client.post(
+        `https://api.github.com/repos/${fullName}/forks`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          timeout: 15_000,
         },
-        timeout: 15_000,
-      },
+      ),
     )
     return true
   } catch (err) {

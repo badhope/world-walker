@@ -1,4 +1,3 @@
-import axios from 'axios'
 import type { Context } from 'koa'
 import {
   clearSession,
@@ -11,6 +10,10 @@ import {
 } from '../auth/session'
 import serviceConfig from '../config'
 import { AppError, badRequest } from '../errors'
+import {
+  requestGithub,
+  safeErrorSummary,
+} from '../services/platform_http'
 import { repository } from '../stores'
 
 function getQueryString(value: unknown): string | undefined {
@@ -56,22 +59,23 @@ export class GitHubAuthController {
 
     let accessToken: string
     try {
-      const tokenResponse = await axios.post<{
-        access_token?: string
-        error?: string
-        error_description?: string
-      }>(
-        'https://github.com/login/oauth/access_token',
-        {
-          client_id: auth.githubClientId,
-          client_secret: auth.githubClientSecret,
-          code,
-          redirect_uri: auth.githubCallbackPath,
-        },
-        {
-          headers: { Accept: 'application/json' },
-          timeout: 10_000,
-        },
+      const tokenResponse = await requestGithub((client) =>
+        client.post<{
+          access_token?: string
+          error?: string
+          error_description?: string
+        }>(
+          'https://github.com/login/oauth/access_token',
+          {
+            client_id: auth.githubClientId,
+            client_secret: auth.githubClientSecret,
+            code,
+            redirect_uri: auth.githubCallbackPath,
+          },
+          {
+            headers: { Accept: 'application/json' },
+          },
+        ),
       )
       if (!tokenResponse.data.access_token) {
         throw new Error(
@@ -82,23 +86,25 @@ export class GitHubAuthController {
       }
       accessToken = tokenResponse.data.access_token
     } catch (err) {
-      console.error('[oauth/github] token exchange failed', err)
+      console.error(
+        '[oauth/github] token exchange failed:',
+        safeErrorSummary(err),
+      )
       throw new AppError(502, 'GITHUB_OAUTH_FAILED', 'GitHub 授权失败，请重试')
     }
 
     try {
-      const profileResponse = await axios.get<{
-        id: number
-        login: string
-        avatar_url?: string
-      }>('https://api.github.com/user', {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: 'application/vnd.github+json',
-          'User-Agent': 'StarBridge',
-        },
-        timeout: 10_000,
-      })
+      const profileResponse = await requestGithub((client) =>
+        client.get<{
+          id: number
+          login: string
+          avatar_url?: string
+        }>('https://api.github.com/user', {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }),
+      )
       const profile = profileResponse.data
       if (!profile?.id || !profile.login) {
         throw new Error('GitHub 用户信息不完整')
@@ -112,7 +118,10 @@ export class GitHubAuthController {
       setSession(ctx, 'GitHub', user, accessToken)
       ctx.redirect(consumeOAuthNext(ctx))
     } catch (err) {
-      console.error('[oauth/github] fetch profile failed', err)
+      console.error(
+        '[oauth/github] fetch profile failed:',
+        safeErrorSummary(err),
+      )
       throw new AppError(502, 'GITHUB_PROFILE_FAILED', '获取 GitHub 用户信息失败')
     }
   }

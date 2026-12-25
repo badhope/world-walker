@@ -11,6 +11,7 @@ import {
 } from '../auth/session'
 import serviceConfig from '../config'
 import { AppError, badRequest } from '../errors'
+import { safeErrorSummary } from '../services/platform_http'
 import { repository } from '../stores'
 
 function getQueryString(value: unknown): string | undefined {
@@ -83,7 +84,10 @@ export class GiteeAuthController {
       }
       accessToken = tokenResponse.data.access_token
     } catch (err) {
-      console.error('[oauth/gitee] token exchange failed', err)
+      console.error(
+        '[oauth/gitee] token exchange failed:',
+        safeErrorSummary(err),
+      )
       throw new AppError(502, 'GITEE_OAUTH_FAILED', 'Gitee 授权失败，请重试')
     }
 
@@ -113,7 +117,10 @@ export class GiteeAuthController {
       setSession(ctx, 'Gitee', user, accessToken)
       ctx.redirect(consumeOAuthNext(ctx))
     } catch (err) {
-      console.error('[oauth/gitee] fetch profile failed', err)
+      console.error(
+        '[oauth/gitee] fetch profile failed:',
+        safeErrorSummary(err),
+      )
       throw new AppError(502, 'GITEE_PROFILE_FAILED', '获取 Gitee 用户信息失败')
     }
   }

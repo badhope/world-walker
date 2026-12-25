@@ -17,6 +17,7 @@
   - 北京源站：`/home/ubuntu/starbridge-public/certbot/config/live/starbridge.badhope.top/`，Let's Encrypt DNS-01（acme-dns），`starbridge-cert-renew.timer` 自动续期并执行 `reload-nginx.sh`；通过 `/etc/sudoers.d/starbridge-nginx-reload` 仅允许 ubuntu 免密执行 `systemctl reload nginx`。
 - **生产 env**：`/home/ubuntu/starbridge-public/backend/.env.production`，所有公开 URL 均为 `https://starbridge.badhope.top`（不带端口）。
 - **GitHub OAuth App**：Homepage URL `https://starbridge.badhope.top`；Authorization callback URL `https://starbridge.badhope.top/oauth/github/callback`。切换入口后无需改回调地址。
+- **GitHub 接口中转**：北京源站直连 GitHub 偶发 10 秒级超时。香港入口运行 `starbridge-github-proxy.service`（`/usr/local/lib/starbridge/github-connect-proxy.py`），只监听 `127.0.0.1:18446`，仅允许 CONNECT `github.com:443`、`api.github.com:443`；北京 `starbridge-github-tunnel.service` 通过现有香港 SSH 把北京回环 `18446` 转发到香港回环 `18446`。后端 `.env.production` 设 `GITHUB_PROXY_URL=http://127.0.0.1:18446`、`GITHUB_HTTP_TIMEOUT_MS=15000`，OAuth 换票与带用户令牌的接口优先走香港、失败自动切回直连；匿名仓库元数据请求保持直连优先，避免消耗香港 IP 的 GitHub 匿名配额。
 
 ## 部署文件
 
@@ -25,6 +26,7 @@
 - `nginx-starbridge.conf` → `/etc/nginx/sites-available/starbridge.badhope.top`，软链到 `/etc/nginx/sites-enabled/`
 - `starbridge-public-backend.service` → `/home/ubuntu/.config/systemd/user/starbridge-public-backend.service`
 - `starbridge-hk-tunnel.service` → `/home/ubuntu/.config/systemd/user/starbridge-hk-tunnel.service`
+- `starbridge-github-tunnel.service` → `/home/ubuntu/.config/systemd/user/starbridge-github-tunnel.service`
 - `starbridge-cert-renew.service` / `starbridge-cert-renew.timer` → `/home/ubuntu/.config/systemd/user/`
 - `reload-nginx.sh` → `/home/ubuntu/starbridge-public/deploy/reload-nginx.sh`
 - `acme-dns-hook.py` → certbot DNS-01 校验钩子
@@ -32,6 +34,8 @@
 香港入口（`root`）：
 
 - `nginx-starbridge-hk.conf` → `/etc/nginx/sites-available/starbridge-hk`，软链到 `/etc/nginx/sites-enabled/starbridge-hk`
+- `github-connect-proxy.py` → `/usr/local/lib/starbridge/github-connect-proxy.py`
+- `starbridge-github-proxy.service` → `/etc/systemd/system/starbridge-github-proxy.service`
 
 ## 检查
 
@@ -44,11 +48,14 @@ curl -sS 'https://starbridge.badhope.top/api/card?type=GitHub&start=0' | head -c
 
 # 香港入口（root）
 nginx -t && systemctl is-active nginx certbot.timer
-ss -lntp | grep -E "1844[45]"
+systemctl is-active starbridge-github-proxy.service
+ss -lntp | grep -E "1844[456]"
 tail -n 30 /var/log/nginx/starbridge-hk.err
 
 # 北京源站（ubuntu）
-systemctl --user status starbridge-public-backend starbridge-hk-tunnel starbridge-cert-renew.timer
+systemctl --user status starbridge-public-backend starbridge-hk-tunnel starbridge-github-tunnel starbridge-cert-renew.timer
+ss -ltn | grep 18446
+curl -sS -x http://127.0.0.1:18446 -o /dev/null -m 15 -w "%{http_code} %{time_total}\n" -X POST https://github.com/login/oauth/access_token
 journalctl --user -u starbridge-public-backend -n 50 --no-pager
 journalctl --user -u starbridge-hk-tunnel -n 50 --no-pager
 ```
@@ -57,6 +64,7 @@ journalctl --user -u starbridge-hk-tunnel -n 50 --no-pager
 
 - 改香港入口 Nginx：更新香港 `/etc/nginx/sites-available/starbridge-hk`，执行 `nginx -t && systemctl reload nginx`。
 - 改隧道：修改 `/home/ubuntu/.config/systemd/user/starbridge-hk-tunnel.service` 后执行 `systemctl --user daemon-reload && systemctl --user restart starbridge-hk-tunnel`。
+- 改 GitHub 中转：更新香港 `github-connect-proxy.py` 后 `systemctl restart starbridge-github-proxy`；北京侧修改 `starbridge-github-tunnel.service` 后执行 `systemctl --user daemon-reload && systemctl --user restart starbridge-github-tunnel`。只在 GitHub 访问异常时启用，确保代理只监听 `127.0.0.1`。
 - 改前端静态文件：替换 `/home/ubuntu/starbridge-public/frontend` 内容，Nginx 直接读取，无需重启。
 - 改后端：更新 `/home/ubuntu/starbridge-public/backend/dist`（及依赖），然后 `systemctl --user restart starbridge-public-backend`。
 - 改北京源站 Nginx：`nginx -t && systemctl reload nginx`。

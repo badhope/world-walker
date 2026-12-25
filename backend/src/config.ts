@@ -26,6 +26,41 @@ function parseOrigins(raw: string | undefined): string[] {
     .filter(Boolean)
 }
 
+export interface GitHubProxyConfig {
+  protocol: 'http' | 'https'
+  host: string
+  port: number
+  auth?: { username: string; password: string }
+}
+
+function parseHttpProxy(raw: string | undefined): GitHubProxyConfig | undefined {
+  const value = raw?.trim()
+  if (!value) return undefined
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      throw new Error('protocol')
+    }
+    const port = Number(url.port) || (url.protocol === 'https:' ? 443 : 80)
+    return {
+      protocol: url.protocol === 'https:' ? 'https' : 'http',
+      host: url.hostname,
+      port,
+      ...(url.username
+        ? {
+            auth: {
+              username: decodeURIComponent(url.username),
+              password: decodeURIComponent(url.password),
+            },
+          }
+        : {}),
+    }
+  } catch {
+    console.warn('[config] GITHUB_PROXY_URL 无法解析，将直连 GitHub')
+    return undefined
+  }
+}
+
 
 
 const localOrigin = nodeEnv === 'production' ? '/' : 'http://localhost:5173'
@@ -40,6 +75,8 @@ const serviceConfig = {
   cookieSecret: getCookieSecret(),
   corsOrigins: parseOrigins(process.env.CORS_ORIGIN),
   publicSiteUrl: (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, ''),
+  githubProxy: parseHttpProxy(process.env.GITHUB_PROXY_URL),
+  githubHttpTimeoutMs: Math.max(3000, Number(process.env.GITHUB_HTTP_TIMEOUT_MS) || 15_000),
   auth: {
     githubClientId: process.env.GITHUB_CLIENT_ID || '',
     githubClientSecret: process.env.GITHUB_CLIENT_SECRET || '',

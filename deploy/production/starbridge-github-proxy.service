@@ -1,0 +1,16 @@
+[Unit]
+Description=StarBridge GitHub CONNECT relay (localhost only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/starbridge/github-connect-proxy.py --host 127.0.0.1 --port 18446
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

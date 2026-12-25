@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   avatar TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  return_reminder_seen_at TIMESTAMPTZ,
   PRIMARY KEY (type, id)
 );
 

@@ -1,5 +1,5 @@
 <template>
-  <section v-if="logined" class="side-card return-card">
+  <section v-if="logined" class="side-card return-card" data-return-favorites>
     <header class="return-head">
       <div class="return-title">
         <span class="return-icon"><AppIcon name="star-filled" :size="14" /></span>
@@ -86,6 +86,7 @@ export default {
       pending: 0,
       items: [],
       returningId: null,
+      pollTimer: null,
     }
   },
   computed: {
@@ -104,14 +105,32 @@ export default {
   },
   mounted() {
     this.fetchData()
-    bus.on('afterUpdated', this.fetchData)
+    bus.on('afterUpdated', this.handleAfterUpdated)
+    document.addEventListener('visibilitychange', this.handleVisibilityChange)
+    // 有人新帮点后，20 秒内更新侧栏并触发提醒
+    this.pollTimer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        this.fetchData({ silent: true })
+      }
+    }, 20000)
   },
   beforeUnmount() {
-    bus.off('afterUpdated', this.fetchData)
+    bus.off('afterUpdated', this.handleAfterUpdated)
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange)
+    if (this.pollTimer) window.clearInterval(this.pollTimer)
+    this.pollTimer = null
   },
   methods: {
     getPastTimeString,
     avatarUrl,
+    handleAfterUpdated() {
+      this.fetchData({ silent: true })
+    },
+    handleVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        this.fetchData({ silent: true })
+      }
+    },
     initial(name) {
       return (name || 'S').trim().charAt(0).toUpperCase()
     },
@@ -126,7 +145,8 @@ export default {
       if (claim > 1) return `帮过你 ${claim} 次`
       return '帮过你'
     },
-    async fetchData() {
+    async fetchData(options = {}) {
+      const silent = options && options.silent === true
       this.logined = isLogin()
       this.type = getUserType()
       if (!this.logined) {
@@ -134,16 +154,42 @@ export default {
         this.count = 0
         this.pending = 0
         this.error = ''
+        this.loading = false
+        bus.emit('returnFavoritesLoaded', {
+          loggedIn: false,
+          pending: 0,
+          count: 0,
+          unseen: 0,
+          unseenData: [],
+        })
         return
       }
-      this.loading = true
-      this.error = ''
+      if (!silent) {
+        this.loading = true
+        this.error = ''
+      }
       const res = await getReturnFavorites(this.type)
+      this.loading = false
+      if (res.error) {
+        this.error = res.error
+        if (!silent) {
+          this.items = []
+          this.count = 0
+          this.pending = 0
+        }
+        return
+      }
+      this.error = ''
       this.count = Number(res.count) || 0
       this.pending = Number(res.pending) || 0
       this.items = Array.isArray(res.data) ? res.data : []
-      this.error = res.error || ''
-      this.loading = false
+      bus.emit('returnFavoritesLoaded', {
+        loggedIn: true,
+        pending: this.pending,
+        count: this.count,
+        unseen: Number(res.unseen) || 0,
+        unseenData: Array.isArray(res.unseenData) ? res.unseenData : [],
+      })
     },
     async returnStar(item) {
       if (this.returningId || !item.card) return

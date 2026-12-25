@@ -268,6 +268,7 @@ export class RepositoryPostgres {
     await this.pool.query(`
       ALTER TABLE cards ADD COLUMN IF NOT EXISTS repo_meta JSONB;
       ALTER TABLE cards ADD COLUMN IF NOT EXISTS repo_meta_at TIMESTAMPTZ;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS return_reminder_seen_at TIMESTAMPTZ;
       CREATE TABLE IF NOT EXISTS user_fork (
         id BIGSERIAL PRIMARY KEY,
         type TEXT NOT NULL CHECK (type IN ('GitHub', 'Gitee')),
@@ -988,7 +989,7 @@ export class RepositoryPostgres {
     userId: bigint,
   ): Promise<ReturnFavoritesPage> {
     const params = [type, userId.toString()]
-    const [listResult, countResult, pendingResult] = await Promise.all([
+    const [listResult, countResult, pendingResult, seenResult] = await Promise.all([
       this.pool.query(
         `WITH claims AS (
            SELECT us.user_id AS claimer_id,
@@ -1089,13 +1090,43 @@ export class RepositoryPostgres {
          )`,
         params,
       ),
+      this.pool.query(
+        `SELECT return_reminder_seen_at
+         FROM users
+         WHERE type = $1 AND id = $2`,
+        params,
+      ),
     ])
+    const seenAtRaw = seenResult.rows[0]?.return_reminder_seen_at as Date | string | null | undefined
+    const seenAtMs = seenAtRaw ? new Date(seenAtRaw).getTime() : 0
+    const data = (listResult.rows as ReturnFavoriteRow[]).map((row) =>
+      toReturnFavorite(row, type),
+    )
+    const unseen = data.filter(
+      (item) =>
+        !item.returned &&
+        item.card &&
+        new Date(item.lastClaimedAt).getTime() > seenAtMs,
+    )
     return {
       count: countResult.rows[0].count as number,
       pending: pendingResult.rows[0].count as number,
-      data: (listResult.rows as ReturnFavoriteRow[]).map((row) =>
-        toReturnFavorite(row, type),
-      ),
+      unseen: unseen.length,
+      unseenData: unseen.slice(0, 3),
+      data,
     }
+  }
+
+  /** 记下回赞提醒已看到的时间；之后新收到的 Star 才会再次弹提醒。 */
+  async markReturnReminderSeen(type: AuthType, userId: bigint): Promise<Date> {
+    const result = await this.pool.query(
+      `UPDATE users
+       SET return_reminder_seen_at = NOW()
+       WHERE type = $1 AND id = $2
+       RETURNING return_reminder_seen_at`,
+      [type, userId.toString()],
+    )
+    const seenAt = result.rows[0]?.return_reminder_seen_at as Date | string | undefined
+    return seenAt ? new Date(seenAt) : new Date()
   }
 }

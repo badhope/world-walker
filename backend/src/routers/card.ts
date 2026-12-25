@@ -12,6 +12,11 @@ export const getCardMiddleware = () => {
   router.get('/@me', controller.getSelfCards)
   router.get('/activity', controller.getActivity)
   router.get('/return-favorites', controller.getReturnFavorites)
+  router.post(
+    '/return-favorites/seen',
+    rateLimit({ name: 'return-reminder-seen', windowMs: 10 * 60_000, max: 60 }),
+    controller.markReturnFavoritesSeen,
+  )
   const publishLimit = rateLimit({
     name: 'card-publish',
     windowMs: 10 * 60_000,

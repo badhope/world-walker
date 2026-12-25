@@ -105,6 +105,8 @@ export interface ReturnFavoriteItem {
 export interface ReturnFavoritesPage {
   count: number
   pending: number
+  unseen: number
+  unseenData: ReturnFavoriteItem[]
   data: ReturnFavoriteItem[]
 }
 

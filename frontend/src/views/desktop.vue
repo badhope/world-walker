@@ -210,6 +210,7 @@
     <Footer />
     <HelpGuide ref="helpGuide" />
     <ProjectDetailDialog ref="projectDetail" variant="desktop" />
+    <ReturnNotifier />
   </div>
 </template>
 
@@ -232,6 +233,7 @@ import HelpGuide from '@/components/HelpGuide.vue'
 import PlazaTools from '@/components/PlazaTools.vue'
 import MyOverview from '@/components/MyOverview.vue'
 import ProjectDetailDialog from '@/components/ProjectDetailDialog.vue'
+import ReturnNotifier from '@/components/ReturnNotifier.vue'
 import { getGroupedCard, getCard, fetchUserInfo } from '@/api/api'
 import { getUserType, isLogin } from '@/api/login'
 import { sharedLandingMixin } from '@/lib/shared_landing.js'
@@ -411,6 +413,7 @@ export default {
     PlazaTools,
     MyOverview,
     ProjectDetailDialog,
+    ReturnNotifier,
   },
 }
 </script>

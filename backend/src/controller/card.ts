@@ -371,6 +371,15 @@ export class CardController {
     ctx.body = await repository.getReturnFavorites(auth.type, auth.user.id)
   }
 
+  async markReturnFavoritesSeen(ctx: Context) {
+    const auth = requireAuth(ctx)
+    if (ctx.query.type !== undefined && ctx.query.type !== auth.type) {
+      throw forbidden('TYPE_MISMATCH', '当前登录的账号类型与请求不一致')
+    }
+    const seenAt = await repository.markReturnReminderSeen(auth.type, auth.user.id)
+    ctx.body = { ok: true, seenAt: seenAt.toISOString() }
+  }
+
   async createOrUpdateCard(ctx: Context) {
     const auth = requireAuth(ctx)
     const body = getBody(ctx)

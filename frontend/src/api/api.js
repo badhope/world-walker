@@ -68,6 +68,8 @@ export async function getReturnFavorites(type) {
   const empty = {
     count: 0,
     pending: 0,
+    unseen: 0,
+    unseenData: [],
     data: [],
     error: '',
   }
@@ -83,6 +85,22 @@ export async function getReturnFavorites(type) {
       ...empty,
       error: apiErrorMessage(error, '回赞提醒加载失败，请稍后重试。'),
     }
+  }
+}
+
+/**
+ * 标记回赞提醒已看到；之后有人新帮点，再触发提醒
+ */
+export async function markReturnFavoritesSeen(type) {
+  try {
+    const res = await axios({
+      method: 'post',
+      url: api_server + '/api/card/return-favorites/seen?type=' + type,
+    })
+    return { ok: true, seenAt: res.data?.seenAt || '' }
+  } catch (error) {
+    console.log('markReturnFavoritesSeen failed', error)
+    return { ok: false }
   }
 }
 

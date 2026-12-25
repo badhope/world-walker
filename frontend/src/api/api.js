@@ -70,6 +70,7 @@ export async function getReturnFavorites(type) {
     pending: 0,
     unseen: 0,
     unseenData: [],
+    quota: { limit: 15, used: 0, remaining: 15, resetAt: '' },
     data: [],
     error: '',
   }

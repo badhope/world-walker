@@ -40,7 +40,13 @@
               </span>
             </div>
             <p class="return-repo">
-              <span class="return-repo-name">{{ repoName(item.card.title) }}</span>
+              <a
+                class="return-repo-name"
+                :href="item.card.title"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="去仓库看看，顺手提个 PR"
+              >{{ repoName(item.card.title) }}</a>
               <span class="return-reward">{{ claimLabel(item) }}</span>
             </p>
             <button
@@ -63,6 +69,18 @@
       <p v-if="unavailableCount > 0" class="return-note">
         另有 {{ unavailableCount }} 位帮过你的人暂无可回 Star 的仓库，等他们发布新仓库后再回来看看。
       </p>
+
+      <div class="return-foot">
+        <p class="return-pr-tip">
+          Star 是打个照面。去对方仓库读读 README、提个 issue 或修一处文档，一个小 PR 比数字走得更远。
+        </p>
+        <p v-if="quota.limit" class="return-quota">
+          今日已帮点 <strong>{{ quota.used }}/{{ quota.limit }}</strong> · 慢一点，账号更安全
+          <button type="button" class="return-policy-link" @click="openPolicy">
+            使用边界
+          </button>
+        </p>
+      </div>
     </template>
   </section>
 </template>
@@ -84,6 +102,7 @@ export default {
       error: '',
       count: 0,
       pending: 0,
+      quota: { limit: 15, used: 0, remaining: 15, resetAt: '' },
       items: [],
       returningId: null,
       pollTimer: null,
@@ -131,6 +150,9 @@ export default {
         this.fetchData({ silent: true })
       }
     },
+    openPolicy() {
+      bus.emit('openPolicy')
+    },
     initial(name) {
       return (name || 'S').trim().charAt(0).toUpperCase()
     },
@@ -153,6 +175,7 @@ export default {
         this.items = []
         this.count = 0
         this.pending = 0
+        this.quota = { limit: 15, used: 0, remaining: 15, resetAt: '' }
         this.error = ''
         this.loading = false
         bus.emit('returnFavoritesLoaded', {
@@ -182,6 +205,9 @@ export default {
       this.error = ''
       this.count = Number(res.count) || 0
       this.pending = Number(res.pending) || 0
+      this.quota = res.quota && Number(res.quota.limit)
+        ? res.quota
+        : { limit: 15, used: 0, remaining: 15, resetAt: '' }
       this.items = Array.isArray(res.data) ? res.data : []
       bus.emit('returnFavoritesLoaded', {
         loggedIn: true,
@@ -366,8 +392,16 @@ export default {
 
 .return-repo-name {
   overflow: hidden;
+  color: inherit;
+  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.return-repo-name:hover {
+  color: var(--sb-star-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .return-reward {
@@ -416,5 +450,47 @@ export default {
   color: var(--sb-muted);
   font-size: 12px;
   line-height: 1.55;
+}
+
+.return-foot {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sb-line);
+}
+
+.return-pr-tip {
+  margin: 0;
+  color: var(--sb-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.return-quota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  margin: 7px 0 0;
+  color: var(--sb-faint);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.return-quota strong {
+  color: var(--sb-star-ink);
+  font-weight: 700;
+}
+
+.return-policy-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sb-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 </style>

@@ -199,6 +199,7 @@
     <HelpGuide ref="helpGuide" />
     <ProjectDetailDialog ref="projectDetail" variant="mobile" />
     <ReturnNotifier />
+    <PolicyDialog />
   </div>
 </template>
 
@@ -222,6 +223,7 @@ import PlazaTools from '@/components/PlazaTools.vue'
 import MyOverview from '@/components/MyOverview.vue'
 import ProjectDetailDialog from '@/components/ProjectDetailDialog.vue'
 import ReturnNotifier from '@/components/ReturnNotifier.vue'
+import PolicyDialog from '@/components/PolicyDialog.vue'
 import { getGroupedCard, getCard, fetchUserInfo } from '@/api/api'
 import { getUserType, isLogin, goLogin } from '@/api/login'
 import { sharedLandingMixin } from '@/lib/shared_landing.js'
@@ -412,6 +414,7 @@ export default {
     MyOverview,
     ProjectDetailDialog,
     ReturnNotifier,
+    PolicyDialog,
   },
 }
 </script>

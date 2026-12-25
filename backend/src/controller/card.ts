@@ -9,6 +9,7 @@ import {
   notFound,
   unauthorized,
 } from '../errors'
+import serviceConfig from '../config'
 import { hydrateCardsMeta, refreshCardMeta } from '../services/repo_meta'
 import { requestGithub } from '../services/platform_http'
 import { repository } from '../stores'
@@ -447,6 +448,39 @@ export class CardController {
     }
     if (await repository.findUserStar(auth.type, auth.user.id, cardId)) {
       throw conflict('ALREADY_STARRED', '你已经帮这个仓库点过 Star 了')
+    }
+
+    // Star 风控护栏：每日上限、最短间隔，避免连续快速帮点触发 GitHub / Gitee 风控
+    const { quota, lastStarAt } = await repository.getStarQuota(
+      auth.type,
+      auth.user.id,
+    )
+    if (quota.remaining <= 0) {
+      const retryAfter = Math.max(
+        1,
+        Math.ceil((quota.resetAt.getTime() - Date.now()) / 1000),
+      )
+      ctx.set('Retry-After', String(retryAfter))
+      throw new AppError(
+        429,
+        'STAR_DAILY_LIMIT',
+        `今天已经帮 ${quota.limit} 个项目点过 Star 了。慢一点，账号更安全，明天再来。`,
+      )
+    }
+    if (lastStarAt && serviceConfig.starMinIntervalMs > 0) {
+      const elapsed = Date.now() - lastStarAt.getTime()
+      if (elapsed < serviceConfig.starMinIntervalMs) {
+        const waitSec = Math.max(
+          1,
+          Math.ceil((serviceConfig.starMinIntervalMs - elapsed) / 1000),
+        )
+        ctx.set('Retry-After', String(waitSec))
+        throw new AppError(
+          429,
+          'STAR_TOO_FAST',
+          `点得太快了，先歇 ${waitSec} 秒再点下一个。`,
+        )
+      }
     }
 
     const token = getAccessToken(ctx)

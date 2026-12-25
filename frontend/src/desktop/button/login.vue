@@ -82,7 +82,11 @@
         </button>
 
         <p class="auth-note">
-          登录即表示你同意仅使用公开仓库信息完成 Star 操作。
+          登录即表示你已阅读并同意
+          <button type="button" class="auth-policy-link" @click="openPolicy">
+            《使用公约与免责声明》
+          </button>
+          ，仅使用公开仓库信息完成 Star / Fork。
         </p>
       </div>
     </el-dialog>
@@ -91,6 +95,7 @@
 
 <script>
 import { loginButton } from '@/assets/text.js'
+import bus from '@/lib/bus.js'
 import { goLogin, getUserType } from '@/api/login.js'
 import { siteConfig } from '@/config'
 import BrandMark from '@/components/BrandMark.vue'
@@ -112,6 +117,10 @@ export default {
     },
     handleDialogClick() {
       goLogin(this.selectedType)
+    },
+    openPolicy() {
+      this.dialogVisible = false
+      this.$nextTick(() => bus.emit('openPolicy'))
     },
   },
 }
@@ -238,5 +247,18 @@ export default {
   font-size: 11.5px;
   line-height: 1.6;
   text-align: center;
+}
+
+.auth-policy-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sb-primary);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 </style>

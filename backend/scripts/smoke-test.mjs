@@ -912,7 +912,7 @@ async function main() {
   assert.equal(res.status, 400)
   ok('头像代理只接受官方域名的 HTTPS 地址')
 
-  for (let i = 0; i < 30; i += 1) {
+  for (let i = 0; i < 5; i += 1) {
     res = await api('POST', '/api/card/quickstar', {
       headers: { 'X-Forwarded-For': '203.0.113.77' },
       body: { type: 'GitHub', cardId: '2' },

@@ -1,5 +1,6 @@
 import Router from '@koa/router'
 import CardController from '../controller/card'
+import serviceConfig from '../config'
 import { rateLimit } from '../middleware/rate_limit'
 
 const controller = new CardController()
@@ -30,7 +31,7 @@ export const getCardMiddleware = () => {
   const starLimit = rateLimit({
     name: 'card-star',
     windowMs: 60_000,
-    max: 30,
+    max: serviceConfig.starRatePerMinute,
   })
   const forkLimit = rateLimit({
     name: 'card-fork',

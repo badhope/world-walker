@@ -28,6 +28,13 @@
         使用 Gitee 登录
       </button>
     </div>
+    <p class="login-policy-note">
+      登录即表示你已阅读并同意
+      <button type="button" class="login-policy-link" @click="openPolicy">
+        《使用公约与免责声明》
+      </button>
+      ，仅使用公开仓库信息完成 Star / Fork。
+    </p>
   </section>
 </template>
 
@@ -59,6 +66,9 @@ export default {
     },
     handleClick(platform) {
       goLogin(platform || this.type)
+    },
+    openPolicy() {
+      bus.emit('openPolicy')
     },
   },
 }
@@ -169,6 +179,25 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.login-policy-note {
+  margin: 10px 0 0 !important;
+  color: rgba(243, 236, 221, 0.56) !important;
+  font-size: 11.5px !important;
+  line-height: 1.6 !important;
+}
+
+.login-policy-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sb-gold-soft);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .login-btn {

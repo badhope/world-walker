@@ -157,6 +157,7 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - **帮点 Star**：点击「帮点 Star」后调用 GitHub / Gitee API 点亮 Star，写入 `user_star`，并返回最新 `starCount`；同一用户对同一仓库只记一次，卡片显示「已获帮点 N」。
 - **回 Star 提醒**：谁帮过你，就会出现在侧栏 / 移动端「回 Star 提醒」里，显示对方待回 Star 的仓库；累计计数按 1:1 对等，对方帮过 N 次就提示回 N 次，回够后标记已回、不再提醒。别人新帮你点 Star 后，登录页面每 20 秒检查一次（切回页面也会立即刷新），弹出站内「回赞提醒」并带「去回 Star」按钮；服务端记录已读时间，离线期间收到的新帮点会在下次打开时补提醒，同一批提醒不会重复弹。
 - **只提醒不自动操作**：回 Star 提醒只负责展示，**不会后台自动 Star**；只有用户本人点击「一键回 Star」才会调用 `/api/card/quickstar`，用其 OAuth 授权去 Star 对方。
+- **使用公约与 Star 风控护栏**：新增站内「使用公约与免责声明」弹窗（页脚「社区公约」、帮助弹窗、登录提示均可打开，正文见 [`docs/COMMUNITY_POLICY.md`](docs/COMMUNITY_POLICY.md)），明确反对刷量/买卖 Star、说明第三方平台免责，并倡议点完 Star 后去对方仓库提 issue 或小 PR。后端对站内 Star 增加默认护栏：每账号每个自然日（北京时间 0 点重置）最多 15 个、每分钟最多 5 次、两次至少间隔 3 秒（`STAR_DAILY_LIMIT` / `STAR_PER_MINUTE_LIMIT` / `STAR_MIN_INTERVAL_MS` 可调），超限返回 429 `STAR_DAILY_LIMIT` / `STAR_TOO_FAST` 与 `Retry-After`；回赞提醒卡显示今日已帮点 `used/limit`，每项仓库名可直达仓库，并提示「点完 Star 后顺手提个小 PR」。
 - **无货币化验收**：全仓搜索前端、后端与新建数据库脚本，已无星币、云币、悬赏、`starPrice/starNum/expireTime` 业务耦合；旧的 `/api/card`、`/@me`、`/return-favorites`、`/quickstar` 路径保持兼容。
 
 ### 10. 仓库元数据自动获取与 Fork
@@ -180,7 +181,7 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - **分享预览**：项目分享链接改为 `/s/:id`（Gitee 带 `?type=Gitee`），服务端输出项目级 `<title>`、描述、Canonical、Open Graph / Twitter Card 与封面，并自动跳转到站内 `/#/?card=id`（兼容原有 hash 分享链接）；失效或非法链接显示带品牌样式的 404 预览页。站点 `index.html` 同步补齐站点级 OG / Twitter 元信息。
 - **国内头像加速**：新增 `GET /api/avatar?src=`，只代理 `avatars.githubusercontent.com` 与 `portrait.gitee.com` 的 HTTPS 头像，不跟随重定向，限制类型与 1MB 大小，带 12 小时内存缓存与并发合并；前端统一走 `lib/avatar.js`，代理失败时无缝回退首字母头像。
 - **作者在详情内管理项目**：自己的项目打开站内详情后可直接「编辑」「删除」，无需回到「我的仓库」；编辑保存后详情原地刷新，删除后弹窗关闭并同步刷新列表。
-- **写接口限流**：按登录用户计数（未登录按 IP），Star 30 次/分钟、Fork 20 次/分钟、发布/编辑 20 次/10 分钟、删除 15 次/10 分钟，超限返回 429 `{ code: 'RATE_LIMITED' }` 与 `Retry-After`；头像代理 300 次/分钟、分享预览 180 次/分钟。
+- **写接口限流**：按登录用户计数（未登录按 IP），Star 5 次/分钟且另有每日 15 个 / 间隔 3 秒的 Star 风控护栏、Fork 20 次/分钟、发布/编辑 20 次/10 分钟、删除 15 次/10 分钟，超限返回 429 `{ code: 'RATE_LIMITED' }` 与 `Retry-After`；头像代理 300 次/分钟、分享预览 180 次/分钟。
 - **工程收尾**：版本统一为 `0.0.1`；新增 GitHub Actions CI（PostgreSQL 服务 + 前后端构建 + 后端 74 项冒烟断言）；北京源站 Nginx 为 `/s/` 增加反代并为 `index.html` 设置 `Cache-Control: no-cache, must-revalidate`；冒烟脚本补充分享预览、头像代理白名单与限流断言。
 
 ### 12. 星图手记主题打磨与体验收口（0.0.2）
@@ -348,7 +349,8 @@ npm run preview        # 本地预览构建产物（带 /api 代理）
 | GET | `/api/card?type=GitHub&start=0` | 全部仓库卡片列表（10 条/页），含 `starCount` 与作者公开信息，登录后附带 `starred` |
 | GET | `/api/card/grouped?type=GitHub&page=1` | 发现页按作者分组的仓库列表（4 位作者/页，同一作者的全部仓库放在同一组不跨页），含作者 `name/avatar`、`isOwner` 与卡片 `starred` |
 | GET | `/api/card/@me?type=GitHub&start=0` | 我的卡片与互助总览 `summary` |
-| GET | `/api/card/return-favorites?type=GitHub` | 回 Star 提醒：谁帮过我、帮点次数、我已回次数、对方可回 Star 的仓库；`pending` 为还差回 Star 且有仓库可回的人数 |
+| GET | `/api/card/return-favorites?type=GitHub` | 回 Star 提醒：谁帮过我、帮点次数、我已回次数、对方可回 Star 的仓库；`pending` 为还差回 Star 且有仓库可回的人数；`unseen` / `unseenData` 为未读新帮点；`quota` 为今日 Star 配额 |
+| POST | `/api/card/return-favorites/seen?type=GitHub` | 标记回赞提醒已读，之后新帮点才会再次弹窗 |
 | GET | `/api/card/activity?type=GitHub` | 我的互助记录：我帮点过的 Star 与我 Fork 过的仓库（最近 50 条） |
 | GET | `/api/card/detail?type=GitHub&cardId=1` | 项目详情：完整项目信息、最近帮点 / Fork 伙伴（各最多 8 位）、同作者其他项目（最多 12 个）与当前登录者操作状态 |
 | POST | `/api/card` | 发布 / 修改卡片（`cardId` 存在即修改），只需要 `title` 与选填 `context`，需要登录 |
@@ -363,7 +365,7 @@ npm run preview        # 本地预览构建产物（带 /api 代理）
 | GET | `/api/user/@me?type=GitHub` | 当前用户信息（不再含余额） |
 | GET | `/api/health` | 健康检查（含数据库探测） |
 
-写接口（发布/编辑、删除、帮点 Star、Fork）带进程内限流，超限返回 HTTP 429 `{ "code": "RATE_LIMITED" }` 与 `Retry-After`；公开页与徽章为 600 次/分钟，`/s/:id` 为 180 次/分钟。
+写接口（发布/编辑、删除、帮点 Star、Fork）带进程内限流，超限返回 HTTP 429 `{ "code": "RATE_LIMITED" }` 与 `Retry-After`；Star 还有服务端风控护栏：每日 15 次、每分钟 5 次、两次间隔至少 3 秒，超限分别返回 `STAR_DAILY_LIMIT` / `STAR_TOO_FAST` / `RATE_LIMITED` 与 `Retry-After`。公开页与徽章为 600 次/分钟，`/s/:id` 为 180 次/分钟。
 
 纯互 Star 规则：发布仓库免费；每个用户对同一卡片只能帮点一次，但同一卡片可以被任意多人帮点；卡片上的 `starCount` 是帮点人数；回 Star 提醒按 1:1 对等计数，对方帮过我 N 次，我帮回去 N 次才标记为已回。
 

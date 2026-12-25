@@ -12,6 +12,10 @@
         <span>Based on EachStar · GPL-3.0</span>
         <span class="footer-dot">·</span>
         <span class="footer-version">v{{ version }}</span>
+        <span class="footer-dot">·</span>
+        <button class="footer-link footer-policy-btn" type="button" @click="openPolicy">
+          社区公约
+        </button>
         <template v-if="repoUrl">
           <span class="footer-dot">·</span>
           <a
@@ -40,6 +44,7 @@
 
 <script>
 import BrandMark from '@/components/BrandMark.vue'
+import bus from '@/lib/bus.js'
 import { siteConfig } from '@/config.js'
 
 export default {
@@ -52,6 +57,11 @@ export default {
         : '',
       version: siteConfig.version,
     }
+  },
+  methods: {
+    openPolicy() {
+      bus.emit('openPolicy')
+    },
   },
 }
 </script>
@@ -190,6 +200,14 @@ export default {
 
 .footer-link:hover {
   color: #ffffff;
+}
+
+.footer-policy-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 @media (max-width: 1180px) {

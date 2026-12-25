@@ -99,6 +99,13 @@
         </button>
       </div>
 
+      <p class="help-policy-note">
+        <button type="button" class="help-policy-link" @click="openPolicy">
+          查看《使用公约与免责声明》
+        </button>
+        <span> · 帮点有每日上限，请慢一点</span>
+      </p>
+
       <p v-if="repoUrl" class="help-repo-note">
         还有问题？
         <a :href="repoUrl" target="_blank" rel="noopener noreferrer">
@@ -111,6 +118,7 @@
 </template>
 
 <script>
+import bus from '@/lib/bus.js'
 import { goLogin, getUserType, isLogin } from '@/api/login.js'
 import { siteConfig } from '@/config'
 
@@ -190,6 +198,14 @@ export default {
           q: '发布仓库收费吗？',
           a: '免费发布，不收上架费，也没有邀请码门槛或付费加权；星桥只记录真实登录用户完成的 Star 与 Fork 操作。',
         },
+        {
+          q: '每天能点多少 Star？会被风控吗？',
+          a: '星桥默认每个账号每天（北京时间 0 点重置）最多帮点 15 个 Star，每分钟最多 5 次，两次至少间隔 3 秒；这是为了保护账号，尽量别触发 GitHub / Gitee 的风控。限额是保守护栏，不能替代平台规则，也不要在站外或手动连续快速点 Star。',
+        },
+        {
+          q: '点完 Star 之后还能做什么？',
+          a: '如果项目真的对你有用，最好再去仓库读读 README，提个 issue、补段文档或修个小 bug，送作者一个小 PR。Star 是打个照面，实际贡献比数字更长久。',
+        },
       ],
     }
   },
@@ -207,6 +223,10 @@ export default {
     loginNow() {
       this.visible = false
       goLogin(this.type || 'GitHub')
+    },
+    openPolicy() {
+      this.visible = false
+      this.$nextTick(() => bus.emit('openPolicy'))
     },
   },
 }
@@ -437,6 +457,26 @@ export default {
   color: var(--sb-faint);
   font-size: 12px;
   text-align: center;
+}
+
+.help-policy-note {
+  margin: 0;
+  color: var(--sb-faint);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.help-policy-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sb-primary);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .help-repo-note a {

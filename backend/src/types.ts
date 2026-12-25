@@ -102,11 +102,19 @@ export interface ReturnFavoriteItem {
   card: ReturnFavoriteCard | null
 }
 
+export interface StarQuota {
+  limit: number
+  used: number
+  remaining: number
+  resetAt: Date
+}
+
 export interface ReturnFavoritesPage {
   count: number
   pending: number
   unseen: number
   unseenData: ReturnFavoriteItem[]
+  quota: StarQuota
   data: ReturnFavoriteItem[]
 }
 

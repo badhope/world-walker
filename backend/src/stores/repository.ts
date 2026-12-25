@@ -12,6 +12,7 @@ import type {
   RepoMeta,
   ReturnFavoriteItem,
   ReturnFavoritesPage,
+  StarQuota,
   User,
   UserActivity,
   UserStar,
@@ -989,7 +990,7 @@ export class RepositoryPostgres {
     userId: bigint,
   ): Promise<ReturnFavoritesPage> {
     const params = [type, userId.toString()]
-    const [listResult, countResult, pendingResult, seenResult] = await Promise.all([
+    const [listResult, countResult, pendingResult, seenResult, quotaState] = await Promise.all([
       this.pool.query(
         `WITH claims AS (
            SELECT us.user_id AS claimer_id,
@@ -1096,6 +1097,7 @@ export class RepositoryPostgres {
          WHERE type = $1 AND id = $2`,
         params,
       ),
+      this.getStarQuota(type, userId),
     ])
     const seenAtRaw = seenResult.rows[0]?.return_reminder_seen_at as Date | string | null | undefined
     const seenAtMs = seenAtRaw ? new Date(seenAtRaw).getTime() : 0
@@ -1113,7 +1115,47 @@ export class RepositoryPostgres {
       pending: pendingResult.rows[0].count as number,
       unseen: unseen.length,
       unseenData: unseen.slice(0, 3),
+      quota: quotaState.quota,
       data,
+    }
+  }
+
+  /**
+   * 每日 Star 配额（按北京时间自然日）与最近一次帮点时间；
+   * 只统计通过星桥完成的 Star，用于站内风控护栏，不代表 GitHub / Gitee 的全局限额。
+   */
+  async getStarQuota(
+    type: AuthType,
+    userId: bigint,
+  ): Promise<{ quota: StarQuota; lastStarAt: Date | null }> {
+    const result = await this.pool.query(
+      `WITH bounds AS (
+         SELECT date_trunc('day', NOW() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai' AS day_start,
+                (date_trunc('day', NOW() AT TIME ZONE 'Asia/Shanghai') + interval '1 day') AT TIME ZONE 'Asia/Shanghai' AS reset_at
+       )
+       SELECT
+         COUNT(*) FILTER (WHERE us.created_at >= bounds.day_start)::int AS used,
+         MAX(us.created_at) AS last_star_at,
+         MAX(bounds.reset_at) AS reset_at
+       FROM bounds
+       LEFT JOIN user_star us ON us.type = $1 AND us.user_id = $2`,
+      [type, userId.toString()],
+    )
+    const row = result.rows[0] as {
+      used: number | string
+      last_star_at: Date | string | null
+      reset_at: Date | string
+    }
+    const used = Number(row?.used) || 0
+    const limit = serviceConfig.starDailyLimit
+    return {
+      quota: {
+        limit,
+        used,
+        remaining: Math.max(0, limit - used),
+        resetAt: new Date(row?.reset_at ?? Date.now()),
+      },
+      lastStarAt: row?.last_star_at ? new Date(row.last_star_at) : null,
     }
   }
 

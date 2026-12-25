@@ -33,7 +33,7 @@ export function urlErrorMessage() {
  * 帮对方 Star 成功
  */
 export function starMessage() {
-  show('Star 成功。对方帮你点过，你的回赞也会出现在对方的提醒里。')
+  show('Star 成功。回赞提醒会记下这份心意；要是这个项目对你有用，也欢迎去仓库提个 issue 或小 PR。')
 }
 
 /**
@@ -61,7 +61,7 @@ export function alreadyForkedMessage() {
  * 一键回 Star 成功
  */
 export function returnStarMessage() {
-  show('回 Star 成功，你已帮对方点亮仓库。')
+  show('回 Star 成功。有空去仓库读读 README，顺手补条文档或提个 PR，比一颗星走得更远。')
 }
 
 /**

@@ -27,6 +27,9 @@
         <AppIcon name="github" :size="14" />
         开源仓库
       </a>
+      <button class="m-footer-link" type="button" @click="openPolicy">
+        社区公约
+      </button>
       <ShareButton label="分享本站" />
     </div>
   </footer>
@@ -35,6 +38,7 @@
 <script>
 import BrandMark from '@/components/BrandMark.vue'
 import ShareButton from '@/components/ShareButton.vue'
+import bus from '@/lib/bus.js'
 import { siteConfig } from '@/config.js'
 
 export default {
@@ -47,6 +51,11 @@ export default {
         : '',
       version: siteConfig.version,
     }
+  },
+  methods: {
+    openPolicy() {
+      bus.emit('openPolicy')
+    },
   },
 }
 </script>
@@ -159,8 +168,10 @@ export default {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
   color: rgba(248, 241, 229, 0.9);
+  font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
+  cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease;
 }
 

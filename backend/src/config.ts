@@ -26,6 +26,17 @@ function parseOrigins(raw: string | undefined): string[] {
     .filter(Boolean)
 }
 
+function parseBoundedInt(
+  raw: string | undefined,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
+  const parsed = Number.parseInt(String(raw ?? '').trim(), 10)
+  if (!Number.isFinite(parsed)) return fallback
+  return Math.min(max, Math.max(min, parsed))
+}
+
 export interface GitHubProxyConfig {
   protocol: 'http' | 'https'
   host: string
@@ -77,6 +88,10 @@ const serviceConfig = {
   publicSiteUrl: (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, ''),
   githubProxy: parseHttpProxy(process.env.GITHUB_PROXY_URL),
   githubHttpTimeoutMs: Math.max(3000, Number(process.env.GITHUB_HTTP_TIMEOUT_MS) || 15_000),
+  // Star 风控护栏：每人每个自然日（北京时间）最多帮点 15 个，每分钟最多 5 次，两次之间至少隔 3 秒
+  starDailyLimit: parseBoundedInt(process.env.STAR_DAILY_LIMIT, 15, 1, 50),
+  starMinIntervalMs: parseBoundedInt(process.env.STAR_MIN_INTERVAL_MS, 3000, 0, 60_000),
+  starRatePerMinute: parseBoundedInt(process.env.STAR_PER_MINUTE_LIMIT, 5, 1, 30),
   auth: {
     githubClientId: process.env.GITHUB_CLIENT_ID || '',
     githubClientSecret: process.env.GITHUB_CLIENT_SECRET || '',

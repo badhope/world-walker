@@ -15,7 +15,7 @@
         type="button"
         @click="handleClick('GitHub')"
       >
-        <img src="@/assets/images/githubLogo.webp" alt="" />
+        <AppIcon name="github" :size="19" />
         使用 GitHub 登录
       </button>
       <button
@@ -235,5 +235,64 @@ export default {
   height: 20px;
   object-fit: contain;
   border-radius: 50%;
+}
+
+/* ===== 子夜星图主题：星夜登录卡 ===== */
+.login-card {
+  border: 1px solid rgba(243, 181, 74, 0.32);
+  border-radius: 20px;
+  background:
+    radial-gradient(260px 180px at 94% -4%, rgba(95, 214, 197, 0.24), transparent 70%),
+    radial-gradient(240px 180px at -2% 106%, rgba(243, 181, 74, 0.28), transparent 68%),
+    linear-gradient(150deg, #153a5d 0%, #0a2037 52%, #071528 100%);
+  box-shadow: 0 28px 54px -24px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.login-card h2 {
+  color: #fff6e4;
+  font-size: 24px;
+}
+
+.login-card p {
+  color: rgba(225, 235, 246, 0.8);
+}
+
+.login-btn {
+  height: 46px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.login-btn-star {
+  color: #1b1407;
+  background: linear-gradient(135deg, #ffe7ad 0%, var(--sb-gold) 48%, #dd9424 100%);
+  box-shadow: var(--sb-shadow-gold);
+}
+
+.login-btn-star:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fff0c8 0%, #f8c462 48%, #e7a436 100%);
+  transform: translateY(-1px);
+}
+
+.login-btn-glass {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--sb-sky-ink);
+}
+
+.login-btn-glass:hover:not(:disabled) {
+  border-color: rgba(243, 181, 74, 0.44);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.login-badge {
+  border-color: rgba(243, 181, 74, 0.36);
+  background: rgba(243, 181, 74, 0.12);
+  color: #ffe3a6;
+}
+
+.login-policy-link {
+  color: #ffe1a1;
 }
 </style>

@@ -256,4 +256,108 @@ export default {
     font-size: 13px;
   }
 }
+
+/* ===== 子夜星图主题：悬浮玻璃搜索与金色排序 ===== */
+.plaza-tools {
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.search-field {
+  height: 52px;
+  padding: 0 14px 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(16, 42, 69, 0.74) 0%, rgba(8, 25, 43, 0.78) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 34px -22px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.search-field:focus-within {
+  border-color: rgba(243, 181, 74, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 0 0 3px rgba(243, 181, 74, 0.14),
+    0 18px 36px -22px rgba(0, 0, 0, 0.8);
+}
+
+.search-icon {
+  color: var(--sb-gold);
+  filter: drop-shadow(0 0 5px rgba(243, 181, 74, 0.42));
+}
+
+.search-field:focus-within .search-icon {
+  color: #ffe1a2;
+}
+
+.search-input {
+  color: var(--sb-sky-ink);
+  font-size: 15px;
+}
+
+.search-input::placeholder {
+  color: var(--sb-sky-faint);
+}
+
+.search-clear {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--sb-sky-muted);
+}
+
+.search-clear:hover {
+  color: #fff8e8;
+  background: rgba(255, 255, 255, 0.17);
+}
+
+.sort-switch {
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(9, 27, 46, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 34px -22px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.sort-option {
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 11px;
+  color: var(--sb-sky-muted);
+  font-weight: 650;
+}
+
+.sort-option:hover:not(.active) {
+  color: #fff7e8;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.sort-option.active {
+  color: #1a1407;
+  background: linear-gradient(135deg, #ffe5a8 0%, var(--sb-gold) 58%, #df9726 100%);
+  box-shadow: var(--sb-shadow-gold);
+}
+
+@media (max-width: 720px) {
+  .plaza-tools {
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+  .search-field {
+    height: 48px;
+    border-radius: 14px;
+  }
+  .sort-switch {
+    gap: 3px;
+    padding: 4px;
+    border-radius: 14px;
+  }
+  .sort-option {
+    height: 37px;
+    border-radius: 10px;
+  }
+}
 </style>

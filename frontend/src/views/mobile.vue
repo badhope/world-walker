@@ -600,4 +600,180 @@ export default {
   opacity: 0.62;
   cursor: not-allowed;
 }
+
+/* ===== 子夜星图主题：手机端深靛夜空与暖纸卡片 ===== */
+.mobile-shell {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  color: var(--sb-sky-ink);
+  background:
+    radial-gradient(430px 280px at 92% -6%, rgba(95, 214, 197, 0.18), transparent 68%),
+    radial-gradient(340px 250px at 4% 10%, rgba(243, 181, 74, 0.15), transparent 72%),
+    linear-gradient(180deg, #081827 0%, #061320 48%, #040e19 100%);
+}
+
+.mobile-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.3px 1.3px at 12% 15%, rgba(255, 244, 214, 0.78) 50%, transparent 52%),
+    radial-gradient(1px 1px at 30% 30%, rgba(188, 224, 255, 0.52) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 72% 12%, rgba(255, 225, 161, 0.82) 50%, transparent 52%),
+    radial-gradient(1px 1px at 88% 34%, rgba(188, 224, 255, 0.46) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 56% 52%, rgba(255, 244, 214, 0.38) 50%, transparent 52%),
+    radial-gradient(1px 1px at 18% 68%, rgba(255, 225, 161, 0.42) 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 78% 78%, rgba(95, 214, 197, 0.38) 50%, transparent 52%);
+  background-size: 390px 420px;
+  opacity: 0.8;
+  animation: sb-m-sky-twinkle 8.5s ease-in-out infinite alternate;
+}
+
+.mobile-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(260px 200px at 80% 8%, rgba(95, 214, 197, 0.08), transparent 72%);
+}
+
+@keyframes sb-m-sky-twinkle {
+  from { opacity: 0.58; }
+  to { opacity: 0.95; }
+}
+
+.mobile-main {
+  padding-top: 24px;
+}
+
+.m-head {
+  margin-bottom: 18px;
+  padding: 12px 0 20px;
+  border-bottom-color: rgba(243, 181, 74, 0.22);
+}
+
+.m-head::before {
+  content: "";
+  position: absolute;
+  top: -84px;
+  right: -96px;
+  width: 300px;
+  height: 240px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 72% 30%, rgba(255, 245, 216, 0.95) 0 1.8px, transparent 3px),
+    radial-gradient(circle at 88% 48%, rgba(243, 181, 74, 0.86) 0 1.4px, transparent 2.6px),
+    radial-gradient(circle at 63% 58%, rgba(95, 214, 197, 0.72) 0 1.4px, transparent 2.6px),
+    radial-gradient(circle at 80% 72%, rgba(255, 245, 216, 0.62) 0 1.1px, transparent 2.2px),
+    radial-gradient(circle at 77% 36%, rgba(243, 181, 74, 0.34) 0 22px, transparent 30px),
+    radial-gradient(closest-side, rgba(243, 181, 74, 0.18), rgba(95, 214, 197, 0.08) 48%, transparent 76%);
+}
+
+.m-head::after {
+  width: 68px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sb-aurora), var(--sb-gold));
+  box-shadow: 0 0 14px rgba(243, 181, 74, 0.6);
+  opacity: 1;
+}
+
+.m-head .eyebrow {
+  margin-bottom: 10px;
+  font-size: 10.5px;
+}
+
+.m-head h1 {
+  color: var(--sb-sky-ink);
+  font-size: 40px;
+  line-height: 1.12;
+  text-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+
+.m-head p {
+  margin-top: 10px;
+  color: var(--sb-sky-muted);
+  font-size: 14.5px;
+}
+
+.m-meta {
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.m-pill {
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(7, 23, 41, 0.6);
+  color: var(--sb-sky-muted);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 8px 18px -14px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.m-pill strong {
+  color: #ffe2a6;
+  font-size: 13px;
+}
+
+.mobile-main .platform-dot {
+  background: var(--sb-aurora);
+  box-shadow: 0 0 8px rgba(95, 214, 197, 0.76);
+}
+
+.mobile-main .platform-dot.gitee {
+  background: #ff8270;
+  box-shadow: 0 0 8px rgba(255, 130, 112, 0.72);
+}
+
+.m-guest-cta {
+  border: 1px solid rgba(243, 181, 74, 0.28);
+  border-radius: 18px;
+  background:
+    radial-gradient(200px 110px at 96% 0%, rgba(243, 181, 74, 0.24), transparent 72%),
+    radial-gradient(180px 100px at 0% 100%, rgba(95, 214, 197, 0.15), transparent 74%),
+    linear-gradient(140deg, #123454 0%, #0a2138 100%);
+  box-shadow: 0 18px 34px -20px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.m-guest-copy strong {
+  color: #fff6e4;
+}
+
+.m-guest-copy span {
+  color: rgba(225, 235, 246, 0.74);
+}
+
+.m-guest-btn {
+  color: #1b1407;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffe6a9 0%, var(--sb-gold) 52%, #de9625 100%);
+  box-shadow: var(--sb-shadow-gold);
+  font-weight: 750;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .m-head {
+    animation: sb-m-rise 0.62s cubic-bezier(0.2, 0.72, 0.2, 1) both;
+  }
+}
+
+@keyframes sb-m-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-shell::before {
+    animation: none !important;
+  }
+}
 </style>

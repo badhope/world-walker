@@ -243,4 +243,148 @@ export default {
     display: none;
   }
 }
+
+/* ===== 子夜星图主题：深色玻璃导航 ===== */
+.site-header {
+  border-bottom: 1px solid rgba(243, 181, 74, 0.18);
+  background: linear-gradient(180deg, rgba(7, 20, 35, 0.95) 0%, rgba(7, 21, 37, 0.86) 100%);
+  box-shadow: 0 20px 44px -30px rgba(0, 0, 0, 0.92);
+  backdrop-filter: saturate(140%) blur(20px);
+  -webkit-backdrop-filter: saturate(140%) blur(20px);
+}
+
+.site-header::before {
+  height: 3px;
+  opacity: 0.88;
+  background: linear-gradient(
+    90deg,
+    transparent 2%,
+    rgba(95, 214, 197, 0.68) 20%,
+    rgba(243, 181, 74, 0.95) 55%,
+    rgba(243, 181, 74, 0.2) 82%,
+    transparent 98%
+  );
+}
+
+.header-inner {
+  height: 72px;
+  gap: 22px;
+}
+
+.main-nav {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 14px 28px -22px rgba(0, 0, 0, 0.8);
+}
+
+.nav-tab {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: var(--sb-sky-muted);
+  font-weight: 650;
+}
+
+.nav-tab:hover:not(.active) {
+  color: #fff7e8;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-tab.active {
+  color: #1a1407;
+  background: linear-gradient(135deg, #ffe5a8 0%, var(--sb-gold) 55%, #de9524 100%);
+  box-shadow: var(--sb-shadow-gold);
+}
+
+.nav-tab.active .app-icon {
+  color: #3a2808;
+}
+
+.site-header :deep(.brand) {
+  color: var(--sb-sky-ink);
+}
+
+.site-header :deep(.brand-name) {
+  color: var(--sb-sky-ink);
+  font-size: 20px;
+  letter-spacing: 0.01em;
+}
+
+.site-header :deep(.brand-sub) {
+  color: rgba(247, 221, 159, 0.82);
+  border-left-color: rgba(243, 181, 74, 0.56);
+}
+
+.site-header :deep(.brand:hover .brand-name) {
+  color: var(--sb-gold);
+}
+
+.site-header :deep(.brand-mark) {
+  filter: drop-shadow(0 3px 10px rgba(243, 181, 74, 0.34));
+}
+
+.site-header :deep(.help-trigger),
+.site-header :deep(.share-trigger) {
+  height: 38px;
+  padding: 0 14px;
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: var(--sb-sky-ink);
+  background: rgba(255, 255, 255, 0.065);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(10px);
+}
+
+.site-header :deep(.help-trigger:hover),
+.site-header :deep(.share-trigger:hover) {
+  color: #fff8e8;
+  border-color: rgba(243, 181, 74, 0.48);
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.site-header :deep(.user-trigger) {
+  height: 40px;
+  padding: 0 10px 0 5px;
+  border-color: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.site-header :deep(.user-trigger:hover) {
+  border-color: rgba(243, 181, 74, 0.42);
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.site-header :deep(.user-name) {
+  color: var(--sb-sky-ink);
+}
+
+.site-header :deep(.user-chevron) {
+  color: var(--sb-sky-faint);
+}
+
+.site-header :deep(.user-avatar) {
+  box-shadow: 0 0 0 1px rgba(243, 181, 74, 0.46);
+}
+
+.site-header :deep(.login-entry .sb-btn) {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+@media (max-width: 1020px) {
+  .header-inner {
+    gap: 12px;
+  }
+  .nav-tab {
+    padding: 0 12px;
+  }
+}
 </style>

@@ -195,4 +195,29 @@ export default {
   background: rgba(255, 255, 255, 0.13);
   color: #ffffff;
 }
+
+/* ===== 子夜星图主题：页脚深空余晖 ===== */
+
+.m-footer {
+  border-top: 1px solid rgba(243, 181, 74, 0.18);
+  background:
+    radial-gradient(360px 200px at 80% 0%, rgba(95, 214, 197, 0.17), transparent 72%),
+    radial-gradient(320px 180px at 12% 100%, rgba(243, 181, 74, 0.14), transparent 72%),
+    linear-gradient(145deg, #050f1b 0%, #0a1f35 56%, #06121f 100%);
+}
+.m-footer::after {
+  height: 3px;
+  background: linear-gradient(90deg, transparent 2%, rgba(95, 214, 197, 0.62) 22%, rgba(243, 181, 74, 0.88) 64%, transparent 98%);
+  opacity: 0.9;
+}
+.m-footer-slogan { color: rgba(247, 240, 226, 0.84); }
+.m-footer-link {
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 244, 222, 0.88);
+}
+.m-footer-link:hover {
+  border-color: rgba(243, 181, 74, 0.5);
+  background: rgba(243, 181, 74, 0.12);
+  color: #ffe4ad;
+}
 </style>

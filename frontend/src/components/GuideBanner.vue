@@ -379,4 +379,81 @@ export default {
     align-self: flex-end;
   }
 }
+
+/* ===== 子夜星图主题：星夜玻璃新手引导 ===== */
+.guide-banner {
+  border: 1px solid rgba(243, 181, 74, 0.24);
+  border-radius: 18px;
+  background:
+    radial-gradient(360px 180px at 96% -10%, rgba(243, 181, 74, 0.18), transparent 72%),
+    radial-gradient(280px 160px at 0% 110%, rgba(95, 214, 197, 0.12), transparent 74%),
+    linear-gradient(145deg, rgba(13, 39, 64, 0.82) 0%, rgba(6, 21, 37, 0.84) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 46px -26px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.guide-kicker {
+  color: var(--sb-gold);
+}
+
+.guide-intro strong {
+  color: var(--sb-sky-ink);
+  font-size: 15.5px;
+}
+
+.guide-steps li {
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.guide-step-no {
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ffe3a4 0%, var(--sb-gold) 55%, #dd9424 100%);
+  color: #221706;
+  box-shadow: 0 4px 10px -4px rgba(243, 181, 74, 0.55);
+}
+
+.guide-steps strong {
+  color: var(--sb-sky-ink);
+}
+
+.guide-steps small {
+  color: var(--sb-sky-muted);
+}
+
+.guide-foot {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.guide-foot > span {
+  color: var(--sb-sky-faint);
+}
+
+.guide-more {
+  color: var(--sb-gold);
+}
+
+.guide-more:hover {
+  color: #ffe4ac;
+}
+
+.guide-dismiss {
+  color: var(--sb-sky-faint);
+}
+
+.guide-dismiss:hover {
+  color: #fff8e8;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.guide-toggle {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--sb-sky-ink);
+}
 </style>

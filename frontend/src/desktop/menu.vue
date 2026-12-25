@@ -284,4 +284,123 @@ export default {
   font-weight: 700;
   letter-spacing: 0.04em;
 }
+
+/* ===== 子夜星图主题：星夜发布卡 ===== */
+.publish-card {
+  border: 1px solid rgba(243, 181, 74, 0.34);
+  border-radius: 22px;
+  background:
+    radial-gradient(260px 190px at 98% -8%, rgba(95, 214, 197, 0.3), transparent 68%),
+    radial-gradient(260px 220px at -8% 110%, rgba(243, 181, 74, 0.28), transparent 70%),
+    radial-gradient(260px 210px at 72% 28%, rgba(93, 146, 223, 0.2), transparent 72%),
+    linear-gradient(155deg, #133a5c 0%, #0a2038 48%, #07182b 100%);
+  box-shadow:
+    0 30px 60px -26px rgba(0, 0, 0, 0.82),
+    0 14px 28px -18px rgba(243, 181, 74, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.publish-card::after {
+  height: 3px;
+  opacity: 1;
+  background: linear-gradient(
+    90deg,
+    var(--sb-aurora) 0%,
+    var(--sb-gold) 48%,
+    rgba(243, 181, 74, 0.08) 100%
+  );
+}
+
+.publish-orbit {
+  top: 12px;
+  right: -28px;
+  width: 320px;
+  height: 238px;
+  opacity: 0.96;
+  filter: drop-shadow(0 0 10px rgba(243, 181, 74, 0.14));
+}
+
+.publish-kicker {
+  color: var(--sb-gold);
+}
+
+.publish-icon {
+  border-color: rgba(243, 181, 74, 0.34);
+  border-radius: 50%;
+  background: rgba(243, 181, 74, 0.12);
+  color: #ffd47d;
+  box-shadow: 0 0 20px rgba(243, 181, 74, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.publish-card h2 {
+  color: #fff6e4;
+  font-size: 23px;
+  line-height: 1.46;
+  text-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+}
+
+.publish-desc {
+  color: rgba(228, 238, 248, 0.8);
+}
+
+.publish-free {
+  border-color: rgba(243, 181, 74, 0.36);
+  background: linear-gradient(135deg, rgba(243, 181, 74, 0.16), rgba(243, 181, 74, 0.06));
+  color: #ffe2a6;
+}
+
+.publish-card .publish-login,
+.publish-card :deep(.public-button) {
+  color: #1b1407;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #ffe7ad 0%, var(--sb-gold) 48%, #dd9424 100%);
+  box-shadow: var(--sb-shadow-gold), 0 14px 30px -12px rgba(243, 181, 74, 0.66);
+  font-weight: 750;
+}
+
+.publish-card .publish-login:hover:not(:disabled),
+.publish-card :deep(.public-button:hover:not(:disabled)) {
+  background: linear-gradient(135deg, #fff0c8 0%, #f8c462 48%, #e7a436 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 1px 0 rgba(255, 247, 220, 0.7) inset,
+    0 16px 34px -12px rgba(243, 181, 74, 0.82);
+}
+
+.publish-hint {
+  color: rgba(205, 223, 241, 0.68);
+}
+
+.how-list {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.how-item {
+  color: rgba(235, 243, 252, 0.86);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .publish-orbit {
+    animation: sb-publish-float 9s ease-in-out infinite alternate;
+  }
+  .publish-icon {
+    animation: sb-publish-pulse 4.8s ease-in-out infinite;
+  }
+}
+
+@keyframes sb-publish-float {
+  from { transform: translateY(0) rotate(-1deg); }
+  to { transform: translateY(7px) rotate(1.2deg); }
+}
+
+@keyframes sb-publish-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(243, 181, 74, 0.0), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+  50% { box-shadow: 0 0 22px 2px rgba(243, 181, 74, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publish-orbit,
+  .publish-icon {
+    animation: none !important;
+  }
+}
 </style>

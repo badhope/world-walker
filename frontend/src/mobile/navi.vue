@@ -201,4 +201,75 @@ export default {
     padding: 0 11px;
   }
 }
+
+/* ===== 子夜星图主题：手机端深色玻璃导航 ===== */
+.m-header {
+  border-bottom: 1px solid rgba(243, 181, 74, 0.18);
+  background: linear-gradient(180deg, rgba(7, 20, 35, 0.96) 0%, rgba(7, 21, 37, 0.88) 100%);
+  box-shadow: 0 16px 34px -26px rgba(0, 0, 0, 0.95);
+  backdrop-filter: saturate(140%) blur(20px);
+  -webkit-backdrop-filter: saturate(140%) blur(20px);
+}
+
+.m-header::before {
+  height: 3px;
+  opacity: 0.88;
+  background: linear-gradient(
+    90deg,
+    transparent 2%,
+    rgba(95, 214, 197, 0.68) 22%,
+    rgba(243, 181, 74, 0.95) 58%,
+    rgba(243, 181, 74, 0.2) 84%,
+    transparent 98%
+  );
+}
+
+.m-header :deep(.brand) {
+  color: var(--sb-sky-ink);
+}
+
+.m-header :deep(.brand-name) {
+  color: var(--sb-sky-ink);
+}
+
+.m-header :deep(.brand:hover .brand-name) {
+  color: var(--sb-gold);
+}
+
+.m-header :deep(.brand-mark) {
+  filter: drop-shadow(0 3px 9px rgba(243, 181, 74, 0.34));
+}
+
+.m-help-btn {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--sb-sky-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.m-help-btn:hover {
+  border-color: rgba(243, 181, 74, 0.46);
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff8e8;
+}
+
+.m-login-btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 750;
+}
+
+.m-header :deep(.avatar-btn) {
+  border-color: rgba(243, 181, 74, 0.48);
+  background: linear-gradient(145deg, #28507a 0%, #0e2239 100%);
+  color: #ffe1a2;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06),
+    0 6px 14px -8px rgba(0, 0, 0, 0.7);
+}
+
+.m-header :deep(.platform-switch.compact) {
+  border-color: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.07);
+}
 </style>

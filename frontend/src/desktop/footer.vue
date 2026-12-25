@@ -229,4 +229,23 @@ export default {
     white-space: normal;
   }
 }
+
+/* ===== 子夜星图主题：页脚深空余晖 ===== */
+
+.site-footer {
+  border-top: 1px solid rgba(243, 181, 74, 0.18);
+  background:
+    radial-gradient(560px 240px at 86% 0%, rgba(95, 214, 197, 0.16), transparent 70%),
+    radial-gradient(460px 220px at 8% 100%, rgba(243, 181, 74, 0.12), transparent 72%),
+    linear-gradient(135deg, #050f1b 0%, #0a1e33 54%, #06121f 100%);
+}
+.site-footer::after {
+  height: 3px;
+  background: linear-gradient(90deg, transparent 2%, rgba(95, 214, 197, 0.62) 22%, rgba(243, 181, 74, 0.88) 64%, transparent 98%);
+  opacity: 0.9;
+}
+.footer-slogan { color: rgba(247, 240, 226, 0.84); }
+.footer-meta { color: rgba(208, 223, 239, 0.66); }
+.footer-link { color: rgba(255, 244, 222, 0.86); }
+.footer-link:hover { color: var(--sb-gold); }
 </style>

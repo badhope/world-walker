@@ -45,7 +45,7 @@
             @click="selectedType = 'GitHub'"
           >
             <span class="auth-option-icon">
-              <img src="@/assets/images/githubLogo.webp" alt="" />
+              <AppIcon name="github" :size="20" />
             </span>
             <span class="auth-option-text">
               <strong>GitHub</strong>
@@ -185,6 +185,7 @@ export default {
   border: 1px solid var(--sb-line);
   border-radius: 11px;
   background: var(--sb-surface);
+  color: var(--sb-ink);
   overflow: hidden;
 }
 

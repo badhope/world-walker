@@ -118,6 +118,7 @@ export default {
 }
 
 .star-btn.sb-btn-primary .app-icon {
-  color: var(--sb-gold-soft);
+  color: #3c2908;
+  filter: drop-shadow(0 1px 0 rgba(255, 247, 220, 0.45));
 }
 </style>

@@ -827,4 +827,141 @@ export default {
   height: 42px;
   border-radius: 12px;
 }
+
+/* ===== 子夜星图主题：手机端暖纸星笺卡片 ===== */
+.m-card-list {
+  gap: 14px;
+}
+
+.m-owner-group {
+  border: 1px solid rgba(255, 247, 230, 0.68);
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--sb-surface-strong) 0%, var(--sb-surface) 48%, #f9f1e1 100%);
+  box-shadow: var(--sb-shadow-card);
+}
+
+.m-owner-head {
+  padding: 15px 17px 14px;
+  border-bottom-color: var(--sb-line);
+  background:
+    radial-gradient(220px 110px at 96% 0%, rgba(243, 181, 74, 0.22), transparent 74%),
+    linear-gradient(100deg, #f2e6cf 0%, #fbf3e3 58%, #fffaf0 100%);
+}
+
+.m-owner-avatar {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(145deg, #2e6d9f 0%, #0d233d 100%);
+  box-shadow: 0 0 0 2px var(--sb-surface-strong), 0 0 0 3px rgba(217, 143, 30, 0.58),
+    0 6px 14px -8px rgba(8, 20, 38, 0.5);
+}
+
+.m-owner-name {
+  color: var(--sb-ink);
+  font-family: var(--sb-font-serif-cn);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+}
+
+.m-owner-count {
+  border-color: #e3d0ae;
+  background: rgba(255, 251, 242, 0.86);
+  color: var(--sb-star-ink);
+  font-weight: 650;
+}
+
+.m-owner-badge {
+  border-radius: 999px;
+}
+
+.m-owner-note {
+  margin-top: 8px;
+  color: var(--sb-muted);
+}
+
+.m-card {
+  border: 1px solid rgba(255, 247, 230, 0.68);
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--sb-surface-strong) 0%, var(--sb-surface) 56%, #f9f1e1 100%);
+  box-shadow: var(--sb-shadow-card);
+}
+
+.m-owner-group:not(.is-flat) .m-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.m-owner-group:not(.is-flat) .m-card + .m-card {
+  border-top: 1px solid var(--sb-line);
+}
+
+.m-card:active {
+  background: linear-gradient(180deg, #fbf3e3 0%, #f4e8d2 100%);
+}
+
+.m-owner-group:not(.is-flat) .m-card:active {
+  background: rgba(243, 181, 74, 0.08);
+}
+
+.m-card-head {
+  gap: 12px;
+}
+
+.m-card-head .repo-mark {
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  font-size: 15px;
+}
+
+.m-card-title {
+  color: var(--sb-ink);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+
+.m-card-title .app-icon {
+  color: var(--sb-brass-line);
+}
+
+.m-card-desc {
+  margin-top: 13px;
+  color: var(--sb-text);
+  font-size: 14.5px;
+  line-height: 1.72;
+}
+
+.m-card-official-desc {
+  margin-top: 8px;
+}
+
+.official-tag {
+  height: 22px;
+  margin-right: 7px;
+  border: 1px solid #e2d3b9;
+  border-radius: 7px;
+  background: #f1e7d3;
+  color: #625c50;
+}
+
+.m-card-meta {
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.m-card-actions {
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.m-empty {
+  border-color: rgba(255, 247, 230, 0.68);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--sb-surface-strong) 0%, var(--sb-surface) 100%);
+  box-shadow: var(--sb-shadow-card);
+}
 </style>

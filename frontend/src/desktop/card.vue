@@ -851,4 +851,180 @@ export default {
     display: none;
   }
 }
+
+/* ===== 子夜星图主题：暖纸星笺卡片 ===== */
+.owner-groups {
+  gap: 20px;
+}
+
+.owner-group,
+.repo-panel {
+  position: relative;
+  border: 1px solid rgba(255, 247, 230, 0.68);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--sb-surface-strong) 0%, var(--sb-surface) 48%, #f9f1e1 100%);
+  box-shadow: var(--sb-shadow-card);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.owner-group:hover {
+  transform: translateY(-3px);
+  border-color: rgba(243, 181, 74, 0.62);
+  box-shadow:
+    0 3px 6px rgba(2, 10, 20, 0.2),
+    0 28px 52px -18px rgba(2, 10, 20, 0.5),
+    0 58px 88px -44px rgba(0, 8, 18, 0.62);
+}
+
+.owner-head {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--sb-line);
+  background:
+    radial-gradient(260px 120px at 96% 0%, rgba(243, 181, 74, 0.22), transparent 74%),
+    radial-gradient(220px 120px at 0% 100%, rgba(95, 214, 197, 0.07), transparent 72%),
+    linear-gradient(100deg, #f2e6cf 0%, #fbf3e3 58%, #fffaf0 100%);
+}
+
+.owner-avatar {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(145deg, #2e6d9f 0%, #0d233d 100%);
+  box-shadow: 0 0 0 2px var(--sb-surface-strong), 0 0 0 3px rgba(217, 143, 30, 0.58),
+    0 8px 16px -10px rgba(8, 20, 38, 0.5);
+}
+
+.owner-name {
+  color: var(--sb-ink);
+  font-family: var(--sb-font-serif-cn);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+}
+
+.owner-count {
+  border-color: #e3d0ae;
+  background: rgba(255, 251, 242, 0.86);
+  color: var(--sb-star-ink);
+  font-weight: 650;
+}
+
+.owner-badge {
+  border-radius: 999px;
+}
+
+.repo-row {
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+  padding: 23px 24px;
+  transition: background 0.22s ease;
+}
+
+.repo-row:hover {
+  background: linear-gradient(
+    90deg,
+    rgba(243, 181, 74, 0.1) 0%,
+    rgba(29, 79, 134, 0.045) 42%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.repo-row:hover .repo-mark {
+  transform: translateY(-2px) rotate(-2deg);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.26) inset,
+    0 14px 22px -12px rgba(10, 25, 44, 0.75);
+}
+
+.repo-row .repo-mark {
+  width: 48px;
+  height: 48px;
+}
+
+.repo-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+
+.repo-title .app-icon {
+  color: var(--sb-brass-line);
+  opacity: 0.85;
+}
+
+.repo-title:hover {
+  color: var(--sb-primary);
+}
+
+.repo-title:hover .app-icon {
+  color: var(--sb-star);
+}
+
+.repo-desc {
+  margin-top: 9px;
+  color: var(--sb-text);
+  font-size: 14.5px;
+  line-height: 1.72;
+}
+
+.repo-official-desc {
+  margin-top: 8px;
+  color: var(--sb-muted);
+  font-size: 13.2px;
+}
+
+.official-tag {
+  height: 22px;
+  margin-right: 7px;
+  border: 1px solid #e2d3b9;
+  border-radius: 7px;
+  background: #f1e7d3;
+  color: #625c50;
+}
+
+.repo-meta {
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.repo-actions {
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.pager-row {
+  border-color: rgba(255, 247, 230, 0.55);
+  border-radius: 18px;
+  background: rgba(255, 250, 240, 0.95);
+  box-shadow: var(--sb-shadow-sm);
+}
+
+@media (max-width: 640px) {
+  .owner-head {
+    padding: 15px 17px;
+  }
+  .repo-row {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 12px;
+    padding: 18px 17px;
+  }
+  .repo-row .repo-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    font-size: 15px;
+  }
+  .repo-title {
+    font-size: 16.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owner-group,
+  .repo-row,
+  .repo-mark {
+    transition: none;
+  }
+  .owner-group:hover {
+    transform: none;
+  }
+}
 </style>

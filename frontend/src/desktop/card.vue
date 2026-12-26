@@ -728,10 +728,11 @@ export default {
   width: 54px;
   height: 54px;
   margin-bottom: 14px;
-  border: 1px solid #e0d4bd;
+  border: 1px solid #ead6ae;
   border-radius: 16px;
-  background: var(--sb-primary-soft);
-  color: var(--sb-primary);
+  background: linear-gradient(180deg, #fffaf0 0%, #f7e6c6 100%);
+  color: var(--sb-star-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .empty-state h3 {

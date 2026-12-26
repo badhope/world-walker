@@ -39,15 +39,12 @@
         </div>
       </div>
 
-      <label class="share-field">
+      <div class="share-field">
         <span class="share-field-label">分享链接</span>
         <span class="share-link-row">
           <span class="share-link-text">{{ meta.url }}</span>
-          <button class="share-copy-inline" type="button" @click="copy">
-            {{ copied ? '已复制' : '复制' }}
-          </button>
         </span>
-      </label>
+      </div>
 
       <div v-if="meta.badgeMarkdown" class="share-field">
         <span class="share-field-label">
@@ -272,16 +269,22 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 5px 5px 12px;
+  min-width: 0;
+  padding: 9px 12px;
   border: 1px solid var(--sb-line-strong);
   border-radius: 13px;
   background: var(--sb-surface);
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
+.share-dialog .share-badge-code {
+  align-items: flex-start;
+  padding: 6px 6px 6px 12px;
+}
+
 .share-dialog .share-link-row:focus-within {
-  border-color: var(--sb-primary);
-  box-shadow: 0 0 0 3px rgba(31, 63, 110, 0.13);
+  border-color: var(--sb-gold);
+  box-shadow: 0 0 0 3px rgba(243, 181, 74, 0.18);
 }
 
 .share-dialog .share-link-text {
@@ -301,18 +304,19 @@ export default {
   height: 36px;
   flex-shrink: 0;
   padding: 0 13px;
-  border: 0;
+  border: 1px solid #e4c98f;
   border-radius: 9px;
-  background: var(--sb-primary-soft);
-  color: var(--sb-primary-ink);
+  background: var(--sb-star-soft);
+  color: var(--sb-star-ink);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.18s ease;
+  transition: background 0.18s ease, border-color 0.18s ease;
 }
 
 .share-dialog .share-copy-inline:hover {
-  background: #eadfcd;
+  border-color: var(--sb-gold);
+  background: #f7e2b3;
 }
 
 .share-dialog .share-actions {

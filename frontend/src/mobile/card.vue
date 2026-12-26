@@ -743,10 +743,11 @@ export default {
   width: 52px;
   height: 52px;
   margin: 0 auto 13px;
-  border: 1px solid var(--sb-line);
+  border: 1px solid #ead6ae;
   border-radius: 15px;
-  background: var(--sb-surface-muted);
-  color: var(--sb-muted);
+  background: linear-gradient(180deg, #fffaf0 0%, #f7e6c6 100%);
+  color: var(--sb-star-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .m-empty h3 {

@@ -216,7 +216,7 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 
 ### 16. v1.0.0：子夜星图正式版与全端刷新（2026-12-26）
 
-- **版本进入 1.x**：前后端、桌面端、Android 与页脚版本统一为 `1.0.0`（Android `versionCode=100` / `versionName=1.0.0`），并重新打包 Android APK 与 Windows 免安装便携 zip；旧 0.0.4 的安装版 / 单文件 exe 从 Release 移除，PWA 缓存名同步为 `starbridge-shell-1.0.0`。
+- **版本进入 1.x**：前后端、桌面端、Android 与页脚版本统一为 `1.0.0`（Android `versionCode=100` / `versionName=1.0.0`），并重新打包 Android APK 与 Windows 安装版 / 单文件便携 exe / 免安装 zip；旧 0.0.4 安装包全部从 Release 移除，PWA 缓存名同步为 `starbridge-shell-1.0.0`。
 - **服务端页面也换新**：`/p/:owner/:repo` 公开项目页、`/s/:id` 分享预览与 404 兜底页全部从旧暖纸色切换为「子夜星图」深靛夜空 + 玻璃卡 + 金色主按钮；动态 README 徽章 `/badge/:id.svg` 换成深蓝底金框样式，已经挂出的仓库徽章会自动随之更新。
 - **清理旧物料**：删除不再引用的 `githubLogo.webp` 与旧 `icon.png`；侧栏 kicker、更新公告、项目详情主题标签等残留的「星图手记」/旧墨蓝配色全部改用新品牌文案与主题变量；Android / Windows 离线页、客户端图标也同步刷新。
 - **检查与复验**：前端、后端 typecheck/build 通过；公开页、分享页、徽章、PWA manifest、Service Worker 离线页与客户端外壳均逐一验证。
@@ -225,7 +225,7 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 
 所有安装包发布在 [GitHub Releases](https://github.com/badhope/starbridge/releases/latest)：
 
-- **Windows**：`StarBridge-1.0.0-win-x64-portable.zip`（免安装便携版，解压后运行 `StarBridge.exe`）。当前发布不再附带旧的 0.0.4 安装版 / 单文件便携 exe；如需 NSIS 安装包，可在带 wine64 的机器上执行 `npm run dist:win`。
+- **Windows**：`StarBridge-Setup-1.0.0-win-x64.exe`（安装版，可选目录、创建桌面和开始菜单快捷方式）；`StarBridge-1.0.0-win-x64-portable.exe`（单文件便携版）；`StarBridge-1.0.0-win-x64-portable.zip`（免安装目录版，解压后运行 `StarBridge.exe`）。
 - **Android**：`StarBridge-1.0.0-android.apk`（Android 7.0 及以上；首次安装需在系统设置里允许「安装未知来源应用」）。
 - **网页版 / PWA**：直接打开 [starbridge.badhope.top](https://starbridge.badhope.top)；Chrome / Edge 地址栏可「安装 StarBridge」，Android Chrome 菜单可「添加到主屏幕」，图标与独立窗口由 manifest + Service Worker 提供。
 

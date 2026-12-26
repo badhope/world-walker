@@ -9,7 +9,7 @@
 - **常用快捷键**：`F5` / `Ctrl+R` 刷新，`Alt+←` / `Alt+→` 后退 / 前进；右键菜单有剪切、复制、粘贴、全选、在浏览器中打开链接、后退与刷新。
 - **断网兜底**：主页面连不上时显示「子夜星图」深色离线页「网络暂时走远了」，点「重新连接」或网络恢复后自动回到广场。
 - **轻量安全设置**：开启 `contextIsolation`、`sandbox`，关闭 `nodeIntegration`，拒绝摄像头/麦克风/定位等权限请求，只放行 HTTPS 导航。
-- **Windows 便携版**：免安装 zip，解压后直接运行 `StarBridge.exe`；安装版需要本机具备 wine64 才能用 electron-builder 生成。
+- **Windows 安装版与便携版**：安装版可选目录、创建桌面与开始菜单快捷方式；单文件便携版双击即用；免安装 zip 解压后运行 `StarBridge.exe`。
 
 ## 本地运行与打包
 
@@ -23,10 +23,11 @@ npm run dist:win           # 生成 Windows NSIS 安装包 + 便携版 exe
 
 产物位于 `desktop/release/`：
 
-- `StarBridge-1.0.0-win-x64-portable.zip`（免安装便携版，解压后运行 `StarBridge.exe`）
-- 当前 1.0.0 发布仅提供便携 zip；`npm run dist:win` 生成的 NSIS 安装包与单文件便携 exe 需要 wine64，本构建机未安装。
+- `StarBridge-Setup-1.0.0-win-x64.exe`（NSIS 安装包）
+- `StarBridge-1.0.0-win-x64-portable.exe`（单文件便携版）
+- `StarBridge-1.0.0-win-x64-portable.zip`（免安装目录版，解压后运行 `StarBridge.exe`）
 
-在 Linux 上打包 Windows 图标与安装包需要安装 `wine64`；使用 `ELECTRON_MIRROR` / `ELECTRON_BUILDER_BINARIES_MIRROR` 可切换下载镜像。
+在 Linux 上打包 Windows 安装包需要可用的 Wine：可安装 `wine64`，或把便携 Wine 目录通过 `ELECTRON_BUILDER_WINE_TOOLSET_DIR` 指给 electron-builder（需先在 Wine 前缀补齐 x86 Common Controls v6）；使用 `ELECTRON_MIRROR` / `ELECTRON_BUILDER_BINARIES_MIRROR` 可切换下载镜像。
 
 ## 版本
 

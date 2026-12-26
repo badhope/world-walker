@@ -112,7 +112,7 @@
 
         <div class="repo-list">
           <article
-            v-for="item in group.cards"
+            v-for="item in visibleCards(group)"
             :key="item.id"
             class="repo-row"
             @click="handleCardClick($event, item)"
@@ -182,6 +182,25 @@
             </div>
           </article>
         </div>
+
+        <button
+          v-if="canFold(group)"
+          class="group-fold-toggle"
+          :class="{ 'is-open': isExpanded(group) }"
+          type="button"
+          :aria-expanded="String(isExpanded(group))"
+          @click="toggleGroup(group)"
+        >
+          <span class="fold-copy">
+            <strong>
+              {{ isExpanded(group) ? '收起，只看第一个仓库' : `展开其余 ${group.cards.length - 1} 个仓库` }}
+            </strong>
+            <small v-if="!isExpanded(group)">同一个作者的其余项目：{{ foldedNames(group) }}</small>
+          </span>
+          <span class="fold-icon" aria-hidden="true">
+            <AppIcon name="chevron-down" :size="16" />
+          </span>
+        </button>
       </section>
 
       <div v-if="totalPage > 1" class="pager-row">
@@ -242,6 +261,7 @@ export default {
   data() {
     return {
       page: 1,
+      expandedGroups: {},
     }
   },
   computed: {
@@ -326,6 +346,36 @@ export default {
         hash = (hash * 31 + text.charCodeAt(i)) >>> 0
       }
       return `tone-${hash % 5}`
+    },
+    canFold(group) {
+      return Boolean(
+        !this.myrepo &&
+          !this.query &&
+          group.owner &&
+          (group.cards || []).length > 2
+      )
+    },
+    isExpanded(group) {
+      return Boolean(this.expandedGroups[this.groupKey(group)])
+    },
+    visibleCards(group) {
+      if (this.canFold(group) && !this.isExpanded(group)) {
+        return group.cards.slice(0, 1)
+      }
+      return group.cards
+    },
+    foldedNames(group) {
+      return (group.cards || [])
+        .slice(1)
+        .map((item) => this.repoShortName(item.title))
+        .join(' · ')
+    },
+    toggleGroup(group) {
+      const key = this.groupKey(group)
+      this.expandedGroups = {
+        ...this.expandedGroups,
+        [key]: !this.expandedGroups[key],
+      }
     },
     groupKey(group) {
       return group.owner ? group.owner.name : 'flat'
@@ -1044,5 +1094,77 @@ export default {
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95) 30%, rgba(255, 239, 202, 0.85) 52%, rgba(255, 255, 255, 0.9) 72%, transparent);
   pointer-events: none;
+}
+
+/* ===== 同作者多仓库折叠：默认只展开第一个，其余收进暖金展开条 ===== */
+.group-fold-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: 13px 24px 14px;
+  border: 0;
+  border-top: 1px solid rgba(16, 33, 58, 0.1);
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0.45) 0%, rgba(247, 234, 208, 0.72) 100%);
+  color: var(--sb-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.group-fold-toggle:hover {
+  background: linear-gradient(180deg, #fffaf0 0%, #f8e8c8 100%);
+}
+
+.fold-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fold-copy strong {
+  color: var(--sb-star-ink);
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.fold-copy small {
+  overflow: hidden;
+  color: var(--sb-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fold-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid #e6d2a8;
+  border-radius: 999px;
+  background: #fff8ea;
+  color: var(--sb-star-ink);
+  transition: transform 0.22s ease, background 0.2s ease;
+}
+
+.group-fold-toggle:hover .fold-icon {
+  background: #fff1d4;
+}
+
+.group-fold-toggle.is-open .fold-icon {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold-icon {
+    transition: none;
+  }
 }
 </style>

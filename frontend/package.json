@@ -1,6 +1,6 @@
 {
   "name": "starbridge-frontend",
-  "version": "0.0.4",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "StarBridge (星桥) 开源项目互助社区前端",

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="paper">#f3efe5</color>
-    <color name="ink">#1f3f6e</color>
-    <color name="gold">#b9791e</color>
+    <color name="paper">#061320</color>
+    <color name="ink">#f3b54a</color>
+    <color name="gold">#f3b54a</color>
 </resources>

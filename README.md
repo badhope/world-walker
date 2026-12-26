@@ -158,7 +158,7 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - **回 Star 提醒**：谁帮过你，就会出现在侧栏 / 移动端「回 Star 提醒」里，显示对方待回 Star 的仓库；累计计数按 1:1 对等，对方帮过 N 次就提示回 N 次，回够后标记已回、不再提醒。别人新帮你点 Star 后，登录页面每 20 秒检查一次（切回页面也会立即刷新），弹出站内「回赞提醒」并带「去回 Star」按钮；服务端记录已读时间，离线期间收到的新帮点会在下次打开时补提醒，同一批提醒不会重复弹。
 - **只提醒不自动操作**：回 Star 提醒只负责展示，**不会后台自动 Star**；只有用户本人点击「一键回 Star」才会调用 `/api/card/quickstar`，用其 OAuth 授权去 Star 对方。
 - **使用公约与 Star 风控护栏**：新增站内「使用公约与免责声明」弹窗（页脚「社区公约」、帮助弹窗、登录提示均可打开，正文见 [`docs/COMMUNITY_POLICY.md`](docs/COMMUNITY_POLICY.md)），明确反对刷量/买卖 Star、说明第三方平台免责，并倡议点完 Star 后去对方仓库提 issue 或小 PR。后端对站内 Star 增加默认护栏：每账号每个自然日（北京时间 0 点重置）最多 15 个、每分钟最多 5 次、两次至少间隔 3 秒（`STAR_DAILY_LIMIT` / `STAR_PER_MINUTE_LIMIT` / `STAR_MIN_INTERVAL_MS` 可调），超限返回 429 `STAR_DAILY_LIMIT` / `STAR_TOO_FAST` 与 `Retry-After`；回赞提醒卡显示今日已帮点 `used/limit`，每项仓库名可直达仓库，并提示「点完 Star 后顺手提个小 PR」。
-- **子夜星图视觉升级（2026-12-26）**：把原先偏平、偏灰的暖纸底整体换成「深靛夜空 × 暖纸星笺 × 琥珀星光」——深色夜空底 + 呼吸星点、桌面首页巨型星图轨道与桥形连线、深色玻璃导航/搜索/新手引导、琥珀金主按钮与激活态、暖纸项目卡多色项目徽记与悬浮阴影、星夜发布卡与深空余晖页脚；手机端同步暗色导航、星点光晕页头、暖纸卡片与金色 CTA；登录弹窗、帮助、公约、搜索、分享落地与 360/390px 小屏全部适配，`prefers-reduced-motion` 下关闭星点/轨道/漂浮动画，关键文字对比度均达 AA 以上。第二轮细节优化补充：星空底层缓慢漂移；桌面与手机导航底部出现青金滚动进度线（支持 `animation-timeline: scroll()` 的浏览器）；手机页头加入星轨与十字星 SVG；项目卡纸面顶部增加细高光；侧栏「更新公告」补入最近 3 条动态并默认只展示最新 4 条，可展开全部 12 条，避免侧栏过长。
+- **子夜星图视觉升级（2026-12-26）**：把原先偏平、偏灰的暖纸底整体换成「深靛夜空 × 暖纸星笺 × 琥珀星光」——深色夜空底 + 呼吸星点、桌面首页巨型星图轨道与桥形连线、深色玻璃导航/搜索/新手引导、琥珀金主按钮与激活态、暖纸项目卡多色项目徽记与悬浮阴影、星夜发布卡与深空余晖页脚；手机端同步暗色导航、星点光晕页头、暖纸卡片与金色 CTA；登录弹窗、帮助、公约、搜索、分享落地与 360/390px 小屏全部适配，`prefers-reduced-motion` 下关闭星点/轨道/漂浮动画，关键文字对比度均达 AA 以上。第二轮细节优化补充：星空底层缓慢漂移；桌面与手机导航底部出现青金滚动进度线（支持 `animation-timeline: scroll()` 的浏览器）；手机页头加入星轨与十字星 SVG；项目卡纸面顶部增加细高光；侧栏「更新公告」补入最近 3 条动态并默认只展示最新 4 条，可展开全部 13 条，避免侧栏过长。
 - **无货币化验收**：全仓搜索前端、后端与新建数据库脚本，已无星币、云币、悬赏、`starPrice/starNum/expireTime` 业务耦合；旧的 `/api/card`、`/@me`、`/return-favorites`、`/quickstar` 路径保持兼容。
 
 ### 10. 仓库元数据自动获取与 Fork
@@ -201,7 +201,7 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 - **路由与可访问性**：香港入口与北京源站 Nginx 都将 `/p/`、`/badge/`、`/robots.txt`、`/sitemap.xml` 反代到后端（公开页限流 600 次/分钟）；帮助弹窗新增「怎么把星桥徽章挂回我的仓库？」问答，更新公告记录 0.0.3 变化；README 徽章与项目公开页不改变原有 `/s/:id` 分享跳转行为。
 - **验证**：后端冒烟测试扩到 80 项（新增 robots、sitemap、项目公开页、404 与动态徽章断言），CI 用 PostgreSQL 16 全量跑通；线上验证 `/robots.txt`、`/sitemap.xml`、`/p/badhope/starbridge`、`/badge/:id.svg` 与桌面 / 手机项目分享弹窗。
 
-### 14. 安卓 / Windows 客户端与 PWA（0.0.4，当前线上版本）
+### 14. 安卓 / Windows 客户端与 PWA（0.0.4，历史版本）
 
 - **Android 客户端**：`android/` 是一个不依赖 Gradle / AndroidX 的原生 WebView 外壳，APK 约 65 KB；站内导航与 GitHub / Gitee OAuth 登录留在应用内，外部仓库链接交给系统浏览器；主页面加载失败时显示暖纸色离线页「星桥暂时没有连上」，返回键先退网页、再按一次退出；配置了 `https://starbridge.badhope.top/*` 的 App Links，朋友发来的 `/s/:id` 分享链接可直接在 App 里打开。
 - **Windows 客户端**：`desktop/` 是 Electron 桌面壳，提供 NSIS 安装包、单文件便携版与免安装 zip；记住窗口大小和位置、单实例运行、`F5` / `Ctrl+R` 刷新、`Alt+←/→` 后退前进、右键菜单，GitHub / Gitee 登录留在窗口内，其他链接用系统浏览器打开；连不上站点时显示「网络暂时走远了」离线页，网络恢复后自动回来。客户端加载线上站点，前端更新无需重装。
@@ -211,15 +211,22 @@ StarBridge（星桥）是一个基于 **EachStar** 改造而来的开源项目�
 ### 15. 子夜星图视觉与 PWA 品牌统一（2026-12-26）
 
 - **视觉重做**：从暖纸浅底整体切换到「深靛夜空 × 暖纸星笺 × 琥珀星光」。深色夜空底叠加缓慢漂移的星点层，桌面端首页为 66px 衬线标题 + 星图轨道 + 桥形连线；导航、搜索、排序与新手引导统一为深色玻璃；主按钮、激活态与回 Star 按钮使用琥珀金渐变；项目卡改成暖纸星笺，带五色渐变徽记、顶部细高光、悬停抬升与更浓的星蓝阴影；发布卡加入极光、漂浮轨道与脉冲星标；手机端同步暗色导航、星轨页头与暖纸卡片。支持 `prefers-reduced-motion`，关键文字对比度均达到 AA。
-- **交互细节**：支持 `animation-timeline: scroll()` 的浏览器会在吸顶导航底部显示青→金阅读进度线；侧栏「更新公告」补入最近动态并默认收起为最新 4 条，可展开全部 12 条；登录弹窗 GitHub 图标换成矢量图标。
+- **交互细节**：支持 `animation-timeline: scroll()` 的浏览器会在吸顶导航底部显示青→金阅读进度线；侧栏「更新公告」补入最近动态并默认收起为最新 4 条，可展开全部 13 条；登录弹窗 GitHub 图标换成矢量图标。
 - **品牌与 PWA 物料**：重绘 180 / 192 / 512 / maskable 图标为深靛夜空底 + 金色星桥（`imgs/logo.png` 与 favicon 同步）；分享封面 `frontend/public/og-cover.png` 换成 1200×630 子夜星图版；`manifest.json` 的 `background_color` / `theme_color` 与 `index.html` 的主题色、iOS 状态栏样式同步为深色；Service Worker 离线页改成同一套星夜视觉，缓存名切到 `starbridge-shell-night`。
+
+### 16. v1.0.0：子夜星图正式版与全端刷新（2026-12-26）
+
+- **版本进入 1.x**：前后端、桌面端、Android 与页脚版本统一为 `1.0.0`（Android `versionCode=100` / `versionName=1.0.0`），并重新打包 Android APK 与 Windows 免安装便携 zip；旧 0.0.4 的安装版 / 单文件 exe 从 Release 移除，PWA 缓存名同步为 `starbridge-shell-1.0.0`。
+- **服务端页面也换新**：`/p/:owner/:repo` 公开项目页、`/s/:id` 分享预览与 404 兜底页全部从旧暖纸色切换为「子夜星图」深靛夜空 + 玻璃卡 + 金色主按钮；动态 README 徽章 `/badge/:id.svg` 换成深蓝底金框样式，已经挂出的仓库徽章会自动随之更新。
+- **清理旧物料**：删除不再引用的 `githubLogo.webp` 与旧 `icon.png`；侧栏 kicker、更新公告、项目详情主题标签等残留的「星图手记」/旧墨蓝配色全部改用新品牌文案与主题变量；Android / Windows 离线页、客户端图标也同步刷新。
+- **检查与复验**：前端、后端 typecheck/build 通过；公开页、分享页、徽章、PWA manifest、Service Worker 离线页与客户端外壳均逐一验证。
 
 ## 下载客户端（Android / Windows / PWA）
 
 所有安装包发布在 [GitHub Releases](https://github.com/badhope/starbridge/releases/latest)：
 
-- **Windows**：`StarBridge-Setup-0.0.4-win-x64.exe`（安装版，可选目录、创建桌面和开始菜单快捷方式）；`StarBridge-0.0.4-win-x64-portable.exe`（单文件便携版）；`StarBridge-0.0.4-win-x64-portable.zip`（解压后运行 `StarBridge.exe`）。
-- **Android**：`StarBridge-0.0.4-android.apk`（Android 7.0 及以上；首次安装需在系统设置里允许「安装未知来源应用」）。
+- **Windows**：`StarBridge-1.0.0-win-x64-portable.zip`（免安装便携版，解压后运行 `StarBridge.exe`）。当前发布不再附带旧的 0.0.4 安装版 / 单文件便携 exe；如需 NSIS 安装包，可在带 wine64 的机器上执行 `npm run dist:win`。
+- **Android**：`StarBridge-1.0.0-android.apk`（Android 7.0 及以上；首次安装需在系统设置里允许「安装未知来源应用」）。
 - **网页版 / PWA**：直接打开 [starbridge.badhope.top](https://starbridge.badhope.top)；Chrome / Edge 地址栏可「安装 StarBridge」，Android Chrome 菜单可「添加到主屏幕」，图标与独立窗口由 manifest + Service Worker 提供。
 
 也可以自行构建：Android 见 [`android/README.md`](android/README.md)，Windows 见 [`desktop/README.md`](desktop/README.md)。客户端只是更顺手的入口，账号、项目与回赞记录仍与网页版实时同步；互 Star 本身需要联网，不能离线操作。

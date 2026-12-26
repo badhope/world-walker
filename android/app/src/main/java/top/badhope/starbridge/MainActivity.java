@@ -41,10 +41,10 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://starbridge.badhope.top/";
     private static final String SITE_HOST = "starbridge.badhope.top";
-    private static final int PAPER = Color.parseColor("#f3efe5");
+    private static final int PAPER = Color.parseColor("#061320");
     private static final int INK = Color.parseColor("#1f3f6e");
-    private static final int GOLD = Color.parseColor("#b9791e");
-    private static final int MUTED = Color.parseColor("#6f6a60");
+    private static final int GOLD = Color.parseColor("#f3b54a");
+    private static final int MUTED = Color.parseColor("#b9c9dc");
 
     private WebView webView;
     private ProgressBar progressBar;
@@ -60,11 +60,6 @@ public class MainActivity extends Activity {
         Window window = getWindow();
         window.setStatusBarColor(PAPER);
         window.setNavigationBarColor(PAPER);
-        int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        }
-        window.getDecorView().setSystemUiVisibility(flags);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(PAPER);
@@ -84,7 +79,7 @@ public class MainActivity extends Activity {
         progressBar.setIndeterminate(false);
         progressBar.setMax(100);
         progressBar.setProgressTintList(ColorStateList.valueOf(GOLD));
-        progressBar.setProgressBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#ded6c5")));
+        progressBar.setProgressBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#1b3550")));
         progressBar.setVisibility(View.GONE);
         FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -115,7 +110,7 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        settings.setUserAgentString(settings.getUserAgentString() + " StarBridgeAndroid/0.0.4");
+        settings.setUserAgentString(settings.getUserAgentString() + " StarBridgeAndroid/1.0.0");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -171,7 +166,7 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText("星桥暂时没有连上");
-        title.setTextColor(Color.parseColor("#1b2c48"));
+        title.setTextColor(Color.parseColor("#fff8ea"));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         title.setTypeface(Typeface.create("serif", Typeface.BOLD));
         title.setGravity(Gravity.CENTER);
@@ -197,13 +192,13 @@ public class MainActivity extends Activity {
 
         TextView retry = new TextView(this);
         retry.setText("重新连接");
-        retry.setTextColor(Color.parseColor("#fbf7ee"));
+        retry.setTextColor(Color.parseColor("#1b1407"));
         retry.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         retry.setTypeface(Typeface.DEFAULT_BOLD);
         retry.setGravity(Gravity.CENTER);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(INK);
-        bg.setCornerRadius(dp(12));
+        bg.setColor(GOLD);
+        bg.setCornerRadius(dp(23));
         retry.setBackground(bg);
         LinearLayout.LayoutParams retryParams = new LinearLayout.LayoutParams(dp(168), dp(46));
         retryParams.topMargin = dp(22);

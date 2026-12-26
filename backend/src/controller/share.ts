@@ -48,7 +48,7 @@ function pageShell(options: {
     options.image ? `<meta property="og:image:width" content="1200">` : '',
     options.image ? `<meta property="og:image:height" content="630">` : '',
     `<meta name="twitter:card" content="${options.image ? 'summary_large_image' : 'summary'}">`,
-    `<meta name="theme-color" content="#f3efe5">`,
+    `<meta name="theme-color" content="#061320">`,
   ]
     .filter(Boolean)
     .join('\n  ')
@@ -63,20 +63,34 @@ function pageShell(options: {
   <title>${escapeHtml(options.title)}</title>
   ${headMeta}
   <style>
-    :root { color-scheme: light; }
+    :root { color-scheme: dark; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
-      background: radial-gradient(circle at 1px 1px, rgba(20,33,58,.08) 1px, transparent 1.6px) 0 0/22px 22px, #f3efe5;
-      color: #14213a; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
-    main { width: min(520px, 100%); padding: 34px 30px; border: 1px solid #e2dbcc; border-radius: 18px;
-      background: #fdfbf5; box-shadow: 0 18px 50px -22px rgba(20,33,58,.28); text-align: center; }
-    .mark { width: 42px; height: 42px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 12px;
-      background: #101b31; color: #f3dcae; font: 700 20px Georgia, "Songti SC", serif; }
-    h1 { margin: 0 0 10px; font: 600 24px/1.4 "Songti SC", "STSong", "Noto Serif SC", serif; letter-spacing: .03em; }
-    p { margin: 0 0 22px; color: #58627a; font-size: 14px; line-height: 1.8; }
-    a { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 18px; border-radius: 9px;
-      background: #1f3f6e; color: #fffdf8; font-size: 14px; font-weight: 600; text-decoration: none; }
-    small { display: block; margin-top: 14px; color: #8b8e99; font-size: 12px; }
+    body { position: relative; margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; overflow-x: hidden;
+      background:
+        radial-gradient(460px 320px at 86% 8%, rgba(243, 181, 74, .16), transparent 70%),
+        radial-gradient(360px 260px at 6% 92%, rgba(95, 214, 197, .12), transparent 72%),
+        #061320;
+      color: #eef3f9; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .55;
+      background-image:
+        radial-gradient(circle at 16% 20%, rgba(255,245,216,.8) 0 1.2px, transparent 2.2px),
+        radial-gradient(circle at 80% 18%, rgba(243,181,74,.8) 0 1.4px, transparent 2.4px),
+        radial-gradient(circle at 70% 78%, rgba(255,245,216,.55) 0 1px, transparent 1.8px);
+      background-size: 360px 320px, 440px 390px, 300px 280px; }
+    main { position: relative; width: min(520px, 100%); padding: 36px 30px 30px; border: 1px solid rgba(243, 181, 74, .24); border-radius: 26px;
+      background: linear-gradient(180deg, rgba(18, 40, 66, .9) 0%, rgba(8, 22, 38, .84) 100%);
+      box-shadow: 0 32px 80px -36px rgba(0, 0, 0, .92), inset 0 1px 0 rgba(255, 247, 230, .13); text-align: center; }
+    main::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 2px; border-radius: 2px;
+      background: linear-gradient(90deg, transparent, rgba(95, 214, 197, .7), rgba(243, 181, 74, .9), transparent); }
+    .mark { width: 48px; height: 48px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 14px;
+      border: 1px solid rgba(243, 181, 74, .36); background: radial-gradient(circle at 50% 28%, #1d4f86 0%, #0a1f36 78%);
+      color: #f3b54a; font: 700 21px Georgia, "Songti SC", serif; box-shadow: 0 0 26px rgba(243, 181, 74, .16); }
+    h1 { margin: 0 0 10px; color: #fff8ea; font: 600 25px/1.4 "Songti SC", "STSong", "Noto Serif SC", serif; letter-spacing: .03em; overflow-wrap: anywhere; }
+    p { margin: 0 0 22px; color: #c4d1e1; font-size: 14px; line-height: 1.8; }
+    a { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 22px; border-radius: 999px;
+      background: linear-gradient(135deg, #ffe08c 0%, #f3b54a 55%, #e09a2e 100%); color: #1b1407; font-size: 14px; font-weight: 700; text-decoration: none;
+      box-shadow: 0 14px 30px -14px rgba(243, 181, 74, .62); }
+    small { display: block; margin-top: 15px; color: #93a8be; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -106,7 +120,7 @@ function renderSharePage(ctx: Context, card: Card): string {
     canonical,
     image: `${base}/og-cover.png`,
     refreshTo: target,
-    body: `<div class="mark" aria-hidden="true">S</div>
+    body: `<div class="mark" aria-hidden="true">✦</div>
     <h1>${escapeHtml(fullName)}</h1>
     <p>${escapeHtml(description)}</p>
     <a href="${escapeHtml(target)}">在星桥打开这个项目</a>
@@ -118,7 +132,7 @@ function renderNotFoundPage(): string {
   return pageShell({
     title: '项目走丢了 · StarBridge 星桥',
     description: '这个分享链接里的仓库不存在或已被删除，去星桥看看其他开源项目吧。',
-    body: `<div class="mark" aria-hidden="true">S</div>
+    body: `<div class="mark" aria-hidden="true">✦</div>
     <h1>这个项目不在这里了</h1>
     <p>可能作者已经删除，或者链接里的编号不对。广场上还有别的仓库在等一颗星。</p>
     <a href="/">去项目广场看看</a>

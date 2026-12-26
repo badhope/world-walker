@@ -183,9 +183,9 @@ export default {
       rgba(201, 155, 78, 0.24),
       transparent 65%
     ),
-    linear-gradient(135deg, #101b31 0%, #14233d 55%, #1d304e 100%);
+    linear-gradient(135deg, #081a2d 0%, #0f2540 55%, #173254 100%);
   color: #ffffff;
-  box-shadow: 0 18px 44px rgba(16, 27, 49, 0.22);
+  box-shadow: 0 24px 50px -24px rgba(2, 10, 20, 0.6);
 }
 
 .shared-orbit {
@@ -365,18 +365,18 @@ export default {
 
 .shared-actions :deep(.sb-btn-primary) {
   border-color: transparent;
-  background: linear-gradient(180deg, #dfc08a 0%, var(--sb-gold) 100%);
-  color: #172341;
+  background: linear-gradient(135deg, #ffe08c 0%, #f3b54a 55%, #e09a2e 100%);
+  color: #1b1407;
   box-shadow: 0 8px 20px rgba(201, 155, 78, 0.24);
 }
 
 .shared-actions :deep(.sb-btn-primary:hover) {
-  background: linear-gradient(180deg, #e8c893 0%, #d3a85d 100%);
-  color: #101b31;
+  background: linear-gradient(135deg, #ffe7a3 0%, #f7c05a 55%, #e7a43a 100%);
+  color: #1b1407;
 }
 
 .shared-actions :deep(.sb-btn-primary .app-icon) {
-  color: #172341;
+  color: #1b1407;
 }
 
 .shared-actions :deep(.sb-btn-soft) {

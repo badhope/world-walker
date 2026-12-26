@@ -1,5 +1,5 @@
 /* StarBridge 星桥 Service Worker：只缓存静态外壳，不碰登录、接口与动态公开页。 */
-const CACHE = 'starbridge-shell-night'
+const CACHE = 'starbridge-shell-1.0.0'
 const CORE = [
   '/',
   '/manifest.json',

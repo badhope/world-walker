@@ -3,53 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#061320" />
     <title>StarBridge 星桥 · 网络未连接</title>
     <style>
-      :root {
-        color-scheme: light;
-        --paper: #f3efe5;
-        --ink: #1f3f6e;
-        --muted: #6f6a60;
-        --gold: #b9791e;
-        --line: rgba(31, 63, 110, 0.16);
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html,
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
       body {
-        height: 100%;
-        margin: 0;
-      }
-      body {
+        position: relative;
         display: grid;
         place-items: center;
         padding: 32px;
-        background: radial-gradient(640px 320px at 50% 20%, #fbf7ee 0%, transparent 70%),
-          var(--paper);
-        color: var(--ink);
+        overflow: hidden;
+        color: #f7f0e2;
+        background:
+          radial-gradient(640px 360px at 82% 8%, rgba(243, 181, 74, 0.16), transparent 70%),
+          radial-gradient(460px 320px at 8% 94%, rgba(95, 214, 197, 0.12), transparent 72%),
+          #061320;
         font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
       }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        opacity: 0.6;
+        pointer-events: none;
+        background-image:
+          radial-gradient(circle at 16% 20%, rgba(255, 245, 216, 0.85) 0 1.3px, transparent 2.3px),
+          radial-gradient(circle at 82% 16%, rgba(243, 181, 74, 0.85) 0 1.5px, transparent 2.5px),
+          radial-gradient(circle at 68% 78%, rgba(255, 245, 216, 0.55) 0 1.1px, transparent 1.9px),
+          radial-gradient(circle at 24% 70%, rgba(95, 214, 197, 0.55) 0 1.1px, transparent 2px);
+        background-size: 380px 330px, 460px 400px, 310px 290px, 420px 370px;
+      }
       main {
-        width: min(440px, 100%);
+        position: relative;
+        width: min(460px, 100%);
+        padding: 36px 32px 30px;
         text-align: center;
+        border: 1px solid rgba(243, 181, 74, 0.26);
+        border-radius: 26px;
+        background: linear-gradient(180deg, rgba(18, 40, 66, 0.9) 0%, rgba(8, 22, 38, 0.84) 100%);
+        box-shadow: 0 32px 80px -36px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 247, 230, 0.13);
+      }
+      main::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 24px;
+        right: 24px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, transparent, rgba(95, 214, 197, 0.7), rgba(243, 181, 74, 0.9), transparent);
       }
       .mark {
         display: inline-grid;
         place-items: center;
-        width: 72px;
-        height: 72px;
-        border: 1px solid var(--line);
-        border-radius: 22px;
-        background: #1b2c48;
-        color: #f7e3bd;
-        font-size: 34px;
-        line-height: 1;
-        box-shadow: 0 18px 34px -22px rgba(16, 27, 49, 0.65);
+        width: 74px;
+        height: 74px;
+        border: 1px solid rgba(243, 181, 74, 0.36);
+        border-radius: 21px;
+        background: radial-gradient(circle at 50% 30%, #1d4f86 0%, #0a1f36 76%);
+        box-shadow: 0 0 32px rgba(243, 181, 74, 0.18);
       }
       .kicker {
-        margin: 22px 0 8px;
-        color: var(--gold);
+        margin: 20px 0 8px;
+        color: #f3b54a;
         font-size: 12px;
         font-weight: 700;
         letter-spacing: 0.18em;
@@ -60,35 +78,34 @@
         font-size: 30px;
         font-weight: 600;
         letter-spacing: 0.02em;
-        color: #1b2c48;
+        color: #fff8ea;
       }
       p {
         margin: 14px 0 0;
-        color: var(--muted);
+        color: #b9c9dc;
         font-size: 14px;
         line-height: 1.8;
       }
       button {
         margin-top: 26px;
         height: 46px;
-        padding: 0 34px;
+        padding: 0 36px;
         border: 0;
-        border-radius: 12px;
-        background: var(--ink);
-        color: #fbf7ee;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #ffe08c 0%, #f3b54a 55%, #e09a2e 100%);
+        color: #1b1407;
+        font-family: inherit;
         font-size: 15px;
         font-weight: 700;
         letter-spacing: 0.04em;
         cursor: pointer;
-        box-shadow: 0 14px 26px -16px rgba(31, 63, 110, 0.8);
+        box-shadow: 0 14px 30px -14px rgba(243, 181, 74, 0.62);
       }
-      button:hover {
-        background: #284c83;
-      }
+      button:hover { filter: brightness(1.05); }
       small {
         display: block;
         margin-top: 18px;
-        color: #8a8478;
+        color: #92a7bd;
         font-size: 12px;
         line-height: 1.7;
       }
@@ -96,7 +113,14 @@
   </head>
   <body>
     <main>
-      <div class="mark" aria-hidden="true">✦</div>
+      <div class="mark" aria-hidden="true">
+        <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+          <path d="M12 45c7-12 14-20 20-24 6 4 13 12 20 24" stroke="#e6a93d" stroke-width="3.2" stroke-linecap="round" />
+          <path d="M17 42v9M47 42v9M32 37v14" stroke="#9cbfe2" stroke-width="1.6" stroke-linecap="round" opacity=".55" />
+          <path d="M32 8l2.8 8 8 2.8-8 2.8-2.8 8-2.8-8-8-2.8 8-2.8 2.8-8Z" fill="#fff1c9" />
+          <circle cx="12" cy="45" r="2" fill="#5fd6c5" /><circle cx="52" cy="45" r="2" fill="#5fd6c5" />
+        </svg>
+      </div>
       <div class="kicker">STARBRIDGE · 离线</div>
       <h1>网络暂时走远了</h1>
       <p>星桥的广场还在线上等你。检查一下网络，连上以后按下面按钮回来。</p>

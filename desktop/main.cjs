@@ -170,7 +170,7 @@ function createWindow() {
     minHeight: 640,
     show: false,
     title: 'StarBridge 星桥',
-    backgroundColor: '#f3efe5',
+    backgroundColor: '#061320',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {

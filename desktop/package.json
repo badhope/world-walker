@@ -1,7 +1,7 @@
 {
   "name": "starbridge-desktop",
   "productName": "StarBridge",
-  "version": "0.0.4",
+  "version": "1.0.0",
   "description": "StarBridge 星桥 Windows 桌面客户端",
   "main": "main.cjs",
   "private": true,
@@ -36,11 +36,15 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },

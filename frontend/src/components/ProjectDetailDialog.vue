@@ -992,8 +992,8 @@ export default {
 .detail-topic {
   padding: 2px 7px;
   border-radius: 6px;
-  background: rgba(31, 63, 110, 0.07);
-  color: #1f3f6e;
+  background: rgba(29, 79, 134, 0.09);
+  color: var(--sb-primary);
   font-family: var(--sb-mono);
   font-size: 11.5px;
   line-height: 1.5;

@@ -21,7 +21,7 @@
       <circle cx="262" cy="154" r="1.3" fill="#ead2a4" fill-opacity="0.55" />
     </svg>
     <div class="publish-kicker">
-      <span>星图手记 · 递出项目</span>
+      <span>子夜星图 · 递出项目</span>
       <span class="publish-icon"><AppIcon name="star-filled" :size="16" /></span>
     </div>
     <h2>把你正在做的项目，<br />递给懂它的人。</h2>

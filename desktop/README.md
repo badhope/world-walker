@@ -7,9 +7,9 @@
 - **站内与 OAuth 留在窗口内**：星桥站内导航、GitHub / Gitee 登录与回调都在同一窗口完成；其他外部链接（仓库主页、Issue 等）交给系统默认浏览器。
 - **单实例与窗口记忆**：重复双击只唤起已有窗口；记住上次的窗口大小与位置，多显示器拔掉后会自动回到可见区域。
 - **常用快捷键**：`F5` / `Ctrl+R` 刷新，`Alt+←` / `Alt+→` 后退 / 前进；右键菜单有剪切、复制、粘贴、全选、在浏览器中打开链接、后退与刷新。
-- **断网兜底**：主页面连不上时显示暖纸色离线页「网络暂时走远了」，点「重新连接」或网络恢复后自动回到广场。
+- **断网兜底**：主页面连不上时显示「子夜星图」深色离线页「网络暂时走远了」，点「重新连接」或网络恢复后自动回到广场。
 - **轻量安全设置**：开启 `contextIsolation`、`sandbox`，关闭 `nodeIntegration`，拒绝摄像头/麦克风/定位等权限请求，只放行 HTTPS 导航。
-- **Windows 安装版与便携版**：安装版可选目录、创建桌面与开始菜单快捷方式；便携版解压后直接运行 `StarBridge.exe`。
+- **Windows 便携版**：免安装 zip，解压后直接运行 `StarBridge.exe`；安装版需要本机具备 wine64 才能用 electron-builder 生成。
 
 ## 本地运行与打包
 
@@ -23,14 +23,13 @@ npm run dist:win           # 生成 Windows NSIS 安装包 + 便携版 exe
 
 产物位于 `desktop/release/`：
 
-- `StarBridge-Setup-0.0.4-win-x64.exe`（NSIS 安装包）
-- `StarBridge-0.0.4-win-x64-portable.exe`（单文件便携版）
-- `StarBridge-0.0.4-win-x64-portable.zip`（解压即用的便携目录）
+- `StarBridge-1.0.0-win-x64-portable.zip`（免安装便携版，解压后运行 `StarBridge.exe`）
+- 当前 1.0.0 发布仅提供便携 zip；`npm run dist:win` 生成的 NSIS 安装包与单文件便携 exe 需要 wine64，本构建机未安装。
 
 在 Linux 上打包 Windows 图标与安装包需要安装 `wine64`；使用 `ELECTRON_MIRROR` / `ELECTRON_BUILDER_BINARIES_MIRROR` 可切换下载镜像。
 
 ## 版本
 
-- 客户端版本：`0.0.4`
+- 客户端版本：`1.0.0`
 - 加载站点：`https://starbridge.badhope.top/`
 - 应用 ID：`top.badhope.starbridge`
